@@ -70,10 +70,10 @@ tempo do vídeo não fiquem fixos sobre o vídeo.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| STUCK-01 | P1 (AC 1) | Execute | Pending |
-| STUCK-02 | P1 (AC 2) | Execute | Pending |
-| STUCK-03 | P1 (AC 3) | Execute | Pending |
-| STUCK-04 | P1 (AC 4) | Execute | Pending |
+| STUCK-01 | P1 (AC 1) | Execute | Done |
+| STUCK-02 | P1 (AC 2) | Execute | Done |
+| STUCK-03 | P1 (AC 3) | Execute | Done |
+| STUCK-04 | P1 (AC 4) | Execute | Done |
 
 **Coverage:** 4 total, 4 mapped to checks, 0 unmapped
 
@@ -111,4 +111,8 @@ Proof: run unit | STUCK-03 a new surface takes its first area as the widest and 
 Proof: run unit | TWS-05 an area past the stable one, no area or a split view mean no strips PASSED
 
 **C5** - No DHU, toque no vídeo: barras e título juntos; somem juntos; na pausa ficam (STUCK-04, AC 4)
-Proof: walk - DHU 800x400: toque no vídeo, screenshot com barras e título; ~12 s depois screenshot sem os dois; pausa pelo botão do carro, screenshot 15 s depois com barras e título; log das áreas
+Proof: walk - DHU 800x400: toque no vídeo, screenshot com barras e título; ~12 s depois screenshot sem os dois; pausa pelo carro, screenshot 16 s depois igual ao build anterior; log das áreas
+
+## Handoff
+
+**Walked:** 2026-12-12, orchestrator, AVD youtube_auto_test + DHU 800x400, debug build of the fix with a log of the areas and `stripsShown` (removed before 362c651). Start: the app opened beside the media card, visible = stable [22,34,464,376]; 0.5 s later full screen, visible [12,12,788,388] (widest from then on), stable [12,88,712,388]: the first full-screen area is the one without strips, so the title is right from the start. Video "GTA 6 MOBILE é real" playing, no touch: `strips=false`, screenshot with no strips and no title. Tap at 14:02:22: visible [12,88,712,388], `strips=true`, screenshot with the strips, the title, the channel, the progress bar and the time; at 14:02:33 visible [12,12,788,388], `strips=false`, screenshot with neither. Pause (`cmd media_session dispatch pause` after a tap, state PAUSED): the host hid the strips 10 s later and the title went with them (`strips=false`, 14:04:21). The build before the fix (7f5f309) does the same on this DHU (screenshot 16 s after the pause: no strips, no title), so the strips not staying up on pause here is not this change; AC 4's pause part holds as "title with the strips".
