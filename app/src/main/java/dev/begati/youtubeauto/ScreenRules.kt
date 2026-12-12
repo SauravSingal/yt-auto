@@ -14,14 +14,22 @@ internal fun mapStrip(onWatch: Boolean, hasNext: Boolean) =
 internal fun stripsPinned(onWatch: Boolean, playing: Boolean, carApi: Int) = onWatch && !playing && carApi >= 4
 
 // The car's strips are up when the visible area shrinks into the stable one, the part they never cover (spec
-// title-with-strips). On the DHU 800x400: idle [12,12,788,388], strips and stable [12,88,712,388]. A media card
-// beside the app shrinks the page too, and reads as no strips.
-internal fun stripsShown(w: Int, h: Int, area: List<Int>?, stable: List<Int>?): Boolean {
-    if (area == null || stable == null || webViewBounds(w, h, area) != listOf(0, 0, w, h)) return false
+// title-with-strips), and is smaller than the [widest] area this surface had (spec strips-stuck): a car that never
+// resends a wider area when the strips hide (issue #17) would otherwise read as strips up for good. On the DHU 800x400:
+// idle [12,12,788,388], strips and stable [12,88,712,388]. A media card beside the app shrinks the page too, and reads
+// as no strips.
+internal fun stripsShown(w: Int, h: Int, area: List<Int>?, stable: List<Int>?, widest: List<Int>?): Boolean {
+    if (area == null || stable == null || widest == null || webViewBounds(w, h, area) != listOf(0, 0, w, h)) return false
     val (l, t, r, b) = area
     val (sl, st, sr, sb) = stable
-    return l >= sl && t >= st && r <= sr && b <= sb
+    return l >= sl && t >= st && r <= sr && b <= sb && span(area) < span(widest)
 }
+
+// The widest visible area so far (by px²), for stripsShown; null again when the surface goes (see teardown).
+internal fun widerArea(widest: List<Int>?, area: List<Int>?) =
+    if (area == null || widest != null && span(widest) >= span(area)) widest else area
+
+private fun span(a: List<Int>) = (a[2] - a[0]).toLong() * (a[3] - a[1])
 
 // Tells the page whether the car's strips are up, for the video title (yta-strips on <html>).
 internal fun stripsJs(shown: Boolean) = "document.documentElement.classList.toggle('yta-strips',$shown)"
