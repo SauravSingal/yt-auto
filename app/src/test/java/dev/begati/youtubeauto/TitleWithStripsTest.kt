@@ -62,4 +62,18 @@ class TitleWithStripsTest {
         assertEquals(idle, widerArea(idle, null))
         assertEquals(null, widerArea(null, null))
     }
+
+    @Test
+    fun `STUCK-05 pinned strips count on a car whose areas never said strips, not on one whose areas work`() {
+        // The #17 car, paused on a video: pinned strips are up, the areas never said so.
+        assertTrue(stripsUp(byArea = false, pinned = true, areaEverUp = false, fills = true))
+        // The DHU, paused: its areas worked before, and they say the host let the strips hide.
+        assertFalse(stripsUp(byArea = false, pinned = true, areaEverUp = true, fills = true))
+        // A media card beside the app: no strips, pinned or not.
+        assertFalse(stripsUp(byArea = false, pinned = true, areaEverUp = false, fills = false))
+        // Playing on the #17 car: nothing pins the strips.
+        assertFalse(stripsUp(byArea = false, pinned = false, areaEverUp = false, fills = true))
+        // The areas say strips up: up.
+        assertTrue(stripsUp(byArea = true, pinned = false, areaEverUp = true, fills = true))
+    }
 }

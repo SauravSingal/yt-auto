@@ -55,6 +55,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var stable: List<Int>? = null
     // The widest visible area of this surface (see stripsShown).
     private var widest: List<Int>? = null
+    // Whether the areas have said the strips are up on this surface (see stripsUp).
+    private var areaEverUp = false
     // Uptime of the last template refresh asked to confirm a media card (see onVisibleAreaChanged).
     private var confirmAt = 0L
     // The WebView's client: loading screen and retries while offline (see OfflineRetry).
@@ -478,7 +480,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         addAction(if (pin) Action.Builder(a).setFlags(Action.FLAG_IS_PERSISTENT).build() else a)
 
     override fun onGetTemplate(): androidx.car.app.model.Template {
-        pin = stripsPinned(onWatch, playing, carContext.carAppApiLevel)
+        val pinned = stripsPinned(onWatch, playing, carContext.carAppApiLevel)
+        if (pinned != pin) { pin = pinned; fitToArea() }
         return NavigationTemplate.Builder()
         .setActionStrip(
             ActionStrip.Builder()
@@ -684,6 +687,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         display = null
         displaySize = null
         widest = null
+        areaEverUp = false
     }
 
     // The part of the surface the strips never cover: the visible area matches it while they are up (stripsShown).
@@ -699,8 +703,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // ponytail: host quirk seen on the DHU; drop the refresh if the host starts sending the right area on its own
     override fun onVisibleAreaChanged(visibleArea: android.graphics.Rect) {
         area = visibleArea.run { listOf(left, top, right, bottom) }
-        widest = widerArea(widest, area)
         val (w, h) = displaySize ?: return
+        widest = widerArea(widest, area) // after the size: an area from before teardown would be forgotten there
         fitToArea()
         val now = SystemClock.uptimeMillis()
         if (webViewBounds(w, h, area) != listOf(0, 0, w, h) && now - confirmAt > 2000) {
@@ -715,7 +719,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private fun fitToArea() {
         val frame = root ?: return
         val (w, h) = displaySize ?: return
-        js(stripsJs(stripsShown(w, h, area, stable, widest)))
+        val byArea = stripsShown(w, h, area, stable, widest)
+        areaEverUp = areaEverUp || byArea
+        js(stripsJs(stripsUp(byArea, pin, areaEverUp, webViewBounds(w, h, area) == listOf(0, 0, w, h))))
         val (l, t, r, b) = webViewBounds(w, h, area)
         for (i in 0 until frame.childCount) {
             frame.getChildAt(i).layoutParams = FrameLayout.LayoutParams(r - l, b - t).apply {

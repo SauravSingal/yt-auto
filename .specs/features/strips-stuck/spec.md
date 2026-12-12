@@ -31,6 +31,7 @@ caminho: abrir o card de mídia faz o host reenviar a área e tudo some.
 | --------------------- | -------------- | --------- | ---------- |
 | Como saber que os botões estão na tela | Área visível dentro da estável E menor (em área, px²) que a maior área visível já recebida nesta superfície | Os botões tiram espaço: só contam quando a área encolheu em relação à maior já vista | y - user: "pode implementar" (proposta da conversa de 2026-12-12) |
 | Carro que nunca muda a área visível | Título, barra de progresso e tempo não aparecem (antes ficavam fixos) | O app não tem como saber quando os botões estão na tela; escondido é melhor que fixo | y - user: "pode implementar" (custo dito na proposta) |
+| Pausa num carro da #17 | Os botões fixos da pausa (`FLAG_IS_PERSISTENT`) contam como na tela só se as áreas nunca disseram "botões na tela" nesta superfície | O app sabe que fixou os botões; no DHU, que solta os botões fixos depois de 10 s (também no build anterior), seguir as áreas mantém o comportamento | n - achado do Verifier, default do agente |
 | Teste antigo do "host com barras fixas" (`TitleWithStripsTest`, área = estável = tela toda dava botões na tela) | Sai de TWS-05; o mesmo caso vira STUCK-02, com a resposta invertida | Era exatamente o carro da #17 | y - segue a decisão do carro que nunca muda a área |
 | Quando a maior área zera | Quando a superfície muda de tamanho ou a tela do app no carro fecha (`teardown`); a superfície que só some e volta do mesmo tamanho mantém | Outra tela tem outras áreas; a mesma tela, as mesmas | n - default do agente |
 | Primeira área da superfície | É a referência inicial; se vier com os botões na tela, o título só aparece depois que eles somem uma vez | No DHU a primeira área veio sem botões ([12,12,788,388] antes da estável), medido em 2026-12-12 | n - default do agente, medido |
@@ -54,6 +55,7 @@ tempo do vídeo não fiquem fixos sobre o vídeo.
 2. WHEN a área visível é a maior desta superfície THEN the app SHALL considerar os botões fora, mesmo dentro da estável
 3. WHEN a superfície muda de tamanho ou a tela do app no carro fecha THEN the app SHALL esquecer a maior área, e a primeira área seguinte vira a referência
 4. WHILE o carro reporta as áreas como o DHU (sem botões além da estável) the app SHALL mostrar título, barra e tempo com os botões, esconder sem eles e manter na pausa, como hoje (spec title-with-strips, AC 1 a 4)
+5. WHILE o vídeo está parado com os botões fixos (spec video-title) num carro cujas áreas nunca disseram "botões na tela" nesta superfície, e a página ocupa a tela, THEN the app SHALL considerar os botões na tela; num carro cujas áreas já disseram, segue as áreas
 
 **Independent Test**: unit: o carro que reporta sempre a mesma área não mostra o título; DHU: toque, título com as barras, some com elas, fica na pausa.
 
@@ -74,8 +76,9 @@ tempo do vídeo não fiquem fixos sobre o vídeo.
 | STUCK-02 | P1 (AC 2) | Execute | Done |
 | STUCK-03 | P1 (AC 3) | Execute | Done |
 | STUCK-04 | P1 (AC 4) | Execute | Done |
+| STUCK-05 | P1 (AC 5) | Execute | Done |
 
-**Coverage:** 4 total, 4 mapped to checks, 0 unmapped
+**Coverage:** 5 total, 5 mapped to checks, 0 unmapped
 
 ## Sources
 
@@ -110,9 +113,12 @@ Proof: run unit | STUCK-03 a new surface takes its first area as the widest and 
 **C4** - Regras antigas continuam: além da estável, sem área, vista dividida = fora (STUCK-04, AC 4; edge cases)
 Proof: run unit | TWS-05 an area past the stable one, no area or a split view mean no strips PASSED
 
+**C6** - Botões fixos da pausa contam no carro da #17, não no DHU, nem com o card de mídia (STUCK-05, AC 5)
+Proof: run unit | STUCK-05 pinned strips count on a car whose areas never said strips, not on one whose areas work PASSED
+
 **C5** - No DHU, toque no vídeo: barras e título juntos; somem juntos; na pausa ficam (STUCK-04, AC 4)
 Proof: walk - DHU 800x400: toque no vídeo, screenshot com barras e título; ~12 s depois screenshot sem os dois; pausa pelo carro, screenshot 16 s depois igual ao build anterior; log das áreas
 
 ## Handoff
 
-**Walked:** 2026-12-12, orchestrator, AVD youtube_auto_test + DHU 800x400, debug build of the fix with a log of the areas and `stripsShown` (removed before 362c651). Start: the app opened beside the media card, visible = stable [22,34,464,376]; 0.5 s later full screen, visible [12,12,788,388] (widest from then on), stable [12,88,712,388]: the first full-screen area is the one without strips, so the title is right from the start. Video "GTA 6 MOBILE é real" playing, no touch: `strips=false`, screenshot with no strips and no title. Tap at 14:02:22: visible [12,88,712,388], `strips=true`, screenshot with the strips, the title, the channel, the progress bar and the time; at 14:02:33 visible [12,12,788,388], `strips=false`, screenshot with neither. Pause (`cmd media_session dispatch pause` after a tap, state PAUSED): the host hid the strips 10 s later and the title went with them (`strips=false`, 14:04:21). The build before the fix (7f5f309) does the same on this DHU (screenshot 16 s after the pause: no strips, no title), so the strips not staying up on pause here is not this change; AC 4's pause part holds as "title with the strips".
+**Walked:** 2026-12-12, orchestrator, AVD youtube_auto_test + DHU 800x400, debug build of the fix with a log of the areas and `stripsShown` (removed before 362c651). Start: the app opened beside the media card, visible = stable [22,34,464,376]; 0.5 s later full screen, visible [12,12,788,388] (widest from then on), stable [12,88,712,388]: the first full-screen area is the one without strips, so the title is right from the start. Video "GTA 6 MOBILE é real" playing, no touch: `strips=false`, screenshot with no strips and no title. Tap at 14:02:22: visible [12,88,712,388], `strips=true`, screenshot with the strips, the title, the channel, the progress bar and the time; at 14:02:33 visible [12,12,788,388], `strips=false`, screenshot with neither. Pause (`cmd media_session dispatch pause` after a tap, state PAUSED): the host hid the strips 10 s later and the title went with them (`strips=false`, 14:04:21). The build before the fix (7f5f309) does the same on this DHU (screenshot 16 s after the pause: no strips, no title), so the strips not staying up on pause here is not this change; AC 4's pause part holds as "title with the strips". Round 2 (after the Verifier, debug build of the pinned fallback, no log): video "O SONHO ACABOU de VEZ" playing; tap: screenshot with the strips, title, channel, progress bar and time; ~12 s later screenshot with none of them; tap, then pause (state PAUSED): 16 s later the strips stayed pinned this time and the title, progress bar and time stayed with them (screenshot with the play icon). The DHU's areas said strips up before the pause, so it follows the areas (AC 5's DHU side); the #17 side of AC 5 has no car here and rests on C6.

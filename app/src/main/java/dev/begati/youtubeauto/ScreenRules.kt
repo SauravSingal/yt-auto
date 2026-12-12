@@ -31,6 +31,12 @@ internal fun widerArea(widest: List<Int>?, area: List<Int>?) =
 
 private fun span(a: List<Int>) = (a[2] - a[0]).toLong() * (a[3] - a[1])
 
+// What the page hears as strips up: the areas say so, or, on a car whose areas never once said so this surface (#17),
+// the strips are pinned for a stopped video and the page fills the screen. A car whose areas work (the DHU) keeps
+// following them, also when it lets pinned strips hide.
+internal fun stripsUp(byArea: Boolean, pinned: Boolean, areaEverUp: Boolean, fills: Boolean) =
+    byArea || pinned && !areaEverUp && fills
+
 // Tells the page whether the car's strips are up, for the video title (yta-strips on <html>).
 internal fun stripsJs(shown: Boolean) = "document.documentElement.classList.toggle('yta-strips',$shown)"
 
