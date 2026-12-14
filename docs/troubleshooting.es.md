@@ -203,6 +203,13 @@ casi no están traducidos.
 **El teléfono dice "Los videos solo se reproducen en el auto".** Es normal: el teléfono es el control remoto. El video
 se reproduce en la pantalla del coche.
 
+**Al tocar un video en el teléfono, abajo aparece "Abre YT Auto desde la lista de apps del coche. ¿No aparece? ...".**
+El video espera la pantalla del coche, y el coche no está mostrando YT Auto. Con el teléfono conectado al coche, abre
+YT Auto desde la **lista de apps** del coche (el ícono de cuadrícula), no desde la tarjeta de medios ni el botón de
+medios; el video empieza allí. Si YT Auto no está en la lista, o el coche muestra solo el reproductor, sigue
+[YT Auto no aparece en el coche](#yt-auto-no-aparece-en-el-coche-o-el-coche-muestra-solo-el-reproductor) desde el paso
+1: Fuentes desconocidas, que menciona el mensaje, es el paso 5, la salida cuando ningún método de instalación funciona.
+
 **"App no instalada" o "el paquete entra en conflicto con un paquete existente".** El YT Auto instalado está firmado
 por otra persona (otro build o un fork). Desinstálalo e instala de nuevo.
 

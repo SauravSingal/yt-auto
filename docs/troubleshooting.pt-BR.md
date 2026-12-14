@@ -198,6 +198,15 @@ aceitar apps que não vieram da Play Store:
 **O celular diz "Os vídeos tocam só no carro".** É normal: o celular é o controle remoto. O vídeo toca na tela do
 carro.
 
+<img src="help/open-car.pt-BR.jpg" alt="Mensagem no celular: Abra o YT Auto pela lista de apps do carro" width="360">
+
+**Ao tocar num vídeo no celular, aparece embaixo "Abra o YT Auto pela lista de apps do carro. Não está lá? ...".** O
+vídeo espera a tela do carro, e o carro não está mostrando o YT Auto. Com o celular conectado ao carro, abra o YT Auto
+pela **lista de apps** do carro (o ícone de grade), não pelo card de mídia nem pelo botão de mídia; o vídeo começa lá.
+Se o YT Auto não está na lista, ou o carro mostra só o player, siga
+[O YT Auto não aparece no carro](#o-yt-auto-não-aparece-no-carro-ou-o-carro-mostra-só-o-player) desde o passo 1:
+Fontes desconhecidas, que a mensagem cita, é o passo 5, a saída para quando nenhum método de instalação funciona.
+
 **"App não instalado" ou "o pacote entra em conflito com um pacote existente".** O YT Auto instalado foi assinado por
 outra pessoa (outro build ou um fork). Desinstale e instale de novo.
 

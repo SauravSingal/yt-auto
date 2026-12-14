@@ -193,6 +193,13 @@ didn't come from the Play Store:
 **The phone says "Videos play only in the car".** That's normal: the phone is the remote control. The video plays on
 the car screen.
 
+**Tapping a video on the phone shows "Open YT Auto from the car's app list. Not there? ..." at the bottom.** The
+video waits for the car screen, and the car isn't showing YT Auto. With the phone connected to the car, open YT Auto
+from the car's **app list** (the grid icon), not from the media card or the media button; the video starts there. If
+YT Auto isn't in the list, or the car shows only the player, follow
+[YT Auto doesn't show up in the car](#yt-auto-doesnt-show-up-in-the-car-or-the-car-shows-only-the-player) from step 1:
+Unknown sources, which the message mentions, is step 5, the fix for when no install method works.
+
 **"App not installed" or "package conflicts with an existing package".** The installed YT Auto was signed by someone
 else (another build or a fork). Uninstall it and install again.
 
