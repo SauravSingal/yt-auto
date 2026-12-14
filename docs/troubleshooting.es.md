@@ -197,6 +197,8 @@ traducidos.
 **El teléfono dice "Los videos solo se reproducen en el auto".** Es normal: el teléfono es el control remoto. El video
 se reproduce en la pantalla del coche.
 
+<img src="help/open-car.es.jpg" alt="Mensaje en el teléfono: Abre YT Auto desde la lista de apps del coche" width="360">
+
 **Al tocar un video en el teléfono, abajo aparece "Abre YT Auto desde la lista de apps del coche. ¿No aparece? ...".**
 El video está esperando la pantalla del coche, y el coche no está mostrando YT Auto. Con el teléfono conectado al
 coche, abre YT Auto desde la **lista de apps** del coche (el icono de cuadrícula); el video empieza allí. Si YT Auto

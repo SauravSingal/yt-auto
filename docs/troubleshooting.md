@@ -190,6 +190,8 @@ Play Store:
 **The phone says "Videos play only in the car".** That's normal: the phone is the remote control. The video plays on
 the car screen.
 
+<img src="help/open-car.jpg" alt="Phone message: Open YT Auto from the car's app list" width="360">
+
 **Tapping a video on the phone shows "Open YT Auto from the car's app list. Not there? ..." at the bottom.** The
 video is waiting for the car screen, and the car isn't showing YT Auto. With the phone connected to the car, open YT
 Auto from the car's **app list** (the grid icon); the video starts there. If YT Auto isn't in the list, or the car
