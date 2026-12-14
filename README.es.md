@@ -97,7 +97,7 @@ navegador o el gestor de archivos).
 
 En algunos teléfonos (por ejemplo Pixel o Xiaomi) esta instalación por defecto no basta y el coche muestra solo el
 reproductor. En ese caso, consulta la [Solución de problemas](docs/troubleshooting.es.md). En **Xiaomi, Redmi y POCO**,
-ve directo al [paso 3 (método Shizuku)](docs/troubleshooting.es.md#paso-3-reinstala-con-el-método-shizuku-de-kinginstaller).
+ve directo al [paso 4 (método Shizuku)](docs/troubleshooting.es.md#paso-4-reinstala-con-el-método-shizuku-de-kinginstaller).
 
 <br clear="right">
 

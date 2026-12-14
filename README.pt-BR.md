@@ -96,7 +96,7 @@ ou gerenciador de arquivos).
 
 Em alguns celulares (por exemplo Pixel ou Xiaomi) essa instalação padrão não basta e o carro mostra só o player.
 Nesse caso, veja a [Solução de problemas](docs/troubleshooting.pt-BR.md). No **Xiaomi, Redmi e POCO**, vá direto ao
-[passo 3 (método Shizuku)](docs/troubleshooting.pt-BR.md#passo-3-reinstale-pelo-método-shizuku-do-kinginstaller).
+[passo 4 (método Shizuku)](docs/troubleshooting.pt-BR.md#passo-4-reinstale-pelo-método-shizuku-do-kinginstaller).
 
 <br clear="right">
 

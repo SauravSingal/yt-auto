@@ -94,7 +94,7 @@ manager if asked).
 
 On some phones (for example Pixel or Xiaomi) this default install is not enough and the car shows only the player. In
 that case see [Troubleshooting](docs/troubleshooting.md). On **Xiaomi, Redmi and POCO**, go straight to
-[step 3 (Shizuku method)](docs/troubleshooting.md#step-3-reinstall-with-kinginstallers-shizuku-method).
+[step 4 (Shizuku method)](docs/troubleshooting.md#step-4-reinstall-with-kinginstallers-shizuku-method).
 
 <br clear="right">
 
