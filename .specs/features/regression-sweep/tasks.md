@@ -1,0 +1,207 @@
+# Regression Sweep Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implement these tasks with the `tlc-spec-driven` skill: **activate it by name and follow its Execute flow and Critical Rules.** Do not search for skill files by filesystem path. The skill is the source of truth for the full flow (per-task cycle, sub-agent delegation, the walk, check_proofs, the Verifier and the screens sub-agent).
+
+**If the skill cannot be activated, STOP and tell the user - do not proceed without it.**
+
+---
+
+**Design**: none - a walk, then one task per regression found
+**Status**: In Progress
+**Approved**: 2026-12-15 - user: "teste tudo, procure regressoes e depois corrija. use tlc, nao me pergunte nada pois eu vou dormir"
+**Build**: `./gradlew assembleDebug`
+**Run unit**: `./gradlew testDebugUnitTest --rerun`
+
+---
+
+## Test Coverage Matrix
+
+> Generated from codebase, project guidelines, and spec - confirm before Execute. Guidelines found: none - strong defaults applied; style from `AaRedesignTest.kt`.
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| ---------- | ------------------ | -------------------- | ---------------- | ----------- |
+| Car screens on the DHU | walk | Each criterion on the four screens, the result recorded in Handoff | - | - |
+| Rules a fix touches (`ScreenRules.kt`, `webViewBounds`) | unit | The regression's case asserted | `app/src/test/java/dev/begati/youtubeauto/*Test.kt` | `./gradlew testDebugUnitTest --rerun` |
+
+## Gate Check Commands
+
+| Gate Level | When to Use | Command |
+| ---------- | ----------- | ------- |
+| Quick | Fix tasks with unit tests | `./gradlew testDebugUnitTest --rerun` |
+| Build | Walk tasks and the end | `./gradlew testDebugUnitTest --rerun assembleDebug` |
+
+---
+
+## Execution Plan
+
+### Phase 1: Walk the four screens
+
+```
+T1 → T2 → T3 → T4
+```
+
+### Phase 2: Fixes
+
+```
+T1 → T5
+```
+
+Fix tasks (T5 onward) are appended here as regressions turn up.
+
+---
+
+## Task Breakdown
+
+### T1: Walk the redesign at 800x480
+
+**What**: Run criteria 1-12 on AVD yt_android15 with the DHU at 800x480 and record each result.
+**Where**: `.specs/features/regression-sweep/tasks.md` (Handoff)
+**Depends on**: None
+**Reuses**: The headless DHU and the DevTools helper (memory dhu-testing, aa-redesign-cielo)
+**Requirement**: SWEEP-01, SWEEP-02, SWEEP-03, SWEEP-04, SWEEP-05, SWEEP-06, SWEEP-07, SWEEP-08, SWEEP-09, SWEEP-10, SWEEP-11, SWEEP-12
+
+**Done when**:
+
+- [ ] Each criterion recorded as pass or as a regression with what it shows
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+
+---
+
+### T2: Walk the redesign at 1280x720
+
+**What**: The same on AVD yt_android15 with the DHU at m7-720p, full screen and split.
+**Where**: `.specs/features/regression-sweep/tasks.md` (Handoff)
+**Depends on**: T1
+**Reuses**: T1's steps
+**Requirement**: SWEEP-01, SWEEP-02, SWEEP-03, SWEEP-04, SWEEP-05, SWEEP-06, SWEEP-07, SWEEP-08, SWEEP-09, SWEEP-10, SWEEP-11, SWEEP-12
+
+**Done when**:
+
+- [ ] Each criterion recorded
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+
+---
+
+### T3: Walk the old design at 800x480
+
+**What**: The same on AVD youtube_auto_test (AA without the redesign) with the DHU at 800x480.
+**Where**: `.specs/features/regression-sweep/tasks.md` (Handoff)
+**Depends on**: T2
+**Reuses**: T1's steps
+**Requirement**: SWEEP-01, SWEEP-02, SWEEP-03, SWEEP-04, SWEEP-05, SWEEP-06, SWEEP-07, SWEEP-08, SWEEP-09, SWEEP-10, SWEEP-11, SWEEP-12
+
+**Done when**:
+
+- [ ] Each criterion recorded
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+
+---
+
+### T4: Walk the old design at 1280x720
+
+**What**: The same on AVD youtube_auto_test with the DHU at m7-720p.
+**Where**: `.specs/features/regression-sweep/tasks.md` (Handoff)
+**Depends on**: T3
+**Reuses**: T1's steps
+**Requirement**: SWEEP-01, SWEEP-02, SWEEP-03, SWEEP-04, SWEEP-05, SWEEP-06, SWEEP-07, SWEEP-08, SWEEP-09, SWEEP-10, SWEEP-11, SWEEP-12
+
+**Done when**:
+
+- [ ] Each criterion recorded
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+
+---
+
+### T5: Title over the video in the redesign's 800x480 split ✅
+
+**What**: Regression found in T1. In the redesign's 800x480 split with the media card the host draws no strips, but the page shows YouTube's title and progress bar for good. Before aa-redesign they hid there. The area equals the stable one ([8,20,476,372]), which aa-redesign's `stripsHidden` reads as strips up. Add `stripsShownOnRedesign(area, stable, widest, h)`:
+- False when the area claims the strips' band (`stripsHidden`).
+- When the area equals the stable one, true only if the stable area leaves a band for the strips at the top: more than h/20 below the widest area's top (800x480 full screen: 84 against 8; split: 20 against 8).
+- Otherwise true (the strips column the host keeps on wide screens).
+
+`fitToArea` tells the page that value on the redesign. The tap rule stays on `stripsHidden`.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/ScreenRules.kt`, `YoutubeScreen.kt` (fitToArea), test `app/src/test/java/dev/begati/youtubeauto/AaRedesignTest.kt`
+**Depends on**: T1
+**Reuses**: `stripsHidden`, `stripsOn`
+**Requirement**: SWEEP-04
+
+**Done when**:
+
+- [x] Test: the 800x480 split reads as no strips; full screen shown and hidden, the 720p and 1080p splits and full screens keep their aa-redesign answers
+- [x] Walk: 800x480 split playing: `yta-strips` false; full screen as before
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: unit
+**Gate**: build
+
+**Commit**: `fix(car): hide the title in the redesign's split, where no strips show`
+
+---
+
+## Checks
+
+**C1** - The start page sits inside the area the host leaves on the four screens (SWEEP-01, AC 1)
+Proof: walk - screenshot per screen; DevTools `innerWidth`x`innerHeight` against the host's area
+
+**C2** - A feed tap opens the video, or on the redesign with the strips hidden brings them first (SWEEP-02, AC 2)
+Proof: walk - DevTools `location.href` before and after each tap, per screen
+
+**C3** - A drag on the feed scrolls it (SWEEP-03, AC 3)
+Proof: walk - `adb shell input -d <car display> swipe`; DevTools `scrollY` before and after, per screen
+
+**C4** - Strips, title and bar hide and come back together, or stay where the host keeps the strips (SWEEP-04, AC 4)
+Proof: walk - DevTools `yta-strips` over time and after a tap, with `currentTime` still running, per screen
+
+**C5** - Pause and play from the strip work, and the strips stay while paused (SWEEP-05, AC 5)
+Proof: walk - tap the strip's pause: `video.paused` true; 15 s later `yta-strips` true; play: `paused` false; per screen
+
+**C6** - A double tap skips 10 s (SWEEP-06, AC 6)
+Proof: walk - two quick DHU taps on the right half: `currentTime` +10 s; left half: -10 s; per screen
+
+**C7** - A tap on the visible progress bar seeks there (SWEEP-07, AC 7)
+Proof: walk - strips up, tap at ~75% of the bar: `currentTime` near 75% of the duration; per screen
+
+**C8** - Back, home, previous and next work (SWEEP-08, AC 8)
+Proof: walk - each strip button, DevTools `location.href` / `currentTime` after each; per screen
+
+**C9** - Settings list with visible icons; aspect applies; Go to opens a page (SWEEP-09, AC 9)
+Proof: walk - screenshot of the settings list; aspect pick: the video's `object-fit` changes; Go to > Subscriptions: `location.href` /feed/subscriptions; per screen
+
+**C10** - Search from the strip shows the results (SWEEP-10, AC 10)
+Proof: walk - search key, type a query on the DHU keyboard (or `adb shell input text`), `location.href` /results?search_query=; per screen
+
+**C11** - The media card shows the video and controls it (SWEEP-11, AC 11)
+Proof: walk - screenshot of the card; its pause sets `paused` true; its 10 s forward moves `currentTime` +10 s; per screen with a card
+
+**C12** - The video-end countdown shows and a tap goes home (SWEEP-12, AC 12)
+Proof: walk - seek to `duration-3` with autoplay off; countdown screenshot; tap: `location.href` the start page; per screen
+
+---
+
+## Handoff
+
+**Settled mid-build:** user: "depois que terminar todos os testes e implementações, feche emulador android e dhu aberto"
+**Dispatched:** none
+**Walked:** none
+
+---
+
+## Phase Execution Map
+
+```
+Phase 1:  T1 → T2 → T3 → T4
+```

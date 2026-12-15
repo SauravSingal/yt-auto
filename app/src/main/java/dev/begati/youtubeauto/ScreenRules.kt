@@ -55,6 +55,16 @@ internal fun tapShowsStrips(redesign: Boolean, hidden: Boolean) = redesign && hi
 internal fun pageArea(redesign: Boolean, area: List<Int>?, stable: List<Int>?, idle: List<Int>?) =
     if (redesign && idle != null && insideStable(area, stable) && insideStable(area, idle)) idle else area
 
+// On the redesign, whether the strips are on screen, for the title and the progress bar. Not while the area claims
+// their band ([stripsHidden]). An area equal to the stable one shows them only if the stable area leaves their band at
+// the top, more than h/20 below the [widest] area's top (DHU 800x480: 84 against 8). The 800x480 split with the media
+// card leaves none (area = stable = [8,20,476,372]) and the host draws no strips there. Otherwise they are up: the
+// column the host keeps beside its vertical bar on wide screens (spec regression-sweep).
+internal fun stripsShownOnRedesign(area: List<Int>?, stable: List<Int>?, widest: List<Int>?, h: Int): Boolean {
+    if (area == null || stable == null || stripsHidden(area, stable)) return area == null || stable == null
+    return area != stable || widest == null || stable[1] - widest[1] > h / 20
+}
+
 // What the page hears as strips up, for the title and the progress bar: on the redesign, not hidden; elsewhere the areas.
 internal fun stripsOn(redesign: Boolean, hidden: Boolean, byArea: Boolean) = if (redesign) !hidden else byArea
 

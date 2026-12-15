@@ -734,7 +734,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val (w, h) = displaySize ?: return
         val byArea = stripsShown(w, h, area, stable, widest)
         areaEverUp = areaEverUp || byArea
-        js(stripsJs(stripsOn(redesign(w, h, widest), stripsHidden(area, stable), stripsUp(byArea, pin, areaEverUp, pageBounds(w, h) == noCardBounds(w, h)))))
+        js(stripsJs(stripsOn(redesign(w, h, widest), !stripsShownOnRedesign(area, stable, widest, h), stripsUp(byArea, pin, areaEverUp, pageBounds(w, h) == noCardBounds(w, h)))))
         val (l, t, r, b) = pageBounds(w, h)
         for (i in 0 until frame.childCount) {
             frame.getChildAt(i).layoutParams = FrameLayout.LayoutParams(r - l, b - t).apply {

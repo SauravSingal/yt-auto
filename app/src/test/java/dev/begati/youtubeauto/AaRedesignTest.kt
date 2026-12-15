@@ -128,4 +128,24 @@ class AaRedesignTest {
         assertFalse(tapShowsStrips(redesign = true, hidden = hidden))
         assertTrue(stripsOn(redesign = true, hidden = hidden, byArea = false))
     }
+
+    @Test
+    fun `SWEEP-04 the title follows the strips the redesign draws`() {
+        val w480 = listOf(8, 8, 792, 384)
+        // 800x480 split with the media card: the host draws no strips.
+        assertFalse(stripsShownOnRedesign(listOf(8, 20, 476, 372), listOf(8, 20, 476, 372), w480, 480))
+        // 800x480 full screen: strips up, then hidden.
+        assertTrue(stripsShownOnRedesign(listOf(8, 84, 716, 384), listOf(8, 84, 716, 384), w480, 480))
+        assertFalse(stripsShownOnRedesign(w480, listOf(8, 84, 716, 384), w480, 480))
+        // 1280x720 and 1920x1080: splits up and hidden, full screens with the strips the host keeps.
+        val w720 = listOf(180, 8, 1272, 712)
+        assertTrue(stripsShownOnRedesign(listOf(96, 88, 784, 712), listOf(96, 88, 784, 712), w720, 720))
+        assertFalse(stripsShownOnRedesign(listOf(96, 8, 860, 712), listOf(96, 88, 784, 712), w720, 720))
+        assertTrue(stripsShownOnRedesign(w720, listOf(180, 8, 1188, 712), w720, 720))
+        val w1080 = listOf(270, 12, 1908, 1068)
+        assertFalse(stripsShownOnRedesign(listOf(144, 12, 1290, 1068), listOf(144, 132, 1176, 1068), w1080, 1080))
+        assertTrue(stripsShownOnRedesign(w1080, listOf(270, 12, 1782, 1068), w1080, 1080))
+        // No areas yet: as before, shown.
+        assertTrue(stripsShownOnRedesign(null, null, null, 480))
+    }
 }
