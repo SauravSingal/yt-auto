@@ -68,9 +68,9 @@ class DownloadsActivity : Activity() {
     }
 
     private fun refresh() {
-        // A finished video whose file vanished leaves the list (and the total) for good.
+        // A finished video whose file vanished leaves the list (and the total) for good, its thumbnail with it.
         val exists = { id: String -> downloadFile(this, id).exists() }
-        val list = loadDownloads(this).let { if (withFiles(it, exists).size < it.size) updateDownloads(this) { l -> withFiles(l, exists) } else it }
+        val list = loadDownloads(this).let { all -> withFiles(all, exists).also { kept -> (all - kept.toSet()).forEach { deleteDownload(this, it.id) } } }
             .sortedByDescending { it.addedAt }
         total.text = getString(R.string.dl_total, totalMb(list))
         rows.clear()
