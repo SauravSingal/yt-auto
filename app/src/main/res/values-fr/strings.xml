@@ -120,4 +120,9 @@
     <string name="dl_running">Téléchargement %1$d%%</string>
     <string name="dl_done">Prêt</string>
     <string name="dl_failed">Échec : %1$s</string>
+    <string name="dl_channel">Téléchargements</string>
+    <string name="dl_notif_queue">%1$d%% · %2$d en attente</string>
+    <string name="dl_notif_pct">%1$d%%</string>
+    <string name="dl_waiting">En attente d\'internet</string>
+    <string name="dl_reason_space">pas d\'espace</string>
 </resources>

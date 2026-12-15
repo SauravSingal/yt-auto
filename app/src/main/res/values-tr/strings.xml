@@ -120,4 +120,9 @@
     <string name="dl_running">İndiriliyor %%%1$d</string>
     <string name="dl_done">Hazır</string>
     <string name="dl_failed">Başarısız: %1$s</string>
+    <string name="dl_channel">İndirilenler</string>
+    <string name="dl_notif_queue">%%%1$d · %2$d sırada</string>
+    <string name="dl_notif_pct">%%%1$d</string>
+    <string name="dl_waiting">İnternet bekleniyor</string>
+    <string name="dl_reason_space">yer yok</string>
 </resources>

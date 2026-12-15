@@ -120,4 +120,9 @@
     <string name="dl_running">Mengunduh %1$d%%</string>
     <string name="dl_done">Siap</string>
     <string name="dl_failed">Gagal: %1$s</string>
+    <string name="dl_channel">Unduhan</string>
+    <string name="dl_notif_queue">%1$d%% · %2$d dalam antrean</string>
+    <string name="dl_notif_pct">%1$d%%</string>
+    <string name="dl_waiting">Menunggu internet</string>
+    <string name="dl_reason_space">ruang penuh</string>
 </resources>

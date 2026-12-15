@@ -120,4 +120,9 @@
     <string name="dl_running">Descargando %1$d%%</string>
     <string name="dl_done">Listo</string>
     <string name="dl_failed">Falló: %1$s</string>
+    <string name="dl_channel">Descargas</string>
+    <string name="dl_notif_queue">%1$d%% · %2$d en cola</string>
+    <string name="dl_notif_pct">%1$d%%</string>
+    <string name="dl_waiting">Esperando internet</string>
+    <string name="dl_reason_space">sin espacio</string>
 </resources>

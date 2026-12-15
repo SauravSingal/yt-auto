@@ -189,7 +189,7 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] On the emulator a muxed file plays with picture and sound (checked in T8's walk)
+- [x] On the emulator a muxed file plays with picture and sound (checked in T8's walk)
 - [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
@@ -198,7 +198,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T8: Download service
+### T8: Download service ✅
 
 **What**: Foreground `dataSync` service: one at a time, notification with title, percent and queue count, pause and resume on network, failures per video, cancel on delete, `RUNNING` back to `QUEUED` on start; manifest entry.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/DownloadService.kt`
@@ -208,8 +208,8 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Walk: two videos queued download one after the other; notification shows title, % and "1 na fila"; airplane mode mid-download pauses, back online resumes from the same bytes; a live stream ends "Falhou"; `.mp4` is ≤ 720p with audio (`ffprobe`)
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Walk: two videos queued download one after the other; notification shows title, % and "1 na fila"; airplane mode mid-download pauses, back online resumes from the same bytes; a live stream ends "Falhou"; `.mp4` is ≤ 720p with audio (`ffprobe`)
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
@@ -495,4 +495,9 @@ Proof: `grep -q "GPL-3.0" README.md && grep -q "NewPipeExtractor" README.md`
 
 **Settled mid-build:** none
 **Dispatched:** batch 1 (T1-T5) at 2e494cd (2026-12-15); batch 1 returned; batch 2 (T6-T12) at 446369b (2026-12-15)
-**Walked:** none yet
+**Walked:**
+- T7/T8 (emulator-5554, queue seeded in `files/downloads.json` via `run-as`, service started by opening the phone app): dQw4w9WgXcQ then jNQXAC9IVRw came down one after the other (DONE 29,939,520 and 746,914 bytes, title/author/duration stored, `<id>.jpg` saved). `ffprobe` of dQw4w9WgXcQ.mp4: h264 1280x720 213.04 s + aac 213.09 s; frame at 60 s decodes, audio mean -17 dB (T7: muxed file has picture and sound).
+- C3: Big Buck Bunny (aqz-KE-bpKQ) with SkyNews live (rVqFNN8x-VU) queued after it: notification title "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film", text "17% · 1 na fila", progress 17 (`dumpsys notification`; shade screenshot /tmp/claude-1000/s/150663416112/scratchpad/c3-notification.png). The text then moved to the subtext so it shows collapsed.
+- C8: airplane mode at 12:32:40 with `aqz-KE-bpKQ.video.part` at 30,000,000 bytes; it stayed 30,000,000 for 60 s, notification "Aguardando internet"; DHU (PID 140518) stayed connected. Airplane off at 12:33:42: the part grew 40,000,000, 50,000,000 ... 159,981,757 (resumed at the same byte), then DONE 170,481,706 bytes.
+- C9: the live stream rVqFNN8x-VU ended FAILED "ao vivo" and the queue went on; an ended live (jfKfPfyJRdk, "This live stream recording is not available") ended FAILED "removido".
+- C10: `fallocate -l 350M /data/local/tmp/fill.bin` left 59,372 KB free; kJQP7kiw5Fk (needs ~2x its 45 MB) ended FAILED "sem espaço" (`IOException: ENOSPC (free space)` from the free-space check), no `.part` left in the folder, and the next one (jNQXAC9IVRw) started and ended DONE 746,914 bytes. The ENOSPC raised mid-write (past the check) was not provoked.

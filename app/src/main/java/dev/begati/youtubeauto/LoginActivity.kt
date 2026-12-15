@@ -82,6 +82,7 @@ class LoginActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        startDownloads(this) // the queue resumes when the app opens after it was killed mid-download
         // Spec app-bar-icon: the launcher icon beside "YT Auto", the only cue that this is not the YouTube site.
         // Drawn at 32dp: at the bar's own size the adaptive icon fills its height and outweighs the title. The bar puts no
         // space between the icon and the title, so the icon carries 12dp of it on its end side (the left one in RTL).

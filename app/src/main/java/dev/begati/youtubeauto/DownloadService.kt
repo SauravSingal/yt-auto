@@ -1,0 +1,208 @@
+package dev.begati.youtubeauto
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import java.io.File
+import java.io.IOException
+import java.net.URL
+import java.util.concurrent.CountDownLatch
+import kotlin.concurrent.thread
+import org.schabi.newpipe.extractor.NewPipe
+import org.schabi.newpipe.extractor.ServiceList
+import org.schabi.newpipe.extractor.stream.StreamInfo
+
+// Offline downloads: files in getExternalFilesDir("downloads"): <id>.video.part, <id>.audio.part, <id>.mp4.part
+// while it downloads; <id>.mp4 and <id>.jpg when done.
+
+internal fun downloadsDir(ctx: Context) = ctx.getExternalFilesDir("downloads")!!
+internal fun downloadFile(ctx: Context, id: String, ext: String = "mp4") = File(downloadsDir(ctx), "$id.$ext")
+
+/** Removes a download and its files; a running one notices it at its next progress step and stops (DL-30, DL-31). */
+internal fun deleteDownload(ctx: Context, id: String) {
+    updateDownloads(ctx) { list -> list.filter { it.id != id } }
+    deleteFiles(ctx, id)
+}
+
+private fun deleteFiles(ctx: Context, id: String, keepDone: Boolean = false) =
+    listOf("video.part", "audio.part", "mp4.part", "mp4", "jpg").filter { !keepDone || it.endsWith("part") }
+        .forEach { downloadFile(ctx, id, it).delete() }
+
+/** Starts the service when something waits in the queue (also after the app was killed mid-download). */
+internal fun startDownloads(ctx: Context) {
+    if (loadDownloads(ctx).any { it.state == State.QUEUED || it.state == State.RUNNING })
+        ctx.startForegroundService(Intent(ctx, DownloadService::class.java))
+}
+
+/**
+ * Foreground service that empties the queue one video at a time (DL-02): NewPipe finds the links, Fetch downloads
+ * video and audio in resumable chunks, Mux joins them. A dropped network waits for one with internet and resumes
+ * (DL-08); a video that cannot be downloaded fails with its reason and the queue goes on (DL-09, DL-10).
+ */
+class DownloadService : Service() {
+    private class Cancelled : Exception()
+
+    private var worker: Thread? = null
+    private var lastStart = 0
+    private val nm by lazy { getSystemService(NotificationManager::class.java) }
+    private val cm by lazy { getSystemService(ConnectivityManager::class.java) }
+
+    override fun onBind(intent: Intent?) = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        nm.createNotificationChannel(NotificationChannel("downloads", getString(R.string.dl_channel), NotificationManager.IMPORTANCE_LOW))
+        synchronized(this) {
+            lastStart = startId
+            startForeground(NOTE, note("YT Auto", null, -1), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            if (worker == null) worker = thread(name = "downloads") { work() }
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun work() {
+        NewPipe.init(HttpDownloader)
+        // Killed mid-download last time: that one goes back to the queue and resumes from its .part files.
+        updateDownloads(this) { list -> list.map { if (it.state == State.RUNNING) it.copy(state = State.QUEUED) else it } }
+        while (true) {
+            val d = synchronized(this) {
+                next(loadDownloads(this)) ?: run {
+                    worker = null
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    stopSelf(lastStart) // a start that came in meanwhile keeps the service (and starts a new worker)
+                    null
+                }
+            } ?: return
+            runOne(d)
+        }
+    }
+
+    private fun runOne(d: Download) {
+        val id = d.id
+        set(id) { it.copy(state = State.RUNNING, progress = 0) }
+        try {
+            var info = online { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
+            set(id) { it.copy(title = info.name, author = info.uploaderName.orEmpty(), durationSec = info.duration.toInt()) }
+            runCatching { URL("https://i.ytimg.com/vi/$id/mqdefault.jpg").openStream().use { i -> downloadFile(this, id, "jpg").outputStream().use { i.copyTo(it) } } }
+            var (video, audio) = streamsOf(info)
+            val v = downloadFile(this, id, "video.part")
+            val a = downloadFile(this, id, "audio.part")
+            val lens = longArrayOf(video.itagItem?.contentLength ?: 0, audio.itagItem?.contentLength ?: 0)
+            // Both parts and the muxed copy sit on disk together until the parts are deleted.
+            val need = 2 * (lens[0] + lens[1]) - v.length() - a.length()
+            if (lens[0] > 0 && lens[1] > 0 && downloadsDir(this).usableSpace < need) throw IOException("ENOSPC (free space)")
+            var lastPct = -1
+            var refreshed = false
+            for ((i, part) in listOf(v, a).withIndex()) {
+                while (true) {
+                    try {
+                        val url = if (i == 0) video.content else audio.content
+                        online {
+                            fetch(url, part) { have, total ->
+                                lens[i] = total
+                                val done = (if (i == 0) have else v.length() + have)
+                                val pct = (done * 100 / maxOf(1, lens[0] + lens[1])).toInt().coerceIn(0, 99)
+                                if (pct != lastPct) {
+                                    lastPct = pct
+                                    progress(d, info.name, pct)
+                                }
+                            }
+                        }
+                        break
+                    } catch (e: LinkExpired) {
+                        // The links expire after some hours: new ones once, then resume at the same byte.
+                        if (refreshed) throw e
+                        refreshed = true
+                        info = online { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
+                        streamsOf(info).let { video = it.first; audio = it.second }
+                    }
+                }
+            }
+            val out = downloadFile(this, id)
+            mux(v, a, out)
+            v.delete()
+            a.delete()
+            if (loadDownloads(this).none { it.id == id }) throw Cancelled()
+            set(id) { it.copy(state = State.DONE, progress = 100, bytes = out.length(), error = null) }
+        } catch (e: Cancelled) {
+            deleteFiles(this, id)
+        } catch (e: Exception) {
+            val space = generateSequence<Throwable>(e) { it.cause }.any { "ENOSPC" in it.message.orEmpty() || "No space" in it.message.orEmpty() }
+            val reason = if (space) R.string.dl_reason_space else failureReason(e)
+            android.util.Log.w("YTAuto", "download $id failed", e)
+            deleteFiles(this, id, keepDone = true)
+            downloadFile(this, id).delete()
+            set(id) { it.copy(state = State.FAILED, error = getString(reason), progress = 0) }
+        }
+    }
+
+    /** Changes the entry [id] if it is still in the list; gone (deleted on the phone or the car) stops the download. */
+    private fun set(id: String, change: (Download) -> Download) {
+        var found = false
+        updateDownloads(this) { list -> list.map { if (it.id == id) change(it).also { found = true } else it } }
+        if (!found) throw Cancelled()
+    }
+
+    private fun progress(d: Download, title: String, pct: Int) {
+        set(d.id) { it.copy(progress = pct) }
+        val left = loadDownloads(this).count { it.state == State.QUEUED }
+        val text = if (left > 0) getString(R.string.dl_notif_queue, pct, left) else getString(R.string.dl_notif_pct, pct)
+        nm.notify(NOTE, note(title, text, pct))
+    }
+
+    private fun note(title: String, text: String?, pct: Int): Notification =
+        Notification.Builder(this, "downloads")
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle(title)
+            .setSubText(text) // shows on the collapsed notification, beside the app name
+            .setProgress(100, pct.coerceAtLeast(0), pct < 0)
+            .setOngoing(true)
+            .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, LoginActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+            .build()
+
+    /**
+     * Runs [block]; an IOException with no internet waits for a network with internet and tries again, from where the
+     * .part files are. With internet up, three failures in a row end the download.
+     */
+    private fun <T> online(block: () -> T): T {
+        var failures = 0
+        while (true) {
+            try {
+                return block()
+            } catch (e: Exception) {
+                if (e is LinkExpired || e is Cancelled || "ENOSPC" in e.message.orEmpty() || "No space" in e.message.orEmpty()) throw e
+                if (e !is IOException && e.cause !is IOException) throw e
+                if (hasInternet()) {
+                    if (++failures >= 3) throw e
+                    Thread.sleep(2_000)
+                } else {
+                    nm.notify(NOTE, note(getString(R.string.dl_waiting), null, -1))
+                    waitForInternet()
+                }
+            }
+        }
+    }
+
+    private fun hasInternet() =
+        cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+
+    private fun waitForInternet() {
+        val back = CountDownLatch(1)
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(n: Network, caps: NetworkCapabilities) {
+                if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) back.countDown()
+            }
+        }
+        cm.registerDefaultNetworkCallback(cb)
+        try { back.await() } finally { cm.unregisterNetworkCallback(cb) }
+    }
+
+    private companion object { const val NOTE = 2 }
+}
