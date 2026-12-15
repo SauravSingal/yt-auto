@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: none - a walk, then one task per regression found
-**Status**: In Progress
+**Status**: Done
 **Approved**: 2026-12-15 - user: "teste tudo, procure regressoes e depois corrija. use tlc, nao me pergunte nada pois eu vou dormir"
 **Build**: `./gradlew assembleDebug`
 **Run unit**: `./gradlew testDebugUnitTest --rerun`
@@ -46,8 +46,7 @@ T1 → T2 → T3 → T4
 
 ```
 T1 → T5 → T6
-T2 → T7
-T4 → T8
+T5 → T7 → T8
 ```
 
 Fix tasks (T5 onward) are appended here as regressions turn up.
@@ -110,7 +109,7 @@ Fix tasks (T5 onward) are appended here as regressions turn up.
 
 ---
 
-### T4: Walk the old design at 1280x720
+### T4: Walk the old design at 1280x720 ✅
 
 **What**: The same on AVD youtube_auto_test with the DHU at m7-720p.
 **Where**: `.specs/features/regression-sweep/tasks.md` (Handoff)
@@ -120,8 +119,8 @@ Fix tasks (T5 onward) are appended here as regressions turn up.
 
 **Done when**:
 
-- [ ] Each criterion recorded
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Each criterion recorded
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
@@ -249,6 +248,15 @@ Proof: walk - screenshot of the card; its pause sets `paused` true; its 10 s for
 **C12** - The video-end countdown shows and a tap goes home (SWEEP-12, AC 12)
 Proof: walk - seek to `duration-3` with autoplay off; countdown screenshot; tap: `location.href` the start page; per screen
 
+**C13** - The title follows the strips the redesign draws: none in the 800x480 split; up while paused in the wide full screen (SWEEP-04, SWEEP-05; T5, T7)
+Proof: run unit | AaRedesignTest > SWEEP-04 the title follows the strips the redesign draws PASSED
+
+**C14** - Back to full screen from the split, the stale split area is confirmed on the redesign (SWEEP-01; T6)
+Proof: run unit | AaRedesignTest > SWEEP-01 back to full screen the stale split area is confirmed PASSED
+
+**C15** - The old host's wide strips column is not the redesign, so a tap with hidden strips reaches the page (SWEEP-02; T8)
+Proof: run unit | AaRedesignTest > SWEEP-02 the old host's wide strips column is not the redesign PASSED
+
 ---
 
 ## Handoff
@@ -298,6 +306,24 @@ Proof: walk - seek to `duration-3` with autoplay off; countdown screenshot; tap:
   - C10: a recent search "lofi" gives `/results?search_query=lofi`.
   - C11: the card's pause, play and next each work. Back to the app: 800x400 at once.
   - C12: the countdown shows (d11) and a tap gives `/`.
+- T4, old design 1280x720, at 5a46b12, then fbeb9f0 after T8:
+  - C1: the split gives 758x700 left of the card (e5); the launcher split puts the page right at 398x700 (e6). At 5a46b12 full screen gave 1090x700 right of the strips column. After T8 it gives 1190x700 under it, as the build before aa-redesign did (e18, e21).
+  - C2: in the split with the strips hidden, a tap on a result did nothing at 5a46b12. The build before aa-redesign opened it 3 times out of 3. Regression 4, fixed in T8; walked again, 3 out of 3.
+  - C3: a drag on display 22 scrolls `scrollY` 0 to 353.
+  - C4: the strips column stays in full screen, as before aa-redesign. In the split, a tap brings the strips.
+  - C5: the strip's pause holds the strips 12 s later; play resumes.
+  - C6: double taps at +10 s and -10 s.
+  - C7: a tap at 75% of the bar gives 694.4 of 924.
+  - C8: previous, next, back and home each work.
+  - C9: settings show their icons (e9). Go to > History gives `/feed/history`.
+  - C10: a recent search "cnn" gives `/results?search_query=cnn` (e11).
+  - C11: the card's pause, play and next each work (e20).
+  - C12: the countdown shows (e21) and a tap gives `/`.
+  - Seen once and not reproduced: after restarting the AA server the page stayed `about:blank` until the home strip (reconnect, out of scope).
+- Redesign 1280x720 after T8, at fbeb9f0:
+  - Starting in the split (f1), the page sits between the rail and the card.
+  - Full screen gives 1100x720. In the split the strips hide; a tap brings them back without acting on the page (t 18.4 to 20.5, still on `/watch`).
+  - Paused in full screen, the strips stay.
 
 ---
 
