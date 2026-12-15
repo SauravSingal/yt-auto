@@ -1,6 +1,6 @@
 # aa-redesign proofs
 
-**HEAD**: 1b19b12
+**HEAD**: 843bc9a
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 17 pass, 0 fail
