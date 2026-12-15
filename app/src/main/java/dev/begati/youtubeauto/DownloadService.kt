@@ -80,14 +80,15 @@ class DownloadService : Service() {
                     null
                 }
             } ?: return
-            runOne(d)
+            // Nothing a video does stops the queue: an error runOne did not expect is logged and the next one starts.
+            try { runOne(d) } catch (e: Exception) { android.util.Log.e("YTAuto", "download ${d.id}", e) }
         }
     }
 
     private fun runOne(d: Download) {
         val id = d.id
-        set(id) { it.copy(state = State.RUNNING, progress = 0) }
         try {
+            set(id) { it.copy(state = State.RUNNING, progress = 0) }
             var info = online { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
             set(id) { it.copy(title = info.name, author = info.uploaderName.orEmpty(), durationSec = info.duration.toInt()) }
             runCatching { URL("https://i.ytimg.com/vi/$id/mqdefault.jpg").openStream().use { i -> downloadFile(this, id, "jpg").outputStream().use { i.copyTo(it) } } }
@@ -134,12 +135,14 @@ class DownloadService : Service() {
         } catch (e: Cancelled) {
             deleteFiles(this, id)
         } catch (e: Exception) {
+            // Deleted meanwhile (during the mux, the rename fails): nothing to mark, its files go.
+            if (loadDownloads(this).none { it.id == id }) return deleteFiles(this, id)
             val space = generateSequence<Throwable>(e) { it.cause }.any { "ENOSPC" in it.message.orEmpty() || "No space" in it.message.orEmpty() }
             val reason = if (space) R.string.dl_reason_space else failureReason(e)
             android.util.Log.w("YTAuto", "download $id failed", e)
             deleteFiles(this, id, keepDone = true)
             downloadFile(this, id).delete()
-            set(id) { it.copy(state = State.FAILED, error = getString(reason), progress = 0) }
+            updateDownloads(this) { list -> list.map { if (it.id == id) it.copy(state = State.FAILED, error = getString(reason), progress = 0) else it } }
         }
     }
 
