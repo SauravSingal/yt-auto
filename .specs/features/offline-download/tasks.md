@@ -179,7 +179,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T7: Mux video and audio
+### T7: Mux video and audio ✅
 
 **What**: `mux(video, audio, out)` with `MediaExtractor` + `MediaMuxer`, written to `.mp4.part` and renamed.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/Mux.kt`
@@ -190,7 +190,7 @@ T12 → T13 → T14 → T15 → T16
 **Done when**:
 
 - [ ] On the emulator a muxed file plays with picture and sound (checked in T8's walk)
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
