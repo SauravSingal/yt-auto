@@ -37,6 +37,7 @@ celular ou pelo carro, e assisti-los no carro sem internet, achando-os com facil
 | Rede e espaço | Baixa em qualquer rede; nada é apagado sozinho; o motorista apaga pelo celular ou pelo carro | Resposta do usuário | y - user: "Qualquer rede, apagar à mão (Recommended)" |
 | Como achar os links do vídeo | Biblioteca NewPipeExtractor; vídeo e áudio juntados pelo `MediaMuxer` do Android | Única forma mantida contra as mudanças do YouTube; sem dependência extra para juntar | y - user: "sim, pode especificar com tlc" |
 | Licença | O projeto passa de MIT para GPL-3.0, exigida pela NewPipeExtractor | Condição da biblioteca, aceita pelo usuário | y - user: "sim, pode especificar com tlc" |
+| Posição de "Baixados" no "Ir para" | Primeiro item, antes de "Início" (era depois de "Playlists", um rolar abaixo a 800x480) | Achado 3 do Verifier: o caminho pelo "Ir para" passava da meta de toques | y - user: "sim, põe Baixados primeiro no Ir para" |
 | Como o baixado toca no carro | Uma página local no mesmo WebView do carro, com `<video>`; botões do carro, card de mídia, teclas do volante e gestos continuam valendo | Reaproveita tudo que o carro já faz com o vídeo do YouTube | n |
 | Fim do vídeo baixado | Para no fim; não emenda o próximo baixado | Mais simples; o motorista escolhe o próximo na lista | n |
 | Progresso no celular | Notificação com o vídeo atual, a porcentagem e quantos faltam na fila | Download longo precisa de serviço em primeiro plano, que exige notificação | n |
@@ -84,7 +85,7 @@ celular ou pelo carro, e assisti-los no carro sem internet, achando-os com facil
 
 **Acceptance Criteria**:
 
-12. The car menu "Ir para" SHALL ter o item "Baixados" depois de "Playlists"
+12. The car menu "Ir para" SHALL ter o item "Baixados" como primeiro item, antes de "Início"
 13. WHEN o motorista escolhe "Baixados" no menu "Ir para" THEN the car SHALL mostrar a lista dos vídeos baixados, mais recente primeiro, cada linha com miniatura, título e duração
 14. WHEN o motorista escolhe um vídeo da lista "Baixados" do carro THEN the car SHALL tocar o arquivo baixado na tela do carro, sem usar a internet
 15. The lista de mídia do Android Auto SHALL ter a pasta "Baixados" com os mesmos vídeos, na mesma ordem

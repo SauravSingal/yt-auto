@@ -122,8 +122,9 @@ internal val HOME_MENU = listOf(
     Triple("https://m.youtube.com/feed/playlists", R.string.playlists, R.drawable.ic_video_library),
 )
 
-// The car's "Ir para" menu: the pages above, then "Baixados", which opens the car's list of downloads (not a page).
-internal val GO_TO_MENU = HOME_MENU + Triple(DOWNLOADS_MENU, R.string.dl_title, R.drawable.ic_download)
+// The car's "Ir para" menu: "Baixados" first (the car's list of downloads, not a page; no scroll to reach it), then
+// the pages above.
+internal val GO_TO_MENU = listOf(Triple(DOWNLOADS_MENU, R.string.dl_title, R.drawable.ic_download)) + HOME_MENU
 
 // Car settings' top row "Baixar este vídeo": only while a YouTube video is open (not a download's own page) (DL-24, DL-27).
 internal fun downloadRowShown(url: String) = videoIdFromUrl(url) != null && !isOfflineUrl(url)

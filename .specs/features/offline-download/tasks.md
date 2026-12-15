@@ -408,8 +408,8 @@ Proof: walk - emulator data partition filled with `fallocate`; the entry reads "
 **C11** - A download not finished is never listed as ready (DL-11, AC 11)
 Proof: run unit | DownloadsTest > DL-11 only finished downloads with a file are ready PASSED
 
-**C12** - The "Ir para" menu has "Baixados" after "Playlists" (DL-12, AC 12)
-Proof: run unit | DownloadsTest > DL-12 the go to menu ends with Baixados after Playlists PASSED
+**C12** - The "Ir para" menu has "Baixados" as its first item (DL-12, AC 12)
+Proof: run unit | DownloadsTest > DL-12 the go to menu starts with Baixados PASSED
 
 **C13** - The car list shows the downloads newest first (DL-13, AC 13)
 Proof: run unit | DownloadsTest > DL-13 ready downloads are newest first PASSED
@@ -523,3 +523,4 @@ Proof: `grep -q "GPL-3.0" README.md && grep -q "NewPipeExtractor" README.md`
 - Fix pass: F6 (314e8f1, 7797257): `OPf0YbXqDm0.mp4` and `fJ9rUzIMcZQ.mp4` (DONE) removed with `rm`; opening the phone Baixados dropped both entries from `downloads.json` and the screen, "Espaço usado: 62 MB" = 31 + 1 + 30 of the three left (/tmp/claude-1000/s/150663416112/scratchpad/f6-after.png). With 7797257, the same for `kffacxfA7G4.mp4`: entry and `kffacxfA7G4.jpg` gone.
 - Fix pass: F5 (48a6c66): airplane mode, "Sem conexão" > "Ver baixados" opened the car list PSY, Justin Bieber, Me at the zoo (/tmp/claude-1000/s/150663416112/scratchpad/f5-list-before.png); "Apagar" on PSY on the phone: within 2 s the open car list showed Justin Bieber, Me at the zoo, Rick Astley (/tmp/claude-1000/s/150663416112/scratchpad/f5-list-after.png), no reopen. Network back, over DevTools `location.href = watch?v=9bZkp7q19f0&yta_offline=1` (deleted) three times: each landed on `https://m.youtube.com/` (the start page), never on YouTube's watch page; `watch?v=dQw4w9WgXcQ&yta_offline=1` (ready) still opened its offline page. A first try that answered 404 and called goHome from the request thread raced the error page (chrome-error stuck), so the stale page now answers a `location.replace` to the start page.
 - Fix pass: F8 (28db900): sharing 9bZkp7q19f0, a device-side loop ran `fallocate` over all the free space the moment `9bZkp7q19f0.mp4.part` appeared (222,190 bytes written, `df` 0 free). The muxer threw `IllegalStateException: writeSampleData returned an error`, logged as `IOException: ENOSPC (mux)`; the entry ended FAILED "sem espaço" on the phone (/tmp/claude-1000/s/150663416112/scratchpad/f8-phone.png), no `.part` left. Fill file removed; the leftover entries deleted, the list back to dQw4w9WgXcQ, rVqFNN8x-VU, jNQXAC9IVRw. Airplane mode off.
+- Finding 3 (user: "sim, põe Baixados primeiro no Ir para"): "Ir para" lists Baixados first, then Início, Inscrições, Histórico (/tmp/claude-1000/s/150663416112/scratchpad/h2.png). From the AA dashboard after a force-stop: (1) YT Auto in the bar opens Início with the strips shown (h1.png), (2) Ir para in the browse strip (h2.png), (3) Baixados, no scroll (h3.png), (4) Me at the zoo plays `watch?v=jNQXAC9IVRw&yta_offline=1` (6.8 s, playing; h4.png): 4 taps, no scroll. The Goal of 3 is still one tap over on this path.
