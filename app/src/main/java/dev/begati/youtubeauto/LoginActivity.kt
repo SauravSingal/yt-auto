@@ -319,11 +319,15 @@ class LoginActivity : Activity() {
         menu.add(R.string.settings)
             .setIcon(getDrawable(R.drawable.ic_settings)!!.mutate().apply { setTintList(tint) })
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        menu.add(0, DOWNLOADS, 0, R.string.dl_title) // offline downloads: in the overflow menu
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        startActivity(Intent(this, SettingsActivity::class.java))
+        val screen = if (item.itemId == DOWNLOADS) DownloadsActivity::class.java else SettingsActivity::class.java
+        startActivity(Intent(this, screen))
         return true
     }
+
+    private companion object { const val DOWNLOADS = 1 }
 }

@@ -237,7 +237,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T10: Phone "Baixados" screen
+### T10: Phone "Baixados" screen ✅
 
 **What**: `DownloadsActivity`: total MB on top; rows with thumbnail, title, MB, state; "Apagar" and "Tentar de novo"; refresh while downloading; entry in `LoginActivity`'s menu.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/DownloadsActivity.kt`
@@ -247,8 +247,8 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Walk: the screen opens from the menu; states change live; delete removes the file; retry requeues
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Walk: the screen opens from the menu; states change live; delete removes the file; retry requeues
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
@@ -502,3 +502,6 @@ Proof: `grep -q "GPL-3.0" README.md && grep -q "NewPipeExtractor" README.md`
 - C9: the live stream rVqFNN8x-VU ended FAILED "ao vivo" and the queue went on; an ended live (jfKfPfyJRdk, "This live stream recording is not available") ended FAILED "removido".
 - C10: `fallocate -l 350M /data/local/tmp/fill.bin` left 59,372 KB free; kJQP7kiw5Fk (needs ~2x its 45 MB) ended FAILED "sem espaço" (`IOException: ENOSPC (free space)` from the free-space check), no `.part` left in the folder, and the next one (jNQXAC9IVRw) started and ended DONE 746,914 bytes. The ENOSPC raised mid-write (past the check) was not provoked.
 - T9: Share sheet on "Uptown Funk https://youtu.be/OPf0YbXqDm0?si=x" lists "YT Auto / Baixar no YT Auto"; picking it ("Só uma vez") showed the toast "Baixando no YT Auto" (/tmp/claude-1000/s/150663416112/scratchpad/t9-toast.png) and the download notification started; OPf0YbXqDm0 ended DONE. Shared kffacxfA7G4 after JGwWNGJdvx8: notification "Justin Bieber - Baby ft. Ludacris" with subtext 25% ... 99%. JGwWNGJdvx8 ended "Falhou: recusado pelo YouTube": its stream URL answered HTTP 403 before and after new links (NewPipe 0.26.5 vs YouTube, design risk "403, PoToken").
+- T10 / C28: phone app > overflow "Mais opções" > "Baixados" opens the screen (/tmp/claude-1000/s/150663416112/scratchpad/c28-screen.png): "Espaço usado: 62 MB" on top; rows newest first with thumbnail, title, "31 MB · Pronto", "0 MB · Falhou: recusado pelo YouTube" (with "Tentar de novo"), "0 MB · Falhou: ao vivo". Live: two shares showed "0 MB · Na fila" and "4 MB · Baixando 4%" updating each second (t10-live.png). "Tentar de novo" on JGwWNGJdvx8 put it RUNNING with a new addedAt (top of the list) and it ended DONE 28 MB.
+- C30 (phone part): "Apagar" on kffacxfA7G4 (Pronto): `kffacxfA7G4.mp4` and `.jpg` gone from the folder, entry gone from `downloads.json` and from the screen. The car list and media folder come with T13/T14.
+- C31: LXb3EKWsInQ downloading ("11 MB · Baixando 10%", airplane mode on at 10,485,680 bytes, 9bZkp7q19f0 "Na fila") > "Apagar": its `.video.part` deleted at once and the entry gone; when the network came back the service's reconnect hit the missing entry, removed the 0-byte part it reopened (~35 s, the read timeout plus the network wait) and 9bZkp7q19f0 started and ended DONE 38 MB.

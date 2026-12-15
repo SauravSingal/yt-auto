@@ -120,7 +120,7 @@
     <string name="dl_running">جارٍ التنزيل %1$d%%</string>
     <string name="dl_done">جاهز</string>
     <string name="dl_failed">فشل: %1$s</string>
-    <string name="dl_channel">التنزيلات</string>
+    <string name="dl_title">التنزيلات</string>
     <string name="dl_notif_queue">%1$d%% · %2$d في الانتظار</string>
     <string name="dl_notif_pct">%1$d%%</string>
     <string name="dl_waiting">في انتظار الإنترنت</string>
@@ -129,4 +129,8 @@
     <string name="dl_started">جارٍ التنزيل في YT Auto</string>
     <string name="dl_not_video">الرابط ليس لفيديو على YouTube</string>
     <string name="dl_already">هذا الفيديو موجود بالفعل في التنزيلات</string>
+    <string name="dl_total">المساحة المستخدمة: %1$d ميغابايت</string>
+    <string name="dl_size">%1$d ميغابايت · %2$s</string>
+    <string name="dl_delete">حذف</string>
+    <string name="dl_retry">إعادة المحاولة</string>
 </resources>

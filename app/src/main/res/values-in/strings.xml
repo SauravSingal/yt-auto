@@ -120,7 +120,7 @@
     <string name="dl_running">Mengunduh %1$d%%</string>
     <string name="dl_done">Siap</string>
     <string name="dl_failed">Gagal: %1$s</string>
-    <string name="dl_channel">Unduhan</string>
+    <string name="dl_title">Unduhan</string>
     <string name="dl_notif_queue">%1$d%% · %2$d dalam antrean</string>
     <string name="dl_notif_pct">%1$d%%</string>
     <string name="dl_waiting">Menunggu internet</string>
@@ -129,4 +129,8 @@
     <string name="dl_started">Mengunduh di YT Auto</string>
     <string name="dl_not_video">Tautan bukan video YouTube</string>
     <string name="dl_already">Video ini sudah ada di Unduhan</string>
+    <string name="dl_total">Ruang terpakai: %1$d MB</string>
+    <string name="dl_size">%1$d MB · %2$s</string>
+    <string name="dl_delete">Hapus</string>
+    <string name="dl_retry">Coba lagi</string>
 </resources>

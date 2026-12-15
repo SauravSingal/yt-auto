@@ -47,6 +47,9 @@
 
         <activity android:name=".SettingsActivity" />
 
+        <!-- Offline downloads: see and delete them on the phone. -->
+        <activity android:name=".DownloadsActivity" />
+
         <!-- Share target: Share > YT Auto on a YouTube link plays it in the car. No UI, a toast only. -->
         <activity
             android:name=".ShareActivity"

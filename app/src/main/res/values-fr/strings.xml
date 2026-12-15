@@ -120,7 +120,7 @@
     <string name="dl_running">Téléchargement %1$d%%</string>
     <string name="dl_done">Prêt</string>
     <string name="dl_failed">Échec : %1$s</string>
-    <string name="dl_channel">Téléchargements</string>
+    <string name="dl_title">Téléchargements</string>
     <string name="dl_notif_queue">%1$d%% · %2$d en attente</string>
     <string name="dl_notif_pct">%1$d%%</string>
     <string name="dl_waiting">En attente d\'internet</string>
@@ -129,4 +129,8 @@
     <string name="dl_started">Téléchargement dans YT Auto</string>
     <string name="dl_not_video">Le lien n\'est pas une vidéo YouTube</string>
     <string name="dl_already">Cette vidéo est déjà dans Téléchargements</string>
+    <string name="dl_total">Espace utilisé : %1$d Mo</string>
+    <string name="dl_size">%1$d Mo · %2$s</string>
+    <string name="dl_delete">Supprimer</string>
+    <string name="dl_retry">Réessayer</string>
 </resources>

@@ -58,7 +58,7 @@ class DownloadService : Service() {
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        nm.createNotificationChannel(NotificationChannel("downloads", getString(R.string.dl_channel), NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("downloads", getString(R.string.dl_title), NotificationManager.IMPORTANCE_LOW))
         synchronized(this) {
             lastStart = startId
             startForeground(NOTE, note("YT Auto", null, -1), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
