@@ -138,4 +138,5 @@
     <string name="dl_delete_ask">¿Borrar %1$s?</string>
     <string name="dl_cancel">Cancelar</string>
     <string name="dl_play">Reproducir</string>
+    <string name="dl_see">Ver descargas</string>
 </resources>

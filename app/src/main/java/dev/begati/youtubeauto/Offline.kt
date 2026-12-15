@@ -91,8 +91,8 @@ internal open class OfflineRetry(ctx: Context, private val overlay: View) : WebV
 }
 
 /**
- * Black loading screen: wifi_off icon, spinner (phone only), "Sem conexão. Tentando de novo…" and "Verifique a internet do celular",
- * hidden until a page fails. Sizes in dp of [ctx]'s display (the car's virtual display on the car); [car] sets the
+ * Black loading screen: wifi_off icon, spinner (phone only), "Sem conexão. Tentando de novo…", "Verifique a internet do celular"
+ * and, in the car, "Ver baixados"; hidden until a page fails. Sizes in dp of [ctx]'s display (the car's virtual display on the car); [car] sets the
  * 20 sp text floor of the car overlays.
  */
 internal fun offlineView(ctx: Context, car: Boolean = false): View = FrameLayout(ctx).apply {
@@ -133,6 +133,18 @@ internal fun offlineView(ctx: Context, car: Boolean = false): View = FrameLayout
                 gravity = android.view.Gravity.CENTER
                 setPadding(0, (8 * dp).toInt(), 0, 0)
             }, android.widget.LinearLayout.LayoutParams(-2, -2))
+            // Car: the way to the downloads, which play with no network (spec offline-download, DL-17). Panels take no
+            // touches: the car screen's onClick opens the list on any tap while this screen shows.
+            if (car) addView(android.widget.TextView(ctx).apply {
+                setText(R.string.dl_see)
+                setTextColor(android.graphics.Color.WHITE)
+                textSize = 20f
+                setPadding((24 * dp).toInt(), (12 * dp).toInt(), (24 * dp).toInt(), (12 * dp).toInt())
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 32 * dp
+                    setStroke((2 * dp).toInt(), android.graphics.Color.WHITE)
+                }
+            }, android.widget.LinearLayout.LayoutParams(-2, -2).apply { topMargin = (24 * dp).toInt() })
         }, FrameLayout.LayoutParams(-1, -2))
     }, FrameLayout.LayoutParams(-1, -1))
 }

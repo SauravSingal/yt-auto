@@ -138,4 +138,5 @@
     <string name="dl_delete_ask">%1$s silinsin mi?</string>
     <string name="dl_cancel">İptal</string>
     <string name="dl_play">Oynat</string>
+    <string name="dl_see">İndirilenleri gör</string>
 </resources>

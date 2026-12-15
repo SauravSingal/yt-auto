@@ -64,6 +64,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var confirmAt = 0L
     // The WebView's client: loading screen and retries while offline (see OfflineRetry).
     private var client: OfflineRetry? = null
+    // The "Sem conexão" screen over the page (offlineView): a tap on it opens the downloads (DL-17).
+    private var offlineScreen: View? = null
     // Set while a video is fullscreen; calling it exits fullscreen.
     private var exitFullscreen: WebChromeClient.CustomViewCallback? = null
     private var playing = false
@@ -671,6 +673,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             frame.addView(DragPanel(context).also { drag = it }.view)
             frame.addView(GestureHint(context, ui).also { hint = it }.view)
             frame.addView(offline)
+            offlineScreen = offline
             frame.addView(AudioCover(context).also { cover = it }.view)
             frame.addView(NavCard(context).also { nav = it }.view) // over the audio cover too: driving is when it matters
             frame.addView(EndPanel(context).also { end = it }.view) // over the audio cover too: same dead end under it
@@ -916,6 +919,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         touched()
         if (flinging) return stopFling() // a tap during the fling only stops it, as on a phone
         if (endCounting) return goHome.run() // the countdown's tap: go now
+        // "Sem conexão" shows "Ver baixados": a tap opens the list, whose videos play with no network.
+        if (offlineScreen?.visibility == View.VISIBLE) return screenManager.push(DownloadsScreen(carContext, ::goTo))
         // On the redesign a tap never brings hidden strips back: a new template does, and the tap stops there.
         if (tapShowsStrips(displaySize?.let { (w, h) -> redesign(w, h, widest) } == true, stripsHidden(area, stable))) return invalidate()
         if (!onWatch) return tap(x, y)

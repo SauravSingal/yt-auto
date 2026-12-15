@@ -138,4 +138,5 @@
     <string name="dl_delete_ask">Eliminare %1$s?</string>
     <string name="dl_cancel">Annulla</string>
     <string name="dl_play">Riproduci</string>
+    <string name="dl_see">Vedi download</string>
 </resources>

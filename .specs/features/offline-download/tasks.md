@@ -334,7 +334,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T15: "Ver baixados" on the offline screen
+### T15: "Ver baixados" on the offline screen ✅
 
 **What**: The car's offline screen shows "Ver baixados"; a tap on it opens `DownloadsScreen`.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/Offline.kt`
@@ -344,8 +344,8 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Walk: airplane mode, the offline screen shows the button; a tap opens the list; three taps from the dashboard to a download playing
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Walk: airplane mode, the offline screen shows the button; a tap opens the list; three taps from the dashboard to a download playing
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
@@ -513,3 +513,4 @@ Proof: `grep -q "GPL-3.0" README.md && grep -q "NewPipeExtractor" README.md`
 - C36: jNQXAC9IVRw playing offline (2.8 s); "Apagar" on the phone's Baixados at 12:50:00; within 2 s the car left the page for the start page (offline: "Sem conexão" overlay, c36-home.png), `jNQXAC9IVRw.mp4` gone.
 - T13 / C33 / C34 (DHU, Car API 7 host): settings (or the browse strip) > "Ir para" lists Início, Inscrições, Histórico, Playlists and, one scroll down at 800x480, "Baixados" with a download icon (t13-goto2.png). It opens the list newest first: "Me at the zoo 0:19" over "Rick Astley - Never Gonna Give You Up ... 3:33", each with its stored thumbnail and an "Apagar" row action (trash icon + text; the host refuses a row action without an icon) (t13-list.png). Tapping Rick Astley's row opened `watch?v=dQw4w9WgXcQ&yta_offline=1` and it played (0:05 / 3:33, t13-play2.png). Apagar on "Me at the zoo" showed "Apagar Me at the zoo?" with "Apagar" and "Cancelar" (t13-ask.png); Cancelar went back to the list with both (t13-cancel.png); Apagar went back to the list with Rick Astley only (t13-deleted.png), and `jNQXAC9IVRw.mp4`/`.jpg` were gone from the folder. C18: with the .mp4 moved away the list shows the row "Nenhum vídeo baixado" / "No celular: Compartilhar > Baixar no YT Auto" (t13-empty.png); setNoItemsMessage was tried first and the host cut it to one line ("Nenhum vídeo baixado..."), so the empty list is a non-clickable row. Screenshots in /tmp/claude-1000/s/150663416112/scratchpad/.
 - T14 / C15 / C16: the DHU does not open YT Auto's media browser (see the DHU notes), so the media list was read by a MediaBrowser client like Android Auto's: a throwaway APK `dev.walk.browse` (/tmp/claude-1000/s/150663416112/scratchpad/mb/, `am start -n dev.walk.browse/.Main --es folder <id> [--es play <mediaId>]`, logs tag WALK). Root: Histórico, Inscrições, Assistir mais tarde, Vídeos curtidos, Playlists, Baixados (browsable). "downloads": `dl:jNQXAC9IVRw | Me at the zoo | jawed | content://dev.begati.youtubeauto.thumbs/jNQXAC9IVRw` then `dl:dQw4w9WgXcQ | Rick Astley - Never Gonna Give You Up ... | Rick Astley`, both playable: the car list's order (newest first). Airplane mode with the cache thumbnail removed: `content read` of the thumbs URI gave the same md5 as `downloads/jNQXAC9IVRw.jpg` (7a5c63f0...). Pick `dl:dQw4w9WgXcQ` (playFromMediaId through the session) in airplane mode: the car opened `https://m.youtube.com/watch?v=dQw4w9WgXcQ&yta_offline=1` and played (currentTime 20.3, paused false, navigator.onLine false; t14-play.png). C18 media part: with both .mp4 moved away the folder holds one non-playable row "Nenhum vídeo baixado | No celular: Compartilhar > Baixar no YT Auto".
+- T15 / C17 (airplane mode, `navigator.onLine` false): Início on the car fails and the "Sem conexão" screen shows "Ver baixados" as an outlined button under the hint (t15-off.png). Taps from the AA dashboard to a download playing: (1) YT Auto in the bar opens the car screen on "Sem conexão" (t15-tap1.png), (2) a tap on "Ver baixados" opens the Baixados list (t15-tap2.png), (3) Rick Astley's row plays `watch?v=dQw4w9WgXcQ&yta_offline=1` (7.1 s, playing; t15-playing.png): 3 taps. Ir para path from a browse page: (1) YT Auto, (2) Ir para in the browse strip, a drag to scroll (Baixados is the 5th row; 4 rows fit at 800x480), (3) Baixados, (4) Me at the zoo played (`watch?v=jNQXAC9IVRw&yta_offline=1`, 6.0 s): 4 taps and a scroll, over the goal of 3; from a video page Ir para is inside Configurações, one tap more. Media list path: not walkable on the DHU (it shows no YT Auto media entry); on a car with the media list it is YT Auto's media app (1), Baixados (2), a video (3), the folder and pick proven in T14's walk.
