@@ -51,6 +51,17 @@ internal const val JS_APPLY_PLAYBACK =
     "(p=>{if(!p||!p.setPlaybackRate)return;window.__ytaRAt=Date.now();p.setPlaybackRate(+yta.speed());" +
         "p[yta.flag('captions')?'loadModule':'unloadModule']('captions')})(document.getElementById('${PLAYER_ID}'))"
 
+// Audio tracks of the current video (dubbed languages, issue #18), as the player names them: the one playing first,
+// then the original, then the rest; null with fewer than two. YouTube's own track menu sits in the hidden top controls.
+internal const val JS_AUDIO_TRACKS =
+    "(p=>{const a=p&&p.getAvailableAudioTracks?p.getAvailableAudioTracks():[];if(a.length<2)return null;" +
+        "const c=String(p.getAudioTrack()),k=t=>String(t)===c?0:Object.values(t).some(v=>v&&v.isDefault===true)?1:2;" +
+        "return a.slice().sort((x,y)=>k(x)-k(y)).map(String)})(document.getElementById('${PLAYER_ID}'))"
+// Switches the current video to the audio track named [name] (from JS_AUDIO_TRACKS).
+internal fun jsSetAudioTrack(name: String) =
+    "(p=>{const t=p.getAvailableAudioTracks().find(t=>String(t)===${org.json.JSONObject.quote(name)});t&&p.setAudioTrack(t)})" +
+        "(document.getElementById('${PLAYER_ID}'))"
+
 // Injected on every full page load (m.youtube.com is a SPA, so the guard keeps it to once per window):
 // - fakes a visible page so YouTube keeps playing while the car shows another app (Maps etc.), if "background" is on
 // - reports play/pause of the main player (not feed previews) and the video's title/channel/thumbnail to the app through the `yta` bridge

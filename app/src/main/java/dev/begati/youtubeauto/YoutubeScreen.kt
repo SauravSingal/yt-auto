@@ -460,17 +460,25 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             .setIcon(icon(R.drawable.ic_settings))
             .setOnClickListener {
                 stopEnd() // a list over the video: the countdown would run unseen
-                screenManager.push(SettingsScreen(carContext, onGo = ::goTo) {
-                    // Flags are read live by the page; zoom, quality, speed and captions need a push.
-                    webView?.settings?.textZoom = choice(carContext, TEXT_ZOOM).toInt()
-                    applyPlayback()
-                    listenSpeed() // the audio flag may have just been turned on
-                    updateCover()
-                    showNav() // on-screen navigation may have just been turned on or off
-                    invalidate()
-                })
+                val wv = webView ?: return@setOnClickListener openSettings(emptyList())
+                wv.evaluateJavascript(JS_AUDIO_TRACKS) { r ->
+                    val a = runCatching { org.json.JSONArray(r) }.getOrNull()
+                    openSettings(if (a == null) emptyList() else List(a.length(), a::getString))
+                }
             }
             .build()
+    }
+
+    private fun openSettings(tracks: List<String>) {
+        screenManager.push(SettingsScreen(carContext, onGo = ::goTo, tracks = tracks, onTrack = { js(jsSetAudioTrack(it)) }) {
+            // Flags are read live by the page; zoom, quality, speed and captions need a push.
+            webView?.settings?.textZoom = choice(carContext, TEXT_ZOOM).toInt()
+            applyPlayback()
+            listenSpeed() // the audio flag may have just been turned on
+            updateCover()
+            showNav() // on-screen navigation may have just been turned on or off
+            invalidate()
+        })
     }
 
     // Strips pinned while the video is stopped (spec video-title): rebuilt on every play/pause through setPlaying.

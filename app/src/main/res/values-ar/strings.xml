@@ -54,6 +54,7 @@
     <string name="rewind_10">رجوع 10 ث</string>
     <string name="forward_10">تقديم 10 ث</string>
     <string name="seek_seconds">%d ث</string>
+    <string name="audio_track">المسار الصوتي</string>
     <string name="gestures">الإيماءات</string>
     <string name="gesture_double_tap">نقر مزدوج: ±10 ث</string>
     <string name="gesture_double_tap_text">النصف الأيمن للتقديم، والأيسر للرجوع</string>

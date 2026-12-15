@@ -54,6 +54,7 @@
     <string name="rewind_10">10 s zurück</string>
     <string name="forward_10">10 s vor</string>
     <string name="seek_seconds">%d s</string>
+    <string name="audio_track">Audiospur</string>
     <string name="gestures">Gesten</string>
     <string name="gesture_double_tap">Doppeltippen: ±10 s</string>
     <string name="gesture_double_tap_text">Rechte Hälfte springt vor, linke zurück</string>

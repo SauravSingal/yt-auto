@@ -15,14 +15,28 @@ import androidx.car.app.model.Toggle
 import androidx.core.graphics.drawable.IconCompat
 import java.net.URL
 
-/** Car settings (CAR_SETTINGS), same values as the phone's Settings menu. [onChanged] re-applies them to the live page. */
-class SettingsScreen(ctx: CarContext, private val onGo: (String) -> Unit, private val onChanged: () -> Unit) : Screen(ctx) {
+/** Car settings (CAR_SETTINGS), same values as the phone's Settings menu. [onChanged] re-applies them to the live page.
+ *  [tracks]: the video's audio tracks (JS_AUDIO_TRACKS, playing one first), picked through [onTrack]; empty hides the row. */
+class SettingsScreen(
+    ctx: CarContext, private val onGo: (String) -> Unit, private var tracks: List<String> = emptyList(),
+    private val onTrack: (String) -> Unit = {}, private val onChanged: () -> Unit,
+) : Screen(ctx) {
     override fun onGetTemplate(): ListTemplate {
         val list = ItemList.Builder()
         fun icon(id: Int) = CarIcon.Builder(IconCompat.createWithResource(carContext, id)).build()
         // Go to: Início, Inscrições, Histórico, Playlists (the home icon opens the start page itself).
         list.addItem(Row.Builder().setTitle(carContext.getString(R.string.go_to)).setImage(icon(R.drawable.ic_video_library)).setBrowsable(true)
             .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, onGo)) }.build())
+        if (tracks.isNotEmpty()) list.addItem(
+            Row.Builder().setTitle(carContext.getString(R.string.audio_track)).addText(tracks[0]).setImage(icon(R.drawable.ic_headphones))
+                .setBrowsable(true).setOnClickListener {
+                    screenManager.push(TrackScreen(carContext, tracks) { t ->
+                        onTrack(t)
+                        tracks = listOf(t) + (tracks - t)
+                        invalidate()
+                    })
+                }.build()
+        )
         CAR_SETTINGS.forEach { (key, img) ->
             val c = CHOICES.find { it.key == key }
             val row = Row.Builder().setImage(icon(img))
@@ -75,6 +89,24 @@ private class ChoiceScreen(ctx: CarContext, private val c: Choice, private val o
         }
         return ListTemplate.Builder()
             .setTitle(carContext.getString(c.title))
+            .setHeaderAction(Action.BACK)
+            .setSingleList(list.build())
+            .build()
+    }
+}
+
+/** Audio track picker (issue #18): [tracks] with the playing one first; the pick goes to [onPick]. */
+private class TrackScreen(ctx: CarContext, private val tracks: List<String>, private val onPick: (String) -> Unit) : Screen(ctx) {
+    override fun onGetTemplate(): ListTemplate {
+        val list = ItemList.Builder()
+        tracks.forEach { list.addItem(Row.Builder().setTitle(it).build()) }
+        list.setSelectedIndex(0)
+        list.setOnSelectedListener { i ->
+            onPick(tracks[i])
+            screenManager.pop()
+        }
+        return ListTemplate.Builder()
+            .setTitle(carContext.getString(R.string.audio_track))
             .setHeaderAction(Action.BACK)
             .setSingleList(list.build())
             .build()

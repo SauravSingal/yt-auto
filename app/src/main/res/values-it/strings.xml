@@ -54,6 +54,7 @@
     <string name="rewind_10">Indietro 10 s</string>
     <string name="forward_10">Avanti 10 s</string>
     <string name="seek_seconds">%d s</string>
+    <string name="audio_track">Traccia audio</string>
     <string name="gestures">Gesti</string>
     <string name="gesture_double_tap">Doppio tocco: ±10 s</string>
     <string name="gesture_double_tap_text">La metà destra va avanti, la sinistra indietro</string>
