@@ -1,0 +1,129 @@
+package dev.begati.youtubeauto
+
+import java.io.File
+import java.util.Locale
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The Portuguese text of a string resource, read from values-pt (the spec's words), formatted with [arg]. */
+internal fun pt(id: Int, arg: Any? = null): String {
+    val name = R.string::class.java.fields.first { it.getInt(null) == id }.name
+    val xml = File("src/main/res/values-pt/strings.xml").readText()
+    val text = Regex("""<string name="$name">(.*?)</string>""").find(xml)!!.groupValues[1].replace("\\'", "'")
+    return String.format(Locale("pt"), text, arg)
+}
+
+/** DL-02..35 (spec offline-download). */
+class DownloadsTest {
+    private val a = "aaaaaaaaaaa"
+    private val b = "bbbbbbbbbbb"
+    private val c = "ccccccccccc"
+
+    @Test
+    fun `DL-02 the queue downloads the oldest queued video first`() {
+        var list = enqueue(emptyList(), b, now = 20).first
+        list = enqueue(list, a, now = 10).first
+        list = enqueue(list, c, now = 30).first
+        assertEquals(a, next(list)?.id)
+        // One at a time: while a downloads the next is still b, and after a is done b comes before c.
+        list = list.map { if (it.id == a) it.copy(state = State.RUNNING) else it }
+        assertEquals(b, next(list)?.id)
+        list = list.map { if (it.id == a) it.copy(state = State.DONE) else it }
+        assertEquals(b, next(list)?.id)
+        assertNull(next(list.map { it.copy(state = State.DONE) }))
+    }
+
+    @Test
+    fun `DL-05 a finished download keeps title channel duration`() {
+        val done = Download(a, "Título do vídeo", "Canal", 754, 12_000_000, State.DONE, null, 10, 100)
+        val stored = fromJson(toJson(listOf(done)))
+        val listed = ready(stored) { true }.single()
+        assertEquals("Título do vídeo", listed.title)
+        assertEquals("Canal", listed.author)
+        assertEquals(754, listed.durationSec)
+        assertEquals(done, listed)
+    }
+
+    @Test
+    fun `DL-07 a video already in the list is not queued again`() {
+        val (list, added) = enqueue(emptyList(), a, now = 10)
+        assertTrue(added)
+        for (state in State.values()) {
+            val current = list.map { it.copy(state = state) }
+            val (after, again) = enqueue(current, a, now = 20)
+            assertFalse("$state", again)
+            assertEquals("$state", current, after)
+        }
+    }
+
+    @Test
+    fun `DL-11 only finished downloads with a file are ready`() {
+        val list = listOf(
+            Download(a, state = State.DONE, addedAt = 1),
+            Download(b, state = State.RUNNING, progress = 99, addedAt = 2),
+            Download(c, state = State.DONE, addedAt = 3),
+        )
+        // c's .mp4 is missing (deleted outside the app): it leaves the lists.
+        assertEquals(listOf(a), ready(list) { it != c }.map { it.id })
+    }
+
+    @Test
+    fun `DL-13 ready downloads are newest first`() {
+        val list = listOf(
+            Download(b, state = State.DONE, addedAt = 20),
+            Download(a, state = State.DONE, addedAt = 10),
+            Download(c, state = State.DONE, addedAt = 30),
+        )
+        assertEquals(listOf(c, b, a), ready(list) { true }.map { it.id })
+    }
+
+    @Test
+    fun `DL-23 queued and failed videos are not ready`() {
+        val list = listOf(
+            Download(a, state = State.QUEUED, addedAt = 1),
+            Download(b, state = State.FAILED, error = "privado", addedAt = 2),
+            Download(c, state = State.RUNNING, progress = 50, addedAt = 3),
+        )
+        assertEquals(emptyList<Download>(), ready(list) { true })
+    }
+
+    @Test
+    fun `DL-29 each state has its label`() {
+        val str = { id: Int, arg: Any? -> pt(id, arg) }
+        assertEquals("Na fila", statusLabel(Download(a, state = State.QUEUED), str))
+        assertEquals("Baixando 42%", statusLabel(Download(a, state = State.RUNNING, progress = 42), str))
+        assertEquals("Pronto", statusLabel(Download(a, state = State.DONE), str))
+        assertEquals("Falhou: privado", statusLabel(Download(a, state = State.FAILED, error = "privado"), str))
+    }
+
+    @Test
+    fun `DL-32 retry puts a failed video at the end of the queue`() {
+        val list = listOf(
+            Download(a, state = State.FAILED, error = "removido", addedAt = 1),
+            Download(b, state = State.QUEUED, addedAt = 2),
+            Download(c, state = State.QUEUED, addedAt = 3),
+        )
+        val after = retry(list, a, now = 4)
+        val retried = after.first { it.id == a }
+        assertEquals(State.QUEUED, retried.state)
+        assertNull(retried.error)
+        // b and c go first, then a.
+        var queue = after
+        val order = generateSequence { next(queue)?.also { d -> queue = queue.map { if (it.id == d.id) it.copy(state = State.DONE) else it } } }
+        assertEquals(listOf(b, c, a), order.map { it.id }.toList())
+    }
+
+    @Test
+    fun `DL-35 the total is the sum of ready files in MB`() {
+        val list = listOf(
+            Download(a, bytes = 1_500_000, state = State.DONE),
+            Download(b, bytes = 2_500_000, state = State.DONE),
+            Download(c, bytes = 9_000_000, state = State.FAILED),
+        )
+        assertEquals(4L, totalMb(list))
+        assertEquals(0L, totalMb(emptyList()))
+    }
+}

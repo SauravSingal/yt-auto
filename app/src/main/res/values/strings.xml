@@ -112,6 +112,10 @@
     <string name="next">Next</string>
     <string name="playback_options">Playback options</string>
     <string name="tip_title">Buy me a coffee</string>
+    <string name="dl_queued">Queued</string>
+    <string name="dl_running">Downloading %1$d%%</string>
+    <string name="dl_done">Ready</string>
+    <string name="dl_failed">Failed: %1$s</string>
     <!-- Same in every language. -->
     <string name="quality_240" translatable="false">240p</string>
     <string name="quality_360" translatable="false">360p</string>

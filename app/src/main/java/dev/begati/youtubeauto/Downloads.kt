@@ -1,0 +1,90 @@
+package dev.begati.youtubeauto
+
+import android.content.Context
+import java.io.File
+import org.json.JSONArray
+import org.json.JSONObject
+
+// Offline downloads (spec offline-download): the list and its rules. Files live in getExternalFilesDir("downloads").
+
+enum class State { QUEUED, RUNNING, DONE, FAILED }
+
+data class Download(
+    val id: String,
+    val title: String = "",
+    val author: String = "",
+    val durationSec: Int = 0,
+    val bytes: Long = 0, // size of the finished .mp4
+    val state: State = State.QUEUED,
+    val error: String? = null, // the reason after "Falhou:", already in the phone's language
+    val addedAt: Long = 0, // lists: newest first; queue: oldest first
+    val progress: Int = 0, // 0-100 while RUNNING
+)
+
+/** Adds [id] at the end of the queue; false (list unchanged) when it is already in the list in any state. */
+internal fun enqueue(list: List<Download>, id: String, now: Long): Pair<List<Download>, Boolean> =
+    if (list.any { it.id == id }) list to false else list + Download(id, addedAt = now) to true
+
+/** The next to download: the oldest queued one, so videos come down one at a time in the order they went in. */
+internal fun next(list: List<Download>) = list.filter { it.state == State.QUEUED }.minByOrNull { it.addedAt }
+
+/** What the car lists: finished downloads whose file is there, newest first. */
+internal fun ready(list: List<Download>, exists: (String) -> Boolean) =
+    list.filter { it.state == State.DONE && exists(it.id) }.sortedByDescending { it.addedAt }
+
+/** "Tentar de novo": a failed video goes back to the end of the queue. */
+internal fun retry(list: List<Download>, id: String, now: Long) = list.map {
+    if (it.id == id && it.state == State.FAILED) it.copy(state = State.QUEUED, error = null, progress = 0, addedAt = now) else it
+}
+
+/** The phone's state label; [str] is getString(id, arg), a parameter so the JVM tests read the real strings. */
+internal fun statusLabel(d: Download, str: (Int, Any?) -> String) = when (d.state) {
+    State.QUEUED -> str(R.string.dl_queued, null)
+    State.RUNNING -> str(R.string.dl_running, d.progress)
+    State.DONE -> str(R.string.dl_done, null)
+    State.FAILED -> str(R.string.dl_failed, d.error.orEmpty())
+}
+
+/** Megabytes as the phone's storage settings count them (1 MB = 1,000,000 bytes), rounded. */
+internal fun mb(bytes: Long) = (bytes + 500_000) / 1_000_000
+
+/** Space the finished downloads take, in MB. */
+internal fun totalMb(list: List<Download>) = mb(list.filter { it.state == State.DONE }.sumOf { it.bytes })
+
+internal fun toJson(list: List<Download>) = JSONArray(list.map {
+    JSONObject().put("id", it.id).put("title", it.title).put("author", it.author).put("durationSec", it.durationSec)
+        .put("bytes", it.bytes).put("state", it.state.name).put("error", it.error ?: JSONObject.NULL)
+        .put("addedAt", it.addedAt).put("progress", it.progress)
+}).toString()
+
+internal fun fromJson(json: String): List<Download> {
+    val a = JSONArray(json)
+    return (0 until a.length()).map { i ->
+        val o = a.getJSONObject(i)
+        Download(
+            o.getString("id"), o.optString("title"), o.optString("author"), o.optInt("durationSec"), o.optLong("bytes"),
+            State.valueOf(o.getString("state")), if (o.isNull("error")) null else o.getString("error"),
+            o.optLong("addedAt"), o.optInt("progress"),
+        )
+    }
+}
+
+private val storeLock = Any()
+private fun storeFile(ctx: Context) = File(ctx.filesDir, "downloads.json")
+
+internal fun loadDownloads(ctx: Context): List<Download> = synchronized(storeLock) {
+    storeFile(ctx).takeIf { it.exists() }?.let { fromJson(it.readText()) } ?: emptyList()
+}
+
+/**
+ * Reads, changes and writes the list under one lock (the service, the phone screen and the car all write it).
+ * Written to a temp file and renamed, so a crash mid-write never leaves a half list.
+ */
+internal fun updateDownloads(ctx: Context, change: (List<Download>) -> List<Download>): List<Download> =
+    synchronized(storeLock) {
+        val list = change(loadDownloads(ctx))
+        val tmp = File(ctx.filesDir, "downloads.json.tmp")
+        tmp.writeText(toJson(list))
+        tmp.renameTo(storeFile(ctx))
+        list
+    }

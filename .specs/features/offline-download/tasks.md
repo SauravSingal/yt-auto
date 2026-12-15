@@ -122,7 +122,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T4: DownloadStore
+### T4: DownloadStore ✅
 
 **What**: `Download`, `enqueue`, `next`, `ready`, `statusLabel`, `totalMb`, JSON load/save (temp file + rename).
 **Where**: `app/src/main/java/dev/begati/youtubeauto/Downloads.kt`
@@ -132,8 +132,8 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Tests in `DownloadsTest.kt` named as in Checks C2, C5, C7, C11, C13, C23, C29, C32, C35 pass
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+- [x] Tests in `DownloadsTest.kt` named as in Checks C2, C5, C7, C11, C13, C23, C29, C32, C35 pass
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun`
 
 **Tests**: unit
 **Gate**: quick

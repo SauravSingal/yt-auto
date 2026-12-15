@@ -112,4 +112,8 @@
     <string name="next">Следующее</string>
     <string name="playback_options">Параметры воспроизведения</string>
     <string name="tip_title">Угостите меня кофе</string>
+    <string name="dl_queued">В очереди</string>
+    <string name="dl_running">Загрузка %1$d%%</string>
+    <string name="dl_done">Готово</string>
+    <string name="dl_failed">Ошибка: %1$s</string>
 </resources>

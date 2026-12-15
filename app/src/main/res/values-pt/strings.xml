@@ -112,4 +112,8 @@
     <string name="next">Próximo</string>
     <string name="playback_options">Opções de reprodução</string>
     <string name="tip_title">Me pague um café</string>
+    <string name="dl_queued">Na fila</string>
+    <string name="dl_running">Baixando %1$d%%</string>
+    <string name="dl_done">Pronto</string>
+    <string name="dl_failed">Falhou: %1$s</string>
 </resources>
