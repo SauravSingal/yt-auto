@@ -1,0 +1,498 @@
+# Offline Download Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implement these tasks with the `tlc-spec-driven` skill: **activate it by name and follow its Execute flow and Critical Rules.** Do not search for skill files by filesystem path. The skill is the source of truth for the full flow (per-task cycle, sub-agent delegation, the walk, check_proofs, the Verifier and the screens sub-agent).
+
+**If the skill cannot be activated, STOP and tell the user - do not proceed without it.**
+
+---
+
+**Design**: `.specs/features/offline-download/design.md`
+**Status**: Approved
+**Approved**: 2026-12-15 - user: "sim"
+**Build**: `./gradlew assembleDebug`
+**Run unit**: `./gradlew testDebugUnitTest --rerun`
+
+---
+
+## Test Coverage Matrix
+
+> Generated from codebase, project guidelines, and spec - confirm before Execute. Guidelines found: `CLAUDE.md` (prove on the car emulator); style from `app/src/test/java/dev/begati/youtubeauto/*Test.kt` (JUnit 4 on pure `internal` functions).
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| ---------- | ------------------ | -------------------- | ---------------- | ----------- |
+| Pure rules (`Downloads.kt`, `Extract.kt` pickers, `Fetch.kt` ranges, `OfflinePage.kt`, share/menu rules) | unit | 1:1 to the spec ACs they decide; each listed edge case | `app/src/test/java/dev/begati/youtubeauto/*Test.kt` | `./gradlew testDebugUnitTest --rerun` |
+| Android glue (service, muxer, activities, car screens, WebView hooks) | walk | Each AC it serves, on the emulator and the DHU, recorded in Handoff | - | - |
+| Build config, license, README | none | build gate only | - | `./gradlew assembleDebug` |
+
+## Gate Check Commands
+
+| Gate Level | When to Use | Command |
+| ---------- | ----------- | ------- |
+| Quick | Tasks with unit tests | `./gradlew testDebugUnitTest --rerun` |
+| Build | Glue and config tasks, and the end of each phase | `./gradlew testDebugUnitTest --rerun assembleDebug` |
+
+---
+
+## Execution Plan
+
+### Phase 1: Foundation
+
+```
+T1 → T2 → T3 → T4 → T5
+```
+
+### Phase 2: Downloading
+
+```
+T5 → T6 → T7 → T8 → T9 → T10
+```
+
+### Phase 3: Playing in the car
+
+```
+T10 → T11 → T12
+```
+
+### Phase 4: Getting to the downloads
+
+```
+T12 → T13 → T14 → T15 → T16
+```
+
+---
+
+## Task Breakdown
+
+### T1: License GPL-3.0
+
+**What**: Replace the MIT text in `LICENSE` with the GPL-3.0 text.
+**Where**: `LICENSE`
+**Depends on**: None
+**Reuses**: -
+**Requirement**: DL-37
+
+**Done when**:
+
+- [ ] `LICENSE` holds the GPL-3.0 text, copyright line kept
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+**Commit**: `chore: license the project under GPL-3.0`
+
+---
+
+### T2: README names the license and NewPipeExtractor
+
+**What**: README section "Licença": GPL-3.0, downloads by NewPipeExtractor; a line on how to download.
+**Where**: `README.md`
+**Depends on**: T1
+**Reuses**: -
+**Requirement**: DL-38
+
+**Done when**:
+
+- [ ] README says GPL-3.0 and cites NewPipeExtractor with its link
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+**Commit**: `docs: README license and offline downloads`
+
+---
+
+### T3: NewPipeExtractor dependency
+
+**What**: JitPack repository, `com.github.teamnewpipe:NewPipeExtractor:v0.26.5`, `coreLibraryDesugaring` with `desugar_jdk_libs_nio`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_DATA_SYNC` in the manifest.
+**Where**: `app/build.gradle.kts`
+**Depends on**: T2
+**Reuses**: -
+**Requirement**: DL-04
+
+**Done when**:
+
+- [ ] `./gradlew assembleDebug` builds with the library; the APK installs and opens on the emulator
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+**Commit**: `build: add NewPipeExtractor with core library desugaring`
+
+---
+
+### T4: DownloadStore
+
+**What**: `Download`, `enqueue`, `next`, `ready`, `statusLabel`, `totalMb`, JSON load/save (temp file + rename).
+**Where**: `app/src/main/java/dev/begati/youtubeauto/Downloads.kt`
+**Depends on**: T3
+**Reuses**: `org.json` (test classpath already has it); `isVideoId`
+**Requirement**: DL-02, DL-05, DL-07, DL-11, DL-13, DL-15, DL-23, DL-26, DL-29, DL-32, DL-35
+
+**Done when**:
+
+- [ ] Tests in `DownloadsTest.kt` named as in Checks C2, C5, C7, C11, C13, C23, C29, C32, C35 pass
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `feat(download): download list and its rules`
+
+---
+
+### T5: Stream picking and failure reasons
+
+**What**: `pickVideo`, `pickAudio`, `failureReason`, `HttpDownloader` for NewPipe.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/Extract.kt`
+**Depends on**: T4
+**Reuses**: -
+**Requirement**: DL-04, DL-09
+
+**Done when**:
+
+- [ ] Tests in `ExtractTest.kt` named as in Checks C4, C9 pass
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `feat(download): pick the 720p video and best audio streams`
+
+---
+
+### T6: Chunked, resumable fetch
+
+**What**: `nextRange(have, total, chunk)` and `fetch(url, file, onProgress)` in 10 MB `Range` chunks from the `.part` size.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/Fetch.kt`
+**Depends on**: T5
+**Reuses**: -
+**Requirement**: DL-08, DL-10
+
+**Done when**:
+
+- [ ] Tests in `FetchTest.kt` named as in Check C8 pass
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `feat(download): resumable chunked fetch`
+
+---
+
+### T7: Mux video and audio
+
+**What**: `mux(video, audio, out)` with `MediaExtractor` + `MediaMuxer`, written to `.mp4.part` and renamed.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/Mux.kt`
+**Depends on**: T6
+**Reuses**: -
+**Requirement**: DL-04, DL-11
+
+**Done when**:
+
+- [ ] On the emulator a muxed file plays with picture and sound (checked in T8's walk)
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+**Commit**: `feat(download): mux video and audio into one mp4`
+
+---
+
+### T8: Download service
+
+**What**: Foreground `dataSync` service: one at a time, notification with title, percent and queue count, pause and resume on network, failures per video, cancel on delete, `RUNNING` back to `QUEUED` on start; manifest entry.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/DownloadService.kt`
+**Depends on**: T7
+**Reuses**: `DownloadStore`, `Extract`, `Fetch`, `Mux`
+**Requirement**: DL-02, DL-03, DL-04, DL-08, DL-09, DL-10, DL-11, DL-31
+
+**Done when**:
+
+- [ ] Walk: two videos queued download one after the other; notification shows title, % and "1 na fila"; airplane mode mid-download pauses, back online resumes from the same bytes; a live stream ends "Falhou"; `.mp4` is ≤ 720p with audio (`ffprobe`)
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+**Commit**: `feat(download): foreground service that downloads the queue`
+
+---
+
+### T9: Share > "Baixar no YT Auto"
+
+**What**: `DownloadShareActivity` (label "Baixar no YT Auto", `SEND text/plain`), toast per `shareDownloadMessage(id, enqueued)`, starts the service.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/PhoneActivities.kt`
+**Depends on**: T8
+**Reuses**: `ShareActivity`, `sharedVideoId`
+**Requirement**: DL-01, DL-06, DL-07
+
+**Done when**:
+
+- [ ] Tests in `DownloadsTest.kt` named as in Checks C1, C6 pass
+- [ ] Walk: sharing a YouTube link shows "Baixando no YT Auto" and the notification starts
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: unit
+**Gate**: build
+**Commit**: `feat(download): share a YouTube link to download it`
+
+---
+
+### T10: Phone "Baixados" screen
+
+**What**: `DownloadsActivity`: total MB on top; rows with thumbnail, title, MB, state; "Apagar" and "Tentar de novo"; refresh while downloading; entry in `LoginActivity`'s menu.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/DownloadsActivity.kt`
+**Depends on**: T9
+**Reuses**: `statusLabel`, `totalMb`, `DownloadStore`
+**Requirement**: DL-28, DL-29, DL-30, DL-31, DL-32, DL-35
+
+**Done when**:
+
+- [ ] Walk: the screen opens from the menu; states change live; delete removes the file; retry requeues
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+**Commit**: `feat(download): phone screen to see and delete downloads`
+
+---
+
+### T11: Local player page
+
+**What**: `assets/offline_player.html` (`#movie_player` + `<video>` + the player functions `PAGE_JS` calls, listed from `PageScripts.kt`) and `offlineResponse`/`parseRange` serving it and the file with `206`.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/OfflinePage.kt`
+**Depends on**: T10
+**Reuses**: `PAGE_JS` unchanged
+**Requirement**: DL-14, DL-19, DL-21, DL-22
+
+**Done when**:
+
+- [ ] Tests in `OfflinePageTest.kt` named as in Checks C14, C19, C22 pass
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `feat(download): local player page for downloaded videos`
+
+---
+
+### T12: Car WebView plays a download
+
+**What**: `shouldInterceptRequest` in the car's client answers with `offlineResponse`; media card meta and thumbnail from the store; a deleted playing video goes home.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/YoutubeScreen.kt`
+**Depends on**: T11
+**Reuses**: `OfflineRetry`, `setMeta`, `goTo`
+**Requirement**: DL-14, DL-19, DL-20, DL-21, DL-22, DL-36
+
+**Done when**:
+
+- [ ] Walk (airplane mode): opening the offline URL plays; pause, ±10 s, drag on the bar to 80%, card and wheel keys work; the card shows the stored title and thumbnail; the end stops; deleting it from the phone goes home
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+**Commit**: `feat(car): play downloaded videos in the car`
+
+---
+
+### T13: Car "Baixados" list
+
+**What**: `DownloadsScreen` (thumbnail, title, duration, tap plays, "Apagar" with confirmation, empty message) and the "Baixados" item in `HOME_MENU` after Playlists.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/CarScreens.kt`
+**Depends on**: T12
+**Reuses**: `HomeMenuScreen`, `ready()`
+**Requirement**: DL-12, DL-13, DL-14, DL-18, DL-23, DL-33, DL-34
+
+**Done when**:
+
+- [ ] Tests named as in Checks C12, C18 pass
+- [ ] Walk: Ir para > Baixados lists them; a tap plays; Apagar asks "Apagar <título>?" and removes it; empty list shows the hint
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: unit
+**Gate**: build
+**Commit**: `feat(car): Baixados list in the Go to menu`
+
+---
+
+### T14: Media list "Baixados" folder
+
+**What**: Folder "Baixados" in `MediaService`, items `dl:<id>` that play the download; `ThumbProvider` reads `downloads/<id>.jpg` first.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/MediaService.kt`
+**Depends on**: T13
+**Reuses**: `ready()`, `folder()`
+**Requirement**: DL-15, DL-16, DL-18
+
+**Done when**:
+
+- [ ] Tests named as in Checks C15, C16 pass
+- [ ] Walk: the media list shows Baixados with the same order; a pick plays it in the car
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: unit
+**Gate**: build
+**Commit**: `feat(media): Baixados folder in the media list`
+
+---
+
+### T15: "Ver baixados" on the offline screen
+
+**What**: The car's offline screen shows "Ver baixados"; a tap on it opens `DownloadsScreen`.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/Offline.kt`
+**Depends on**: T14
+**Reuses**: `offlineView`
+**Requirement**: DL-17
+
+**Done when**:
+
+- [ ] Walk: airplane mode, the offline screen shows the button; a tap opens the list; three taps from the dashboard to a download playing
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+**Commit**: `feat(car): see downloads from the offline screen`
+
+---
+
+### T16: Car "Baixar este vídeo"
+
+**What**: Top row in the car settings while a video is open (`downloadRowShown(url)`), queues it and shows the car toast.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/Settings.kt`
+**Depends on**: T15
+**Reuses**: `videoIdFromUrl`, `enqueue`, `shareDownloadMessage`
+**Requirement**: DL-24, DL-25, DL-26, DL-27
+
+**Done when**:
+
+- [ ] Tests named as in Checks C24, C27 pass
+- [ ] Walk: on a video the row shows and queues it with "Baixando no YT Auto"; again shows "Esse vídeo já está nos Baixados"; on Home the row is absent
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: unit
+**Gate**: build
+**Commit**: `feat(car): download the open video from the car settings`
+
+---
+
+## Checks
+
+**C1** - A shared YouTube link queues the video and the message is "Baixando no YT Auto" (DL-01, AC 1)
+Proof: run unit | DownloadsTest > DL-01 a shared video link is queued with the downloading message PASSED
+
+**C2** - The queue gives the oldest queued video next, one at a time (DL-02, AC 2)
+Proof: run unit | DownloadsTest > DL-02 the queue downloads the oldest queued video first PASSED
+
+**C3** - While downloading, the notification shows title, percent and how many are left (DL-03, AC 3)
+Proof: walk - notification shade screenshot during a download with one more queued
+
+**C4** - The video stream picked is the tallest mp4 at or under 720p, the audio the best m4a (DL-04, AC 4)
+Proof: run unit | ExtractTest > DL-04 picks the tallest mp4 up to 720p and the best m4a audio PASSED
+
+**C5** - A finished download is listed with title, channel, duration and thumbnail (DL-05, AC 5)
+Proof: run unit | DownloadsTest > DL-05 a finished download keeps title channel duration PASSED
+
+**C6** - A shared link that is not a YouTube video queues nothing, message "Link não é de um vídeo do YouTube" (DL-06, AC 6)
+Proof: run unit | DownloadsTest > DL-06 a link without a video queues nothing PASSED
+
+**C7** - A video already in the list is not queued again, message "Esse vídeo já está nos Baixados" (DL-07, AC 7)
+Proof: run unit | DownloadsTest > DL-07 a video already in the list is not queued again PASSED
+
+**C8** - The fetch resumes at the bytes already written, in 10 MB ranges (DL-08, AC 8)
+Proof: run unit | FetchTest > DL-08 the next range starts at the bytes already written PASSED
+
+**C9** - A live, private or removed video fails with its reason and the queue goes on (DL-09, AC 9)
+Proof: run unit | ExtractTest > DL-09 a video that cannot be downloaded fails with its reason PASSED
+
+**C10** - No space ends "Falhou: sem espaço", deletes the partial file and goes on (DL-10, AC 10)
+Proof: walk - emulator data partition filled with `fallocate`; the entry reads "Falhou: sem espaço", no `.part` left, the next one starts
+
+**C11** - A download not finished is never listed as ready (DL-11, AC 11)
+Proof: run unit | DownloadsTest > DL-11 only finished downloads with a file are ready PASSED
+
+**C12** - The "Ir para" menu has "Baixados" after "Playlists" (DL-12, AC 12)
+Proof: run unit | DownloadsTest > DL-12 the go to menu ends with Baixados after Playlists PASSED
+
+**C13** - The car list shows the downloads newest first (DL-13, AC 13)
+Proof: run unit | DownloadsTest > DL-13 ready downloads are newest first PASSED
+
+**C14** - Picking a download plays the local file with no network (DL-14, AC 14)
+Proof: run unit | OfflinePageTest > DL-14 the offline watch page is served from the device PASSED
+
+**C15** - The media list has the "Baixados" folder with the same videos in the same order (DL-15, AC 15)
+Proof: run unit | DownloadsTest > DL-15 the media folder lists the ready downloads in order PASSED
+
+**C16** - Picking from the media folder plays the download in the car (DL-16, AC 16)
+Proof: run unit | DownloadsTest > DL-16 a media pick of a download opens its offline page PASSED
+
+**C17** - The offline screen shows "Ver baixados", which opens the list (DL-17, AC 17)
+Proof: walk - airplane mode on the DHU: screenshot with the button; a tap shows the Baixados list
+
+**C18** - No downloads: "Nenhum vídeo baixado" with the hint (DL-18, AC 18)
+Proof: run unit | DownloadsTest > DL-18 no downloads shows the empty message and hint PASSED
+
+**C19** - A range request gets 206 with the right bytes, so seeking works (DL-19, AC 19)
+Proof: run unit | OfflinePageTest > DL-19 a range request gets the asked bytes with 206 PASSED
+
+**C20** - The media card shows the stored title, channel and thumbnail (DL-20, AC 20)
+Proof: walk - airplane mode: screenshot of the card while a download plays
+
+**C21** - At the end of a download the car stops on the last frame (DL-21, AC 21)
+Proof: walk - seek to `duration-3`; after the end `location.href` is the same and `paused` is true
+
+**C22** - The local page asks nothing from the network (DL-22, AC 22)
+Proof: run unit | OfflinePageTest > DL-22 the player page has no outside resources PASSED
+
+**C23** - Queued and failed videos are not in the car lists (DL-23, AC 23)
+Proof: run unit | DownloadsTest > DL-23 queued and failed videos are not ready PASSED
+
+**C24** - With a video open, the car settings show "Baixar este vídeo" first (DL-24, AC 24)
+Proof: run unit | DownloadsTest > DL-24 the download row shows on a watch page PASSED
+
+**C25** - "Baixar este vídeo" queues the open video with the car toast (DL-25, AC 25)
+Proof: walk - DHU: the toast and the entry in the phone's Baixados
+
+**C26** - Already downloaded from the car: "Esse vídeo já está nos Baixados" (DL-26, AC 26)
+Proof: walk - DHU: the row a second time shows the toast and the list has one entry
+
+**C27** - Off a video the row is absent (DL-27, AC 27)
+Proof: run unit | DownloadsTest > DL-27 the download row is absent off a video PASSED
+
+**C28** - The phone has a "Baixados" screen from the main menu (DL-28, AC 28)
+Proof: walk - phone screenshot of the menu entry and the screen
+
+**C29** - Phone rows show state labels "Na fila", "Baixando 42%", "Pronto", "Falhou: <motivo>" (DL-29, AC 29)
+Proof: run unit | DownloadsTest > DL-29 each state has its label PASSED
+
+**C30** - Deleting on the phone removes the file and the entry from every list (DL-30, AC 30)
+Proof: walk - after Apagar: `ls` of the folder, the car list and the media folder without it
+
+**C31** - Deleting the one downloading stops it, deletes the partial and starts the next (DL-31, AC 31)
+Proof: walk - Apagar during a download: no `.part` left, the next one's notification
+
+**C32** - "Tentar de novo" puts a failed video at the end of the queue (DL-32, AC 32)
+Proof: run unit | DownloadsTest > DL-32 retry puts a failed video at the end of the queue PASSED
+
+**C33** - Apagar in the car asks "Apagar <título>?" with "Apagar" and "Cancelar" (DL-33, AC 33)
+Proof: walk - DHU screenshot of the confirmation
+
+**C34** - Confirming in the car deletes and returns to the list without it (DL-34, AC 34)
+Proof: walk - DHU screenshot of the list after confirming; `ls` without the file
+
+**C35** - The phone screen shows the total used in MB (DL-35, AC 35)
+Proof: run unit | DownloadsTest > DL-35 the total is the sum of ready files in MB PASSED
+
+**C36** - Deleting the video playing in the car goes home (DL-36, AC 36)
+Proof: walk - delete from the phone while it plays: `location.href` is the start page
+
+**C37** - `LICENSE` is GPL-3.0 (DL-37, AC 37)
+Proof: `grep -q "GNU GENERAL PUBLIC LICENSE" LICENSE && grep -q "Version 3" LICENSE`
+
+**C38** - README says GPL-3.0 and cites NewPipeExtractor (DL-38, AC 38)
+Proof: `grep -q "GPL-3.0" README.md && grep -q "NewPipeExtractor" README.md`
+
+---
+
+## Handoff
+
+**Settled mid-build:** none
+**Dispatched:** batch 1 (T1-T5) at 2e494cd (2026-12-15)
+**Walked:** none yet
