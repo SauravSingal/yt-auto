@@ -1,8 +1,14 @@
 package dev.begati.youtubeauto
 
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.schabi.newpipe.extractor.exceptions.ExtractionException
 
 /** DL-08 (spec offline-download). */
 class FetchTest {
@@ -20,5 +26,17 @@ class FetchTest {
         // Size not known yet (before the first answer): a full chunk from where the file is.
         assertEquals(5L..10_000_004L, nextRange(5, Long.MAX_VALUE))
         assertEquals(10_000_000L, CHUNK)
+    }
+
+    @Test
+    fun `DL-08 a network error waits and a refusal fails`() {
+        // A network that is up with no way out (car hotspot without LTE): these wait and resume, however many.
+        for (e in listOf(UnknownHostException("rr1.googlevideo.com"), SocketTimeoutException("Read timed out"),
+            IOException("unexpected end of stream"), HttpError(503), ExtractionException(IOException("reset"))))
+            assertTrue("$e", waitable(e))
+        // YouTube refusing the link, the link expired (its own single relink) or a full disk: not a network wait.
+        for (e in listOf(HttpError(404), HttpError(410), HttpError(429), LinkExpired(), IOException("write failed: ENOSPC (No space left on device)"),
+            ExtractionException("Sign in to confirm your age"), IllegalStateException()))
+            assertFalse("$e", waitable(e))
     }
 }

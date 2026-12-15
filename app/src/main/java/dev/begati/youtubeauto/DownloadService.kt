@@ -89,7 +89,7 @@ class DownloadService : Service() {
         val id = d.id
         try {
             set(id) { it.copy(state = State.RUNNING, progress = 0) }
-            var info = online { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
+            var info = online(id) { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
             set(id) { it.copy(title = info.name, author = info.uploaderName.orEmpty(), durationSec = info.duration.toInt()) }
             runCatching { URL("https://i.ytimg.com/vi/$id/mqdefault.jpg").openStream().use { i -> downloadFile(this, id, "jpg").outputStream().use { i.copyTo(it) } } }
             var (video, audio) = streamsOf(info)
@@ -105,7 +105,7 @@ class DownloadService : Service() {
                 while (true) {
                     try {
                         val url = if (i == 0) video.content else audio.content
-                        online {
+                        online(id) {
                             fetch(url, part) { have, total ->
                                 lens[i] = total
                                 val done = (if (i == 0) have else v.length() + have)
@@ -121,7 +121,7 @@ class DownloadService : Service() {
                         // The links expire after some hours: new ones once, then resume at the same byte.
                         if (refreshed) throw e
                         refreshed = true
-                        info = online { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
+                        info = online(id) { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
                         streamsOf(info).let { video = it.first; audio = it.second }
                     }
                 }
@@ -137,8 +137,7 @@ class DownloadService : Service() {
         } catch (e: Exception) {
             // Deleted meanwhile (during the mux, the rename fails): nothing to mark, its files go.
             if (loadDownloads(this).none { it.id == id }) return deleteFiles(this, id)
-            val space = generateSequence<Throwable>(e) { it.cause }.any { "ENOSPC" in it.message.orEmpty() || "No space" in it.message.orEmpty() }
-            val reason = if (space) R.string.dl_reason_space else failureReason(e)
+            val reason = if (noSpace(e)) R.string.dl_reason_space else failureReason(e)
             android.util.Log.w("YTAuto", "download $id failed", e)
             deleteFiles(this, id, keepDone = true)
             downloadFile(this, id).delete()
@@ -171,24 +170,19 @@ class DownloadService : Service() {
             .build()
 
     /**
-     * Runs [block]; an IOException with no internet waits for a network with internet and tries again, from where the
-     * .part files are. With internet up, three failures in a row end the download.
+     * Runs [block]; a network failure (see [waitable]) waits and tries again, from where the .part files are, for as
+     * long as it takes: for a network with internet when there is none, else 20 s (a car hotspot can stay "online"
+     * with no way out). Deleted meanwhile, the download stops.
      */
-    private fun <T> online(block: () -> T): T {
-        var failures = 0
+    private fun <T> online(id: String, block: () -> T): T {
         while (true) {
             try {
                 return block()
             } catch (e: Exception) {
-                if (e is LinkExpired || e is Cancelled || "ENOSPC" in e.message.orEmpty() || "No space" in e.message.orEmpty()) throw e
-                if (e !is IOException && e.cause !is IOException) throw e
-                if (hasInternet()) {
-                    if (++failures >= 3) throw e
-                    Thread.sleep(2_000)
-                } else {
-                    nm.notify(NOTE, note(getString(R.string.dl_waiting), null, -1))
-                    waitForInternet()
-                }
+                if (!waitable(e)) throw e
+                nm.notify(NOTE, note(getString(R.string.dl_waiting), null, -1))
+                if (hasInternet()) Thread.sleep(20_000) else waitForInternet()
+                if (loadDownloads(this).none { it.id == id }) throw Cancelled()
             }
         }
     }

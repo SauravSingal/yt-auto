@@ -18,6 +18,23 @@ internal fun nextRange(have: Long, total: Long, chunk: Long = CHUNK): LongRange?
 /** HTTP 403 mid-download: the stream link expired; the caller asks NewPipe for new links once and calls again. */
 internal class LinkExpired : IOException("HTTP 403")
 
+/** Any other answer than 206, 416 or 403 from a stream link. */
+internal class HttpError(val code: Int) : IOException("HTTP $code")
+
+/** Whether [e] (or a cause) is the disk filling up. */
+internal fun noSpace(e: Throwable) =
+    generateSequence(e) { it.cause }.any { "ENOSPC" in it.message.orEmpty() || "No space" in it.message.orEmpty() }
+
+/**
+ * Whether a download failure is the network's, so the download waits and resumes instead of failing (DL-08): no route,
+ * DNS, a timeout, a reset, a server error. YouTube refusing the link (HTTP 4xx), an expired link and a full disk are not.
+ */
+internal fun waitable(e: Throwable) = when {
+    e is LinkExpired || noSpace(e) -> false
+    e is HttpError -> e.code !in 400..499
+    else -> e is IOException || e.cause is IOException
+}
+
 /**
  * Appends [url] to [file] until it is complete. [onProgress] gets (bytes written, total) and may throw to stop.
  * A dropped network throws IOException; calling again resumes from file.length().
@@ -35,7 +52,7 @@ internal fun fetch(url: String, file: File, onProgress: (Long, Long) -> Unit) {
                 206 -> {}
                 416 -> return // asked past the end: the .part already holds everything
                 403 -> throw LinkExpired()
-                else -> throw IOException("HTTP ${c.responseCode}")
+                else -> throw HttpError(c.responseCode)
             }
             total = c.getHeaderField("Content-Range")?.substringAfterLast('/')?.toLongOrNull()
                 ?: throw IOException("no Content-Range")
