@@ -221,8 +221,8 @@ Proof: walk - DHU 800x480 with the redesign, feed page: wait for the strips to h
 **C7** - A tap with the strips shown acts on the page (REDESIGN-07, AC 7)
 Proof: run unit | AaRedesignTest > REDESIGN-07 a tap with the strips shown acts on the page PASSED
 
-**C8** - On the old host every tap acts on the page (REDESIGN-08, AC 8)
-Proof: run unit | AaRedesignTest > REDESIGN-08 the old host acts on every tap PASSED
+**C8** - On the old look a tap with the strips hidden brings them back (REDESIGN-08, AC 8)
+Proof: run unit | AaRedesignTest > REDESIGN-08 a tap brings hidden strips back on the old look too PASSED
 
 **C9** - A stopped video keeps the strips pinned (REDESIGN-09, AC 9)
 Proof: run unit | AaRedesignTest > REDESIGN-09 a stopped video keeps the strips pinned PASSED

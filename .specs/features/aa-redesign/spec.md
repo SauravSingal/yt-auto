@@ -90,7 +90,7 @@ HD, pois a barra vai pra vertical, tem que testar".
 5. WHEN the user taps the page on the redesign while the app's buttons are hidden THEN the system SHALL ask the host for a new template.
 6. WHEN the user taps the page on the redesign while the app's buttons are hidden THEN the system SHALL NOT act on the page (no video opened, no seek, no tap passed to YouTube).
 7. WHEN the user taps the page on the redesign while the app's buttons are shown THEN the system SHALL act on the page as it does today.
-8. WHEN the user taps the page on the old host THEN the system SHALL act on the page as it does today, without asking for a new template.
+8. WHEN the user taps the page on the old look while the strips are hidden THEN the system SHALL only ask for a new template, which brings them back (Android Auto 18.3 stopped doing it on a tap; user: "to tocando na tela no dhu e eu nao to vendo os botoes"); with the strips shown the tap SHALL act on the page.
 9. WHILE a video is stopped on the redesign the system SHALL keep the app's buttons pinned, as on the old host.
 
 **Independent Test**: no DHU com o redesign, com vídeo tocando: os botões somem em ~10 s; um toque traz botões, título e barra de progresso sem mexer no vídeo; somem de novo.

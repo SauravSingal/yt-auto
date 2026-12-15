@@ -921,8 +921,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         if (endCounting) return goHome.run() // the countdown's tap: go now
         // "Sem conexão" shows "Ver baixados": a tap opens the list, whose videos play with no network.
         if (offlineScreen?.visibility == View.VISIBLE) return screenManager.push(DownloadsScreen(carContext, ::goTo))
-        // On the redesign a tap never brings hidden strips back: a new template does, and the tap stops there.
-        if (tapShowsStrips(displaySize?.let { (w, h) -> redesign(w, h, widest) } == true, stripsHidden(area, stable))) return invalidate()
+        // Android Auto 18.3 (redesign or not) never brings hidden strips back on a tap: a new template does, and the tap
+        // stops there. An older host shows them itself; the tap still only shows them.
+        if (stripsHidden(area, stable)) return invalidate()
         if (!onWatch) return tap(x, y)
         geometry { g ->
             val ms = barTapMs(x, y, g.bar, g.durationMs)

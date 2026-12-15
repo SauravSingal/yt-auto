@@ -75,7 +75,6 @@ class AaRedesignTest {
     fun `REDESIGN-05 a tap after the host hid the strips brings them back`() {
         val hidden = stripsHidden(area = idle480, stable = stable480)
         assertTrue(hidden)
-        assertTrue(tapShowsStrips(redesign = true, hidden = hidden))
         // The same on the 1280x720 split with the media card, and on the 1920x1080 split, where the host opens it with
         // the strips already hidden (reached from full screen through the dashboard button).
         assertTrue(stripsHidden(listOf(96, 8, 860, 712), listOf(96, 88, 784, 712)))
@@ -87,14 +86,14 @@ class AaRedesignTest {
     fun `REDESIGN-07 a tap with the strips shown acts on the page`() {
         val hidden = stripsHidden(area = stable480, stable = stable480)
         assertFalse(hidden)
-        assertFalse(tapShowsStrips(redesign = true, hidden = hidden))
         assertTrue(stripsOn(redesign = true, hidden = hidden, byArea = false))
     }
 
     @Test
-    fun `REDESIGN-08 the old host acts on every tap`() {
-        assertFalse(tapShowsStrips(redesign = false, hidden = true))
-        assertFalse(tapShowsStrips(redesign = false, hidden = false))
+    fun `REDESIGN-08 a tap brings hidden strips back on the old look too`() {
+        // DHU 800x480, Android Auto 18.3 without the redesign: idle area against the strips' stable one.
+        assertTrue(stripsHidden(area = listOf(12, 12, 788, 388), stable = listOf(12, 88, 712, 388)))
+        assertFalse(stripsHidden(area = listOf(12, 88, 712, 388), stable = listOf(12, 88, 712, 388)))
         // The title there still follows the areas (spec title-with-strips).
         assertTrue(stripsOn(redesign = false, hidden = true, byArea = true))
         assertFalse(stripsOn(redesign = false, hidden = false, byArea = false))
@@ -125,7 +124,6 @@ class AaRedesignTest {
         // The same on 1920x1080 full screen; and no areas yet reads as shown.
         assertFalse(stripsHidden(listOf(270, 12, 1908, 1068), listOf(270, 12, 1782, 1068)))
         assertFalse(stripsHidden(area = area, stable = null))
-        assertFalse(tapShowsStrips(redesign = true, hidden = hidden))
         assertTrue(stripsOn(redesign = true, hidden = hidden, byArea = false))
     }
 
@@ -174,8 +172,6 @@ class AaRedesignTest {
         // Old host on the DHU 1280x720: the surface leaves out its rail, and its strips column takes the area's left.
         assertFalse(redesign(1190, 700, listOf(100, 16, 1174, 684)))
         assertFalse(redesign(1190, 700, listOf(12, 16, 758, 684)))
-        // So a tap with the strips hidden goes to the page, as the old host shows them by itself.
-        assertFalse(tapShowsStrips(redesign(1190, 700, listOf(100, 16, 1174, 684)), stripsHidden(listOf(12, 16, 758, 684), listOf(12, 96, 682, 684))))
         // The redesign at 1920x1080: full screen and the split with the media card.
         assertTrue(redesign(1920, 1080, listOf(270, 12, 1908, 1068)))
         assertTrue(redesign(1920, 1080, listOf(144, 12, 1290, 1068)))

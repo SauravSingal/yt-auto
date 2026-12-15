@@ -48,9 +48,6 @@ internal fun insideStable(area: List<Int>?, stable: List<Int>?): Boolean {
 // carry an old answer.
 internal fun stripsHidden(area: List<Int>?, stable: List<Int>?) = area != null && stable != null && area[1] < stable[1]
 
-// On the redesign a tap never brings hidden strips back by itself: the tap only asks for them (spec aa-redesign).
-internal fun tapShowsStrips(redesign: Boolean, hidden: Boolean) = redesign && hidden
-
 // The area the page is laid out from: on the redesign, while the strips show, the last area without them ([idle]), so
 // they float over the page instead of moving it (DHU 1280x720 split: [96,88,784,712] keeps [96,8,860,712]). Only an
 // [idle] that holds the area counts: one left from another layout (full screen before the split) would cover a card.

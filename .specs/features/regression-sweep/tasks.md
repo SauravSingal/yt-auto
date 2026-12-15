@@ -273,7 +273,7 @@ Proof: run unit | AaRedesignTest > SWEEP-04 the title follows the strips the red
 **C14** - Back to full screen from the split, the stale split area is confirmed on the redesign (SWEEP-01; T6)
 Proof: run unit | AaRedesignTest > SWEEP-01 back to full screen the stale split area is confirmed PASSED
 
-**C15** - The old host's wide strips column is not the redesign, so a tap with hidden strips reaches the page (SWEEP-02; T8)
+**C15** - The old host's wide strips column is not the redesign (SWEEP-02; T8)
 Proof: run unit | AaRedesignTest > SWEEP-02 the old host's wide strips column is not the redesign PASSED
 
 ---

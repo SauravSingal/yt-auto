@@ -46,7 +46,7 @@ The aa-redesign feature (issues #19/#20) changed the page bounds, the strips' pi
 **Acceptance Criteria** (each on the four screens):
 
 1. WHEN the app opens THEN the system SHALL show the start page inside the area the host leaves (no part under the host's bar or a media card).
-2. WHEN the user taps a feed card while the strips show, or on a host that shows them on a tap THEN the system SHALL open the video at once; on the redesign with the strips hidden, the first tap SHALL only bring the strips back.
+2. WHEN the user taps a feed card while the strips show THEN the system SHALL open the video at once; with the strips hidden, the first tap SHALL only bring the strips back.
 3. WHEN the user drags on the feed THEN the system SHALL scroll the page.
 4. WHILE a video plays THEN the strips, title and progress bar SHALL hide together on the host's timer, and a tap SHALL bring them back together, except where the host keeps the strips up, where the title and bar stay.
 5. WHEN the user presses the strip's pause and play THEN the system SHALL pause and resume the video, and the strips SHALL stay up while paused.
