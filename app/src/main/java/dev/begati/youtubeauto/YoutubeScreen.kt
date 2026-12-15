@@ -57,6 +57,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var widest: List<Int>? = null
     // Whether the areas have said the strips are up on this surface (see stripsUp).
     private var areaEverUp = false
+    // On Android Auto's redesign: the last area without the strips (spec aa-redesign, see pageArea).
+    private var idle: List<Int>? = null
     // Uptime of the last template refresh asked to confirm a media card (see onVisibleAreaChanged).
     private var confirmAt = 0L
     // The WebView's client: loading screen and retries while offline (see OfflineRetry).
@@ -696,6 +698,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         displaySize = null
         widest = null
         areaEverUp = false
+        idle = null
     }
 
     // The part of the surface the strips never cover: the visible area matches it while they are up (stripsShown).
@@ -711,11 +714,13 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // ponytail: host quirk seen on the DHU; drop the refresh if the host starts sending the right area on its own
     override fun onVisibleAreaChanged(visibleArea: android.graphics.Rect) {
         area = visibleArea.run { listOf(left, top, right, bottom) }
+        if (!insideStable(area, stable)) idle = area
         val (w, h) = displaySize ?: return
         widest = widerArea(widest, area) // after the size: an area from before teardown would be forgotten there
         fitToArea()
         val now = SystemClock.uptimeMillis()
-        if (pageBounds(w, h) != noCardBounds(w, h) && now - confirmAt > 2000) {
+        // Not on the redesign: there a template refresh brings the strips back, so they would never hide beside a card.
+        if (!redesign(w, h, widest) && pageBounds(w, h) != noCardBounds(w, h) && now - confirmAt > 2000) {
             confirmAt = now
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 if (lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) invalidate()
@@ -729,7 +734,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val (w, h) = displaySize ?: return
         val byArea = stripsShown(w, h, area, stable, widest)
         areaEverUp = areaEverUp || byArea
-        js(stripsJs(stripsUp(byArea, pin, areaEverUp, pageBounds(w, h) == noCardBounds(w, h))))
+        js(stripsJs(stripsOn(redesign(w, h, widest), stripsHidden(area, stable), stripsUp(byArea, pin, areaEverUp, pageBounds(w, h) == noCardBounds(w, h)))))
         val (l, t, r, b) = pageBounds(w, h)
         for (i in 0 until frame.childCount) {
             frame.getChildAt(i).layoutParams = FrameLayout.LayoutParams(r - l, b - t).apply {
@@ -740,7 +745,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     }
 
     // The page's bounds now (see webViewBounds), with the thresholds of Android Auto's redesign when it is on.
-    private fun pageBounds(w: Int, h: Int, a: List<Int>? = area) = webViewBounds(w, h, a, redesign(w, h, widest))
+    // On the redesign the page keeps its area while the strips show (pageArea).
+    private fun pageBounds(w: Int, h: Int, a: List<Int>? = pageArea(redesign(w, h, widest), area, stable, idle)) =
+        webViewBounds(w, h, a, redesign(w, h, widest))
 
     // The page's bounds with no media card: the whole surface, or on the redesign what its app bar leaves.
     private fun noCardBounds(w: Int, h: Int) = if (redesign(w, h, widest)) pageBounds(w, h, widest) else listOf(0, 0, w, h)
@@ -885,6 +892,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         touched()
         if (flinging) return stopFling() // a tap during the fling only stops it, as on a phone
         if (endCounting) return goHome.run() // the countdown's tap: go now
+        // On the redesign a tap never brings hidden strips back: a new template does, and the tap stops there.
+        if (tapShowsStrips(displaySize?.let { (w, h) -> redesign(w, h, widest) } == true, stripsHidden(area, stable))) return invalidate()
         if (!onWatch) return tap(x, y)
         geometry { g ->
             val ms = barTapMs(x, y, g.bar, g.durationMs)

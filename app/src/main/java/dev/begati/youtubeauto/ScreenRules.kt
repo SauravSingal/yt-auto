@@ -39,14 +39,12 @@ internal fun insideStable(area: List<Int>?, stable: List<Int>?): Boolean {
     return area[0] >= stable[0] && area[1] >= stable[1] && area[2] <= stable[2] && area[3] <= stable[3]
 }
 
-// On the redesign, whether the host hid the strips: only once seen leaving the stable area ([prev] inside it, [area]
-// out), and no more once inside it again. Strips the host keeps up (DHU 1280x720 full screen, the area never inside
-// the stable one) never read as hidden, so taps there keep acting on the page (spec aa-redesign).
-internal fun stripsHidden(hidden: Boolean, prev: List<Int>?, area: List<Int>?, stable: List<Int>?) = when {
-    insideStable(area, stable) -> false
-    insideStable(prev, stable) -> true
-    else -> hidden
-}
+// On the redesign, whether the host hid the strips: the visible area then claims the band above the stable one, where
+// the strips sit (DHU 800x480: top 8 against 84; 1280x720 split: 8 against 88; 1920x1080 split: 12 against 132). Strips
+// the host keeps up beside its vertical bar (wide screens, full screen) leave both tops equal, so they read as shown
+// and taps there keep acting on the page (spec aa-redesign). Measured on the DHU; no state, so a new layout can't
+// carry an old answer.
+internal fun stripsHidden(area: List<Int>?, stable: List<Int>?) = area != null && stable != null && area[1] < stable[1]
 
 // On the redesign a tap never brings hidden strips back by itself: the tap only asks for them (spec aa-redesign).
 internal fun tapShowsStrips(redesign: Boolean, hidden: Boolean) = redesign && hidden

@@ -144,18 +144,18 @@ HD, pois a barra vai pra vertical, tem que testar".
 | REDESIGN-02 | P1: Página acima da barra (AC 2) | T3 | Done |
 | REDESIGN-03 | P1: Página acima da barra (AC 3) | T3 | Done |
 | REDESIGN-04 | P1: Botões que somem e voltam (AC 4) | T2 | Done |
-| REDESIGN-05 | P1: Botões que somem e voltam (AC 5) | Tasks | Pending |
-| REDESIGN-06 | P1: Botões que somem e voltam (AC 6) | Tasks | Pending |
+| REDESIGN-05 | P1: Botões que somem e voltam (AC 5) | T5 | Done |
+| REDESIGN-06 | P1: Botões que somem e voltam (AC 6) | T5 | Done |
 | REDESIGN-07 | P1: Botões que somem e voltam (AC 7) | T4 | Done |
 | REDESIGN-08 | P1: Botões que somem e voltam (AC 8) | T4 | Done |
 | REDESIGN-09 | P1: Botões que somem e voltam (AC 9) | T2 | Done |
 | REDESIGN-10 | P2: Ícones visíveis (AC 10) | T1 | Done |
 | REDESIGN-11 | P1: Telas HD (AC 11) | T3 | Done |
 | REDESIGN-12 | P1: Telas HD (AC 12) | T4 | Done |
-| REDESIGN-13 | P1: Telas HD (AC 13) | Tasks | Pending |
-| REDESIGN-14 | P1: Telas HD (AC 14) | Tasks | Pending |
+| REDESIGN-13 | P1: Telas HD (AC 13) | T5 | Done |
+| REDESIGN-14 | P1: Telas HD (AC 14) | T5 | Done |
 
-**Coverage:** 14 total, 0 mapped to tasks, 14 unmapped ⚠️
+**Coverage:** 14 total, 14 mapped to tasks, 0 unmapped
 
 ---
 

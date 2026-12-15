@@ -21,7 +21,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
   - `stripsPinned` goes back to `onWatch && !playing` (Car API 4); the redesign no longer pins.
   - New pure rules:
     - `insideStable(area, stable)`: the host is showing the strips.
-    - `stripsHidden(hidden, prev, area, stable)`: true only after the area leaves the stable one, that is, after the host hid the strips. False again when the area is inside the stable one.
+    - `stripsHidden(area, stable)`: the visible area starts above the stable one (it claims the strips' band). Stateless; see the T5 deviation.
     - `tapShowsStrips(redesign, hidden)`: true only when both are true.
     - `pageArea(redesign, area, stable, idle)`: on the redesign, while the strips show, the page keeps the last area without them, so the strips float over it.
     - `stripsOn(redesign, hidden, byArea)`: on the redesign, the title follows `!hidden`; on the old host it follows `byArea` (unchanged).
@@ -171,7 +171,7 @@ The old host keeps its thresholds. The callers in `YoutubeScreen.kt` and `Screen
 
 ---
 
-### T5: Wire the rules into the car screen
+### T5: Wire the rules into the car screen ✅
 
 **What**: In `YoutubeScreen.kt`:
 - `onVisibleAreaChanged` keeps `hidden` and the idle area.
@@ -186,10 +186,12 @@ The old host keeps its thresholds. The callers in `YoutubeScreen.kt` and `Screen
 
 **Done when**:
 
-- [ ] Walk C5, C6, C13, C14, C15 and C16 on the DHU (see Checks), recorded in Handoff
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Walk C5, C6, C13, C14, C15 and C16 on the DHU (see Checks), recorded in Handoff
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
-**Tests**: none
+**Deviation** (found in the walk): the stateful `stripsHidden` of T4 failed on the DHU 1920x1080. Full screen to split through the dashboard button: the host opens the split with the strips already hidden, so `hidden` never turned true. The title stayed up and a tap never brought the strips back. The measured areas give a stateless signal that holds in every layout walked: the visible area's top is above the stable area's top only while the strips are hidden. T5 replaces `stripsHidden(hidden, prev, area, stable)` and T4's `stripsHiddenOnStable` with `stripsHidden(area, stable)`. REDESIGN-05/07/13 keep their outcomes, with the new call and the 1080p rects added.
+
+**Tests**: none (screen glue); the rule change above updates `AaRedesignTest.kt`
 **Gate**: build
 
 **Commit**: `fix(car): a tap brings the redesign's hidden strips back`
@@ -252,7 +254,19 @@ Proof: walk - DHU m8-1080p with the redesign: page out of the bar and the card, 
 
 **Settled mid-build:** user approved the whole run and the issue replies: "aprovo toda sequencia, vou dormir agora, depois só responde no github que foi corrigido e que sai na próxima versao"
 **Dispatched:** none
-**Walked:** none
+**Walked:** (2026-12-14, AVD yt_android15 with the redesign forced, state read by DevTools: `location`, `yta-strips`, `video.currentTime`)
+- DHU 1280x720 (build before the deviation, same layout rules):
+  - Split with the media card: page [96..860] between the bar and the card (screenshot w1).
+  - Feed with the strips hidden, tap on a card: URL stays `/`, `yta-strips` true, strips back over the page, which does not move (w2). A second tap opens the video.
+  - Playing: the strips hide (`yta-strips` false, t=14.3). A tap brings strips, title and bar back with the video still playing (t=17.0, not paused; w3/w4), and they hide again (t=31.1).
+  - Full screen: page from x=180 after the strips column. Title and bar stay with the strips the host keeps (w7). Back to the feed, one tap on a card opens the video at once (`/watch?v=m-joYXQT-qs`; w8).
+- DHU 800x480 (final build, headless): page ends above the floating bar (z3).
+  - C6: with the strips hidden, a tap on a card keeps `/` and brings the strips (z4). The second tap opens `/watch`.
+  - Playing: strips false at t=22.5, a tap brings them back with the title and bar at t=24.1 with the video playing (z5), and they hide again at t=38.3.
+- DHU 1920x1080 (m8-1080p, final build):
+  - Split reached from full screen through the dashboard: page [144..1290], `yta-strips` false. A tap on a card keeps `/` and brings the strips (m1080b). The second tap opens `/watch`.
+  - Full screen: page from x=270; `yta-strips` true for 21 s with the strips the host keeps. Back, then one tap on a card opens `/watch` at once.
+- Old host (AVD youtube_auto_test, AA 18.3 without the redesign, emulator-5554), DHU 800x480: page 800x400, `yta-strips` false. One tap on a card opens `/watch` at once, and the host shows the strips (`yta-strips` true).
 
 ---
 

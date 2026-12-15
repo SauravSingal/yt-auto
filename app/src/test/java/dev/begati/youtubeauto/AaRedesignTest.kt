@@ -73,18 +73,19 @@ class AaRedesignTest {
 
     @Test
     fun `REDESIGN-05 a tap after the host hid the strips brings them back`() {
-        val hidden = stripsHidden(hidden = false, prev = stable480, area = idle480, stable = stable480)
+        val hidden = stripsHidden(area = idle480, stable = stable480)
         assertTrue(hidden)
         assertTrue(tapShowsStrips(redesign = true, hidden = hidden))
-        // The same on the 1280x720 split with the media card.
-        assertTrue(stripsHidden(false, listOf(96, 88, 784, 712), listOf(96, 8, 860, 712), listOf(96, 88, 784, 712)))
-        // Hidden until the host shows them again, through any other area.
-        assertTrue(stripsHidden(hidden = true, prev = idle480, area = listOf(8, 20, 468, 372), stable = stable480))
+        // The same on the 1280x720 split with the media card, and on the 1920x1080 split, where the host opens it with
+        // the strips already hidden (reached from full screen through the dashboard button).
+        assertTrue(stripsHidden(listOf(96, 8, 860, 712), listOf(96, 88, 784, 712)))
+        assertTrue(stripsHidden(listOf(144, 12, 1290, 1068), listOf(144, 132, 1176, 1068)))
+        assertTrue(stripsHidden(area = listOf(8, 20, 468, 372), stable = stable480))
     }
 
     @Test
     fun `REDESIGN-07 a tap with the strips shown acts on the page`() {
-        val hidden = stripsHidden(hidden = true, prev = idle480, area = stable480, stable = stable480)
+        val hidden = stripsHidden(area = stable480, stable = stable480)
         assertFalse(hidden)
         assertFalse(tapShowsStrips(redesign = true, hidden = hidden))
         assertTrue(stripsOn(redesign = true, hidden = hidden, byArea = false))
@@ -115,9 +116,11 @@ class AaRedesignTest {
         // DHU 1280x720 full screen: the strips stay up beside the bar and the area is never inside the stable one.
         val area = listOf(180, 8, 1272, 712)
         val stable = listOf(180, 8, 1188, 712)
-        val hidden = stripsHidden(hidden = false, prev = area, area = area, stable = stable)
+        val hidden = stripsHidden(area = area, stable = stable)
         assertFalse(hidden)
-        assertFalse(stripsHidden(hidden = false, prev = null, area = area, stable = stable))
+        // The same on 1920x1080 full screen; and no areas yet reads as shown.
+        assertFalse(stripsHidden(listOf(270, 12, 1908, 1068), listOf(270, 12, 1782, 1068)))
+        assertFalse(stripsHidden(area = area, stable = null))
         assertFalse(tapShowsStrips(redesign = true, hidden = hidden))
         assertTrue(stripsOn(redesign = true, hidden = hidden, byArea = false))
     }
