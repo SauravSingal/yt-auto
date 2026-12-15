@@ -10,6 +10,9 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Install warning (spec install-check): the notification when the car connects, and seeing KingInstaller. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Offline downloads (spec offline-download): the foreground service that downloads the queue. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <queries>
         <package android:name="com.example.kinginstaller" />
     </queries>

@@ -103,7 +103,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T3: NewPipeExtractor dependency
+### T3: NewPipeExtractor dependency ✅
 
 **What**: JitPack repository, `com.github.teamnewpipe:NewPipeExtractor:v0.26.5`, `coreLibraryDesugaring` with `desugar_jdk_libs_nio`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_DATA_SYNC` in the manifest.
 **Where**: `app/build.gradle.kts`
@@ -113,8 +113,8 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] `./gradlew assembleDebug` builds with the library; the APK installs and opens on the emulator
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] `./gradlew assembleDebug` builds with the library; the APK installs and opens on the emulator
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
