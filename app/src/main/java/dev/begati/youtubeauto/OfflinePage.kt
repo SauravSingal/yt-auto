@@ -24,7 +24,13 @@ internal fun isOfflineUrl(url: String?) =
  */
 internal class Served(val status: Int, val mime: String, val headers: Map<String, String>, val body: InputStream)
 
-/** The bytes a `Range: bytes=a-b` header asks of a [size]-byte file (a-, -n and a-b forms); null for none or invalid. */
+/** The reason phrase of each status [offlineResponse] answers (WebResourceResponse needs one). */
+internal val REASONS = mapOf(200 to "OK", 206 to "Partial Content", 416 to "Range Not Satisfiable")
+
+/**
+ * The bytes a `Range: bytes=a-b` header asks of a [size]-byte file (a-, -n and a-b forms); null for none or invalid (the
+ * whole file), empty when nothing of the file is asked (past the end, reversed, `-0`: 416).
+ */
 internal fun parseRange(header: String?, size: Long): LongRange? {
     val (a, b) = Regex("""^bytes=(\d*)-(\d*)$""").find(header?.trim() ?: return null)?.destructured ?: return null
     val r = when {
@@ -32,7 +38,7 @@ internal fun parseRange(header: String?, size: Long): LongRange? {
         a.isEmpty() -> maxOf(0, size - b.toLong()) until size // the last n bytes
         else -> a.toLong()..minOf(b.toLongOrNull() ?: (size - 1), size - 1)
     }
-    return r.takeIf { !it.isEmpty() }
+    return r.takeIf { !it.isEmpty() } ?: LongRange.EMPTY
 }
 
 internal fun htmlEscape(s: String) =
@@ -52,6 +58,7 @@ internal fun offlineResponse(
         val size = f.length()
         val r = parseRange(range, size)
             ?: return Served(200, "video/mp4", mapOf("Accept-Ranges" to "bytes", "Content-Length" to "$size"), f.inputStream())
+        if (r.isEmpty()) return Served(416, "video/mp4", mapOf("Content-Range" to "bytes */$size"), ByteArray(0).inputStream())
         val len = r.last - r.first + 1
         return Served(206, "video/mp4", mapOf(
             "Accept-Ranges" to "bytes", "Content-Range" to "bytes ${r.first}-${r.last}/$size", "Content-Length" to "$len",

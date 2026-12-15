@@ -617,7 +617,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                         val r = offlineResponse(url, range, { offlineHtml }, { id ->
                             ready(loadDownloads(carContext)) { downloadFile(carContext, it).exists() }.firstOrNull { it.id == id }
                         }, { downloadFile(carContext, it) }) ?: return null
-                        return WebResourceResponse(r.mime, "utf-8", r.status, if (r.status == 206) "Partial Content" else "OK", r.headers, r.body)
+                        return WebResourceResponse(r.mime, "utf-8", r.status, REASONS.getValue(r.status), r.headers, r.body)
                     }
 
                     // The car has no keyboard for Google's sign-in form: keep the page, point to the phone.

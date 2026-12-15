@@ -75,7 +75,22 @@ class OfflinePageTest {
         assertNull(parseRange(null, 1000))
         assertNull(parseRange("bytes=-", 1000))
         assertNull(parseRange("items=0-10", 1000))
-        assertNull(parseRange("bytes=1000-", 1000))
+        assertTrue(parseRange("bytes=1000-", 1000)!!.isEmpty())
+    }
+
+    @Test
+    fun `DL-19 a range outside the file gets 416`() {
+        // Past the end, reversed, or none of the last 0 bytes: nothing of the file, so 416 with the size, no body.
+        for (range in listOf("bytes=2000-", "bytes=1000-", "bytes=500-100", "bytes=-0")) {
+            val r = serve("https://m.youtube.com/yta_file/$id", range)!!
+            assertEquals(range, 416, r.status)
+            assertEquals(range, "bytes */1000", r.headers["Content-Range"])
+            assertEquals(range, 0, r.body.readBytes().size)
+            assertTrue(range, r.status in REASONS)
+        }
+        // A header that is not a byte range is ignored: the whole file.
+        assertEquals(200, serve("https://m.youtube.com/yta_file/$id", "bytes=-")!!.status)
+        assertEquals(200, serve("https://m.youtube.com/yta_file/$id", "items=0-10")!!.status)
     }
 
     @Test
