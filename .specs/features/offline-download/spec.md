@@ -11,7 +11,7 @@ celular ou pelo carro, e assisti-los no carro sem internet, achando-os com facil
 ## Goals
 
 - [ ] Um vídeo baixado toca no carro com o celular em modo avião, do início ao fim.
-- [ ] Do painel do Android Auto até um vídeo baixado tocando: no máximo 3 toques, por qualquer um dos três caminhos (menu "Ir para", lista de mídia, tela "Sem conexão").
+- [ ] Do painel do Android Auto até um vídeo baixado tocando: no máximo 3 toques pela tela "Sem conexão" e pela lista de mídia, e no máximo 4 pelo menu "Ir para".
 
 ## Out of Scope
 
@@ -38,6 +38,7 @@ celular ou pelo carro, e assisti-los no carro sem internet, achando-os com facil
 | Como achar os links do vídeo | Biblioteca NewPipeExtractor; vídeo e áudio juntados pelo `MediaMuxer` do Android | Única forma mantida contra as mudanças do YouTube; sem dependência extra para juntar | y - user: "sim, pode especificar com tlc" |
 | Licença | O projeto passa de MIT para GPL-3.0, exigida pela NewPipeExtractor | Condição da biblioteca, aceita pelo usuário | y - user: "sim, pode especificar com tlc" |
 | Posição de "Baixados" no "Ir para" | Primeiro item, antes de "Início" (era depois de "Playlists", um rolar abaixo a 800x480) | Achado 3 do Verifier: o caminho pelo "Ir para" passava da meta de toques | y - user: "sim, põe Baixados primeiro no Ir para" |
+| Meta de toques | 3 pela tela "Sem conexão" e pela lista de mídia; 4 pelo "Ir para" (YT Auto, Ir para, Baixados, vídeo) | A barra do carro já está cheia; um botão "Baixados" nela tiraria o "Ir para" e afastaria as outras páginas | y - user: "sim, ajusta a meta" |
 | Como o baixado toca no carro | Uma página local no mesmo WebView do carro, com `<video>`; botões do carro, card de mídia, teclas do volante e gestos continuam valendo | Reaproveita tudo que o carro já faz com o vídeo do YouTube | n |
 | Fim do vídeo baixado | Para no fim; não emenda o próximo baixado | Mais simples; o motorista escolhe o próximo na lista | n |
 | Progresso no celular | Notificação com o vídeo atual, a porcentagem e quantos faltam na fila | Download longo precisa de serviço em primeiro plano, que exige notificação | n |
