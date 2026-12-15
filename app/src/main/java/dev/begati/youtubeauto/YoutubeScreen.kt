@@ -715,7 +715,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         widest = widerArea(widest, area) // after the size: an area from before teardown would be forgotten there
         fitToArea()
         val now = SystemClock.uptimeMillis()
-        if (webViewBounds(w, h, area) != listOf(0, 0, w, h) && now - confirmAt > 2000) {
+        if (pageBounds(w, h) != noCardBounds(w, h) && now - confirmAt > 2000) {
             confirmAt = now
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 if (lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) invalidate()
@@ -729,8 +729,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val (w, h) = displaySize ?: return
         val byArea = stripsShown(w, h, area, stable, widest)
         areaEverUp = areaEverUp || byArea
-        js(stripsJs(stripsUp(byArea, pin, areaEverUp, webViewBounds(w, h, area) == listOf(0, 0, w, h))))
-        val (l, t, r, b) = webViewBounds(w, h, area)
+        js(stripsJs(stripsUp(byArea, pin, areaEverUp, pageBounds(w, h) == noCardBounds(w, h))))
+        val (l, t, r, b) = pageBounds(w, h)
         for (i in 0 until frame.childCount) {
             frame.getChildAt(i).layoutParams = FrameLayout.LayoutParams(r - l, b - t).apply {
                 leftMargin = l
@@ -739,11 +739,17 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
     }
 
+    // The page's bounds now (see webViewBounds), with the thresholds of Android Auto's redesign when it is on.
+    private fun pageBounds(w: Int, h: Int, a: List<Int>? = area) = webViewBounds(w, h, a, redesign(w, h, widest))
+
+    // The page's bounds with no media card: the whole surface, or on the redesign what its app bar leaves.
+    private fun noCardBounds(w: Int, h: Int) = if (redesign(w, h, widest)) pageBounds(w, h, widest) else listOf(0, 0, w, h)
+
     // The page's player, bar and time (see Geometry), read when a gesture lands.
     private fun geometry(then: (Geometry) -> Unit) {
         val wv = webView ?: return
         val (w, h) = displaySize ?: return
-        val (l, t) = webViewBounds(w, h, area)
+        val (l, t) = pageBounds(w, h)
         wv.evaluateJavascript(JS_GEOMETRY) { then(parseGeometry(it, wv.resources.displayMetrics.density, l, t)) }
     }
 
@@ -758,7 +764,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             if (skip == 0) return@geometry
             js(jsSeekBy(skip))
             val (w, h) = displaySize ?: return@geometry
-            this.skip?.show(skip, webViewBounds(w, h, area), area) { carContext.getString(R.string.seek_seconds, it) }
+            this.skip?.show(skip, pageBounds(w, h), area) { carContext.getString(R.string.seek_seconds, it) }
         }
     }
 
@@ -868,7 +874,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
 
     private fun showDrag() {
         val (w, h) = displaySize ?: return
-        val (l, _, r) = webViewBounds(w, h, area)
+        val (l, _, r) = pageBounds(w, h)
         dragTargetMs = dragTargetMs(dragStartMs, dragFingerX, (r - l).toFloat(), durationMs)
         drag?.show(dragTargetMs, durationMs, dragStartMs)
     }

@@ -80,16 +80,19 @@ internal fun withResume(url: String, at: Pair<String, Int>?): String {
  * A side the host insets by a third of the surface or less (its margin, the auto-hiding action strips) is
  * covered, so the buttons float over the page; a deeper inset is a media card beside the app, and the page
  * stops at it. No area yet: the whole surface.
+ * On Android Auto's [redesign] (spec aa-redesign) its app bar floats over the surface and the page stays out of it: an
+ * inset over h/10 at the bottom or w/20 on the left is the bar, and a right inset over w/4 is a media card (420 of 1280
+ * on the DHU 1280x720; the strips inset 92 at most).
  */
 // ponytail: one-third threshold from DHU measures (strips inset 88 of 400/800, the card 336 of 800); retune per host if a card gets covered
-internal fun webViewBounds(w: Int, h: Int, area: List<Int>?): List<Int> {
+internal fun webViewBounds(w: Int, h: Int, area: List<Int>?, redesign: Boolean = false): List<Int> {
     val full = listOf(0, 0, w, h)
     val (l, t, r, b) = area ?: return full
     val bounds = listOf(
-        if (l > w / 3) l.coerceAtMost(w) else 0,
+        if (l > if (redesign) w / 20 else w / 3) l.coerceAtMost(w) else 0,
         if (t > h / 3) t.coerceAtMost(h) else 0,
-        if (w - r > w / 3) r.coerceAtLeast(0) else w,
-        if (h - b > h / 3) b.coerceAtLeast(0) else h,
+        if (w - r > if (redesign) w / 4 else w / 3) r.coerceAtLeast(0) else w,
+        if (h - b > if (redesign) h / 10 else h / 3) b.coerceAtLeast(0) else h,
     )
     // An empty, inverted or stale rect (from before a surface resize) leaves nothing: show the whole page instead.
     return if (bounds[0] < bounds[2] && bounds[1] < bounds[3]) bounds else full

@@ -114,7 +114,7 @@ T1 → T2 → T3 → T4 → T5
 
 ---
 
-### T3: Page bounds on the redesign
+### T3: Page bounds on the redesign ✅
 
 **What**: `webViewBounds(w, h, area, redesign = false)`. On the redesign:
 - The left edge follows any inset over w/20.
@@ -130,14 +130,14 @@ The old host keeps its thresholds. The callers in `YoutubeScreen.kt` and `Screen
 
 **Done when**:
 
-- [ ] Tests:
+- [x] Tests:
   - 800x480 [8,8,788,384] gives [0,0,800,384].
   - 800x400 [12,12,788,388] gives [0,0,800,400].
   - 800x480 split [8,20,468,372] gives [0,0,468,372].
   - 1280x720: full [180,8,1272,712] gives [180,0,1280,720], and split [96,8,860,712] gives [96,0,860,720].
   - The old host's FILL-05 rects are unchanged.
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
-- [ ] Test count: all existing tests plus 3 new pass
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+- [x] Test count: all existing tests plus 4 new pass (221)
 
 **Tests**: unit
 **Gate**: quick
