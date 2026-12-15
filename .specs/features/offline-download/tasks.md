@@ -160,7 +160,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T6: Chunked, resumable fetch
+### T6: Chunked, resumable fetch ✅
 
 **What**: `nextRange(have, total, chunk)` and `fetch(url, file, onProgress)` in 10 MB `Range` chunks from the `.part` size.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/Fetch.kt`
@@ -170,8 +170,8 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Tests in `FetchTest.kt` named as in Check C8 pass
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+- [x] Tests in `FetchTest.kt` named as in Check C8 pass
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun`
 
 **Tests**: unit
 **Gate**: quick
@@ -494,5 +494,5 @@ Proof: `grep -q "GPL-3.0" README.md && grep -q "NewPipeExtractor" README.md`
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** batch 1 (T1-T5) at 2e494cd (2026-12-15)
+**Dispatched:** batch 1 (T1-T5) at 2e494cd (2026-12-15); batch 1 returned; batch 2 (T6-T12) at 446369b (2026-12-15)
 **Walked:** none yet
