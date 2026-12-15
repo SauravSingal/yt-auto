@@ -154,6 +154,30 @@ class DownloadsTest {
     }
 
     @Test
+    fun `DL-24 the download row shows on a watch page`() {
+        assertTrue(downloadRowShown("https://m.youtube.com/watch?v=dQw4w9WgXcQ"))
+        assertTrue(downloadRowShown("https://m.youtube.com/watch?v=dQw4w9WgXcQ&list=PL0123456789abcdef&t=42s"))
+        assertTrue(downloadRowShown("https://m.youtube.com/shorts/dQw4w9WgXcQ"))
+        // The row queues the open video with the car toast; a second time, the already-there message (DL-25, DL-26).
+        val (list, msg) = shareDownload(emptyList(), "https://m.youtube.com/watch?v=dQw4w9WgXcQ", now = 10)
+        assertEquals(listOf("dQw4w9WgXcQ"), list.map { it.id })
+        assertEquals("Baixando no YT Auto", pt(msg))
+        val (again, msg2) = shareDownload(list, "https://m.youtube.com/watch?v=dQw4w9WgXcQ", now = 20)
+        assertEquals(list, again)
+        assertEquals("Esse vídeo já está nos Baixados", pt(msg2))
+    }
+
+    @Test
+    fun `DL-27 the download row is absent off a video`() {
+        for (url in listOf(
+            "https://m.youtube.com", "https://m.youtube.com/", "https://m.youtube.com/feed/subscriptions",
+            "https://m.youtube.com/results?search_query=rick", "https://m.youtube.com/@MrBeast", "",
+            // A download's own page: it is already in Baixados.
+            "https://m.youtube.com/watch?v=dQw4w9WgXcQ&yta_offline=1",
+        )) assertFalse(url, downloadRowShown(url))
+    }
+
+    @Test
     fun `DL-29 each state has its label`() {
         val str = { id: Int, arg: Any? -> pt(id, arg) }
         assertEquals("Na fila", statusLabel(Download(a, state = State.QUEUED), str))

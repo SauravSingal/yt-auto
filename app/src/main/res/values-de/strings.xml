@@ -139,4 +139,5 @@
     <string name="dl_cancel">Abbrechen</string>
     <string name="dl_play">Abspielen</string>
     <string name="dl_see">Downloads ansehen</string>
+    <string name="dl_this">Dieses Video herunterladen</string>
 </resources>

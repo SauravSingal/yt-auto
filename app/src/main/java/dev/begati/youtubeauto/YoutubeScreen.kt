@@ -484,7 +484,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     }
 
     private fun openSettings(tracks: List<String>) {
-        screenManager.push(SettingsScreen(carContext, onGo = ::goTo, tracks = tracks, onTrack = { js(jsSetAudioTrack(it)) }) {
+        screenManager.push(SettingsScreen(carContext, onGo = ::goTo, tracks = tracks, onTrack = { js(jsSetAudioTrack(it)) }, pageUrl = pageUrl) {
             // Flags are read live by the page; zoom, quality, speed and captions need a push.
             webView?.settings?.textZoom = choice(carContext, TEXT_ZOOM).toInt()
             applyPlayback()

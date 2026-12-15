@@ -17,14 +17,23 @@ import androidx.core.graphics.drawable.IconCompat
 import java.net.URL
 
 /** Car settings (CAR_SETTINGS), same values as the phone's Settings menu. [onChanged] re-applies them to the live page.
- *  [tracks]: the video's audio tracks (JS_AUDIO_TRACKS, playing one first), picked through [onTrack]; empty hides the row. */
+ *  [tracks]: the video's audio tracks (JS_AUDIO_TRACKS, playing one first), picked through [onTrack]; empty hides the row.
+ *  [pageUrl]: the car's page; on a video the top row downloads it (spec offline-download). */
 class SettingsScreen(
     ctx: CarContext, private val onGo: (String) -> Unit, private var tracks: List<String> = emptyList(),
-    private val onTrack: (String) -> Unit = {}, private val onChanged: () -> Unit,
+    private val onTrack: (String) -> Unit = {}, private val pageUrl: String = "", private val onChanged: () -> Unit,
 ) : Screen(ctx) {
     override fun onGetTemplate(): ListTemplate {
         val list = ItemList.Builder()
         fun icon(id: Int) = CarIcon.Builder(IconCompat.createWithResource(carContext, id)).setTint(CarColor.DEFAULT).build()
+        // "Baixar este vídeo": queues the open video as Share > Baixar no YT Auto does, with the same message (DL-25, DL-26).
+        if (downloadRowShown(pageUrl)) list.addItem(Row.Builder().setTitle(carContext.getString(R.string.dl_this)).setImage(icon(R.drawable.ic_download))
+            .setOnClickListener {
+                var msg = 0
+                updateDownloads(carContext) { shareDownload(it, pageUrl, System.currentTimeMillis()).also { r -> msg = r.second }.first }
+                startDownloads(carContext)
+                CarToast.makeText(carContext, msg, CarToast.LENGTH_LONG).show()
+            }.build())
         // Go to: Início, Inscrições, Histórico, Playlists (the home icon opens the start page itself).
         list.addItem(Row.Builder().setTitle(carContext.getString(R.string.go_to)).setImage(icon(R.drawable.ic_video_library)).setBrowsable(true)
             .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, onGo)) }.build())

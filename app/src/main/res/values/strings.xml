@@ -151,4 +151,5 @@
     <string name="dl_cancel">Cancel</string>
     <string name="dl_play">Play</string>
     <string name="dl_see">See downloads</string>
+    <string name="dl_this">Download this video</string>
 </resources>

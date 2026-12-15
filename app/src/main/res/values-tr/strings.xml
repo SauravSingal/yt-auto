@@ -139,4 +139,5 @@
     <string name="dl_cancel">İptal</string>
     <string name="dl_play">Oynat</string>
     <string name="dl_see">İndirilenleri gör</string>
+    <string name="dl_this">Bu videoyu indir</string>
 </resources>

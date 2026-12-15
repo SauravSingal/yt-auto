@@ -125,6 +125,9 @@ internal val HOME_MENU = listOf(
 // The car's "Ir para" menu: the pages above, then "Baixados", which opens the car's list of downloads (not a page).
 internal val GO_TO_MENU = HOME_MENU + Triple(DOWNLOADS_MENU, R.string.dl_title, R.drawable.ic_download)
 
+// Car settings' top row "Baixar este vídeo": only while a YouTube video is open (not a download's own page) (DL-24, DL-27).
+internal fun downloadRowShown(url: String) = videoIdFromUrl(url) != null && !isOfflineUrl(url)
+
 // Page the car screen opens on: the last one shown in this process, else the chosen home page.
 internal fun startUrl(prefs: SharedPreferences, lastPage: String) = lastPage.ifEmpty { choice(prefs, HOME_PAGE) }
 
