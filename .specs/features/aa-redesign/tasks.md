@@ -146,7 +146,7 @@ The old host keeps its thresholds. The callers in `YoutubeScreen.kt` and `Screen
 
 ---
 
-### T4: Strips-hidden rules
+### T4: Strips-hidden rules ✅
 
 **What**: Pure rules in `ScreenRules.kt`: `insideStable`, `stripsHidden`, `tapShowsStrips`, `pageArea`, `stripsOn`, as in the inline design.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/ScreenRules.kt`, test `app/src/test/java/dev/begati/youtubeauto/AaRedesignTest.kt`
@@ -156,13 +156,13 @@ The old host keeps its thresholds. The callers in `YoutubeScreen.kt` and `Screen
 
 **Done when**:
 
-- [ ] Tests:
+- [x] Tests:
   - After [8,84,712,384] (stable), the area [8,8,788,384] makes `hidden` true, and `tapShowsStrips(true, true)` is true.
   - With strips shown, or on the old host, `tapShowsStrips` is false.
   - 1280x720 full screen [180,8,1272,712] with stable [180,8,1188,712] never sets `hidden`, and `stripsOn(true, false, false)` is true.
   - On the 1280x720 split, strips shown [96,88,784,712] keep the page area [96,8,860,712].
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
-- [ ] Test count: all existing tests plus 5 new pass
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+- [x] Test count: all existing tests plus 5 new pass (226)
 
 **Tests**: unit
 **Gate**: quick

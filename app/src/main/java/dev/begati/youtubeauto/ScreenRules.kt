@@ -33,6 +33,32 @@ internal fun stripsShown(w: Int, h: Int, area: List<Int>?, stable: List<Int>?, w
     return l >= sl && t >= st && r <= sr && b <= sb && span(area) < span(widest)
 }
 
+// The host shows the strips: the visible area sits inside the stable one, the part they never cover.
+internal fun insideStable(area: List<Int>?, stable: List<Int>?): Boolean {
+    if (area == null || stable == null) return false
+    return area[0] >= stable[0] && area[1] >= stable[1] && area[2] <= stable[2] && area[3] <= stable[3]
+}
+
+// On the redesign, whether the host hid the strips: only once seen leaving the stable area ([prev] inside it, [area]
+// out), and no more once inside it again. Strips the host keeps up (DHU 1280x720 full screen, the area never inside
+// the stable one) never read as hidden, so taps there keep acting on the page (spec aa-redesign).
+internal fun stripsHidden(hidden: Boolean, prev: List<Int>?, area: List<Int>?, stable: List<Int>?) = when {
+    insideStable(area, stable) -> false
+    insideStable(prev, stable) -> true
+    else -> hidden
+}
+
+// On the redesign a tap never brings hidden strips back by itself: the tap only asks for them (spec aa-redesign).
+internal fun tapShowsStrips(redesign: Boolean, hidden: Boolean) = redesign && hidden
+
+// The area the page is laid out from: on the redesign, while the strips show, the last area without them ([idle]), so
+// they float over the page instead of moving it (DHU 1280x720 split: [96,88,784,712] keeps [96,8,860,712]).
+internal fun pageArea(redesign: Boolean, area: List<Int>?, stable: List<Int>?, idle: List<Int>?) =
+    if (redesign && idle != null && insideStable(area, stable)) idle else area
+
+// What the page hears as strips up, for the title and the progress bar: on the redesign, not hidden; elsewhere the areas.
+internal fun stripsOn(redesign: Boolean, hidden: Boolean, byArea: Boolean) = if (redesign) !hidden else byArea
+
 // The widest visible area so far (by px²), for stripsShown; null again when the surface goes (see teardown).
 internal fun widerArea(widest: List<Int>?, area: List<Int>?) =
     if (area == null || widest != null && span(widest) >= span(area)) widest else area

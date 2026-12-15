@@ -66,4 +66,59 @@ class AaRedesignTest {
         // The 800x480 bar is at the bottom: its 8 px side margin stays covered.
         assertEquals(0, webViewBounds(800, 480, listOf(8, 8, 788, 384), redesign = true)[0])
     }
+
+    // DHU 800x480 with the redesign: strips up (the stable area), then hidden by the host.
+    private val stable480 = listOf(8, 84, 712, 384)
+    private val idle480 = listOf(8, 8, 788, 384)
+
+    @Test
+    fun `REDESIGN-05 a tap after the host hid the strips brings them back`() {
+        val hidden = stripsHidden(hidden = false, prev = stable480, area = idle480, stable = stable480)
+        assertTrue(hidden)
+        assertTrue(tapShowsStrips(redesign = true, hidden = hidden))
+        // The same on the 1280x720 split with the media card.
+        assertTrue(stripsHidden(false, listOf(96, 88, 784, 712), listOf(96, 8, 860, 712), listOf(96, 88, 784, 712)))
+        // Hidden until the host shows them again, through any other area.
+        assertTrue(stripsHidden(hidden = true, prev = idle480, area = listOf(8, 20, 468, 372), stable = stable480))
+    }
+
+    @Test
+    fun `REDESIGN-07 a tap with the strips shown acts on the page`() {
+        val hidden = stripsHidden(hidden = true, prev = idle480, area = stable480, stable = stable480)
+        assertFalse(hidden)
+        assertFalse(tapShowsStrips(redesign = true, hidden = hidden))
+        assertTrue(stripsOn(redesign = true, hidden = hidden, byArea = false))
+    }
+
+    @Test
+    fun `REDESIGN-08 the old host acts on every tap`() {
+        assertFalse(tapShowsStrips(redesign = false, hidden = true))
+        assertFalse(tapShowsStrips(redesign = false, hidden = false))
+        // The title there still follows the areas (spec title-with-strips).
+        assertTrue(stripsOn(redesign = false, hidden = true, byArea = true))
+        assertFalse(stripsOn(redesign = false, hidden = false, byArea = false))
+    }
+
+    @Test
+    fun `REDESIGN-12 the HD media card ends the page and the strips do not move it`() {
+        val stable = listOf(96, 88, 784, 712)
+        val idle = listOf(96, 8, 860, 712)
+        assertEquals(idle, pageArea(redesign = true, area = stable, stable = stable, idle = idle))
+        assertEquals(listOf(96, 0, 860, 720), webViewBounds(1280, 720, pageArea(true, stable, stable, idle), redesign = true))
+        assertEquals(idle, pageArea(redesign = true, area = idle, stable = stable, idle = idle))
+        // The old host lays the page out from the area itself.
+        assertEquals(listOf(12, 88, 712, 388), pageArea(false, listOf(12, 88, 712, 388), listOf(12, 88, 712, 388), listOf(12, 12, 788, 388)))
+    }
+
+    @Test
+    fun `REDESIGN-13 strips the host never hid count as shown`() {
+        // DHU 1280x720 full screen: the strips stay up beside the bar and the area is never inside the stable one.
+        val area = listOf(180, 8, 1272, 712)
+        val stable = listOf(180, 8, 1188, 712)
+        val hidden = stripsHidden(hidden = false, prev = area, area = area, stable = stable)
+        assertFalse(hidden)
+        assertFalse(stripsHidden(hidden = false, prev = null, area = area, stable = stable))
+        assertFalse(tapShowsStrips(redesign = true, hidden = hidden))
+        assertTrue(stripsOn(redesign = true, hidden = hidden, byArea = false))
+    }
 }
