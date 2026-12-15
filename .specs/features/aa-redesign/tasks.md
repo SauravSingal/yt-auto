@@ -1,0 +1,263 @@
+# AA Redesign Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implement these tasks with the `tlc-spec-driven` skill: **activate it by name and follow its Execute flow and Critical Rules.** Do not search for skill files by filesystem path. The skill is the source of truth for the full flow (per-task cycle, sub-agent delegation, the walk, check_proofs, the Verifier and the screens sub-agent).
+
+**If the skill cannot be activated, STOP and tell the user - do not proceed without it.**
+
+---
+
+**Design**: none - inline (below)
+**Status**: In Progress
+**Approved**: 2026-12-14 - user: "sim" (also approves a separate commit of the #18 audio track before T1)
+**Build**: `./gradlew assembleDebug`
+**Run unit**: `./gradlew testDebugUnitTest --rerun`
+
+### Inline design
+
+- `ScreenRules.kt`
+  - `redesign(w, h, widest)` replaces `floatingBar`. The widest area ends more than h/10 and at most h/3 above the bottom (bar at the bottom), or starts more than w/20 and at most w/4 from the left (vertical bar).
+  - `stripsPinned` goes back to `onWatch && !playing` (Car API 4); the redesign no longer pins.
+  - New pure rules:
+    - `insideStable(area, stable)`: the host is showing the strips.
+    - `stripsHidden(hidden, prev, area, stable)`: true only after the area leaves the stable one, that is, after the host hid the strips. False again when the area is inside the stable one.
+    - `tapShowsStrips(redesign, hidden)`: true only when both are true.
+    - `pageArea(redesign, area, stable, idle)`: on the redesign, while the strips show, the page keeps the last area without them, so the strips float over it.
+    - `stripsOn(redesign, hidden, byArea)`: on the redesign, the title follows `!hidden`; on the old host it follows `byArea` (unchanged).
+- `webViewBounds(w, h, area, redesign = false)`: on the redesign, the left edge follows any inset over w/20 and a right inset over w/4 is a card. The old host keeps its thresholds (w/3 on the sides, h/3 on top, h/10 at the bottom).
+- `YoutubeScreen.kt`
+  - `onVisibleAreaChanged` tracks `hidden` and the idle area.
+  - `onClick` on the redesign with the strips hidden: clear `hidden`, `invalidate()`, return; it does not act on the page.
+  - `fitToArea` lays the page out from `pageArea` and tells the page `stripsOn`.
+
+---
+
+## Test Coverage Matrix
+
+> Generated from codebase, project guidelines, and spec - confirm before Execute. Guidelines found: none - strong defaults applied; style from `app/src/test/java/dev/begati/youtubeauto/VideoFillTest.kt` and `VoiceLintTest.kt` (source scan).
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| ---------- | ------------------ | -------------------- | ---------------- | ----------- |
+| Rules (`ScreenRules.kt`, `webViewBounds` in `YoutubeCarAppService.kt`) | unit | 1:1 to the spec ACs with the DHU's measured rects; every listed edge case | `app/src/test/java/dev/begati/youtubeauto/AaRedesignTest.kt` | `./gradlew testDebugUnitTest --rerun` |
+| Car lists (`CarScreens.kt`) | unit (source scan) | Every `CarIcon.Builder` tinted with `CarColor.DEFAULT` | same file | `./gradlew testDebugUnitTest --rerun` |
+| Screen glue (`YoutubeScreen.kt` callbacks) | walk | Each runtime AC walked on the DHU 800x480, 1280x720 and 1920x1080 with the redesign, and 800x400 without it | - | - |
+
+## Gate Check Commands
+
+| Gate Level | When to Use | Command |
+| ---------- | ----------- | ------- |
+| Quick | After tasks with unit tests | `./gradlew testDebugUnitTest --rerun` |
+| Build | After the screen glue task and at the end | `./gradlew testDebugUnitTest --rerun assembleDebug` |
+
+---
+
+## Execution Plan
+
+### Phase 1: Rules and screen
+
+```
+T1 → T2 → T3 → T4 → T5
+```
+
+---
+
+## Task Breakdown
+
+### T1: Car list icons in the host's default color ✅
+
+**What**: Every `CarIcon.Builder(...)` in the car's lists gets `.setTint(CarColor.DEFAULT)`. A source-scan test checks that none is left without it.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/CarScreens.kt`, test `app/src/test/java/dev/begati/youtubeauto/AaRedesignTest.kt`
+**Depends on**: None
+**Reuses**: The source-scan pattern of `VoiceLintTest.kt`
+**Requirement**: REDESIGN-10
+
+**Done when**:
+
+- [x] `REDESIGN-10` test passes and fails if one `.setTint(CarColor.DEFAULT)` is removed
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+- [x] Test count: all existing tests plus 1 new pass (215)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `fix(car): tint the list icons with the host's default color`
+
+---
+
+### T2: Detect the redesign, stop pinning the strips there
+
+**What**:
+- `redesign(w, h, widest)` replaces `floatingBar` and covers both the bottom bar and the vertical bar.
+- `stripsPinned` drops its `floatingBar` parameter, so on the redesign the strips are pinned only for a stopped video.
+- The two call sites in `YoutubeScreen.kt` follow. The pin-on-redesign `invalidate()` in `onVisibleAreaChanged` goes.
+- The pin test FILL-07 in `VideoFillTest.kt` is replaced by the redesign tests (the spec dropped that behaviour).
+
+**Where**: `app/src/main/java/dev/begati/youtubeauto/ScreenRules.kt`, test `app/src/test/java/dev/begati/youtubeauto/AaRedesignTest.kt`
+**Depends on**: T1
+**Reuses**: `widest` / `widerArea`
+**Requirement**: REDESIGN-04, REDESIGN-09
+
+**Done when**:
+
+- [ ] Tests:
+  - `redesign` is true for widest [8,8,788,384] on 800x480, for [180,8,1272,712] and [96,8,860,712] on 1280x720, and for the first area being the split [8,20,468,372].
+  - `redesign` is false for [12,12,788,388] on 800x400, for an old-host card [12,12,788,200], and for null.
+  - `stripsPinned` is false while playing and true while stopped.
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+- [ ] Test count: all existing tests minus the dropped pin test plus 2 new pass
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `fix(car): let the strips hide on android auto's redesign`
+
+---
+
+### T3: Page bounds on the redesign
+
+**What**: `webViewBounds(w, h, area, redesign = false)`. On the redesign:
+- The left edge follows any inset over w/20.
+- A right inset over w/4 is a card, and the page stops at it.
+- The bottom rule stays h/10.
+
+The old host keeps its thresholds. The callers in `YoutubeScreen.kt` and `ScreenRules.kt` pass `redesign`.
+
+**Where**: `app/src/main/java/dev/begati/youtubeauto/YoutubeCarAppService.kt`, test `app/src/test/java/dev/begati/youtubeauto/AaRedesignTest.kt`
+**Depends on**: T2
+**Reuses**: `webViewBounds`
+**Requirement**: REDESIGN-01, REDESIGN-02, REDESIGN-03, REDESIGN-11, REDESIGN-12
+
+**Done when**:
+
+- [ ] Tests:
+  - 800x480 [8,8,788,384] gives [0,0,800,384].
+  - 800x400 [12,12,788,388] gives [0,0,800,400].
+  - 800x480 split [8,20,468,372] gives [0,0,468,372].
+  - 1280x720: full [180,8,1272,712] gives [180,0,1280,720], and split [96,8,860,712] gives [96,0,860,720].
+  - The old host's FILL-05 rects are unchanged.
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+- [ ] Test count: all existing tests plus 3 new pass
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `fix(car): keep the page out of the redesign's vertical bar and media card`
+
+---
+
+### T4: Strips-hidden rules
+
+**What**: Pure rules in `ScreenRules.kt`: `insideStable`, `stripsHidden`, `tapShowsStrips`, `pageArea`, `stripsOn`, as in the inline design.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/ScreenRules.kt`, test `app/src/test/java/dev/begati/youtubeauto/AaRedesignTest.kt`
+**Depends on**: T3
+**Reuses**: The rect lists of `stripsShown`
+**Requirement**: REDESIGN-05, REDESIGN-06, REDESIGN-07, REDESIGN-08, REDESIGN-12, REDESIGN-13, REDESIGN-14
+
+**Done when**:
+
+- [ ] Tests:
+  - After [8,84,712,384] (stable), the area [8,8,788,384] makes `hidden` true, and `tapShowsStrips(true, true)` is true.
+  - With strips shown, or on the old host, `tapShowsStrips` is false.
+  - 1280x720 full screen [180,8,1272,712] with stable [180,8,1188,712] never sets `hidden`, and `stripsOn(true, false, false)` is true.
+  - On the 1280x720 split, strips shown [96,88,784,712] keep the page area [96,8,860,712].
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+- [ ] Test count: all existing tests plus 5 new pass
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(car): rules for strips the redesign hid`
+
+---
+
+### T5: Wire the rules into the car screen
+
+**What**: In `YoutubeScreen.kt`:
+- `onVisibleAreaChanged` keeps `hidden` and the idle area.
+- `onClick`, when `tapShowsStrips`: clears `hidden`, calls `invalidate()` and returns before acting.
+- `fitToArea` uses `pageArea` and `stripsOn`.
+- `teardown` resets the new state.
+
+**Where**: `app/src/main/java/dev/begati/youtubeauto/YoutubeScreen.kt`
+**Depends on**: T4
+**Reuses**: The `invalidate()` measured in the spec; `touched()` and the fling/countdown checks stay ahead of the new check
+**Requirement**: REDESIGN-05, REDESIGN-06, REDESIGN-13, REDESIGN-14
+
+**Done when**:
+
+- [ ] Walk C5, C6, C13, C14, C15 and C16 on the DHU (see Checks), recorded in Handoff
+- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: none
+**Gate**: build
+
+**Commit**: `fix(car): a tap brings the redesign's hidden strips back`
+
+---
+
+## Checks
+
+**C1** - On 800x480 with the redesign, the page is [0,0,800,384] (REDESIGN-01, AC 1)
+Proof: run unit | AaRedesignTest > REDESIGN-01 the page ends above the floating bar PASSED
+
+**C2** - On the old host 800x400, the page is [0,0,800,400] (REDESIGN-02, AC 2)
+Proof: run unit | AaRedesignTest > REDESIGN-02 the old host keeps the whole surface PASSED
+
+**C3** - On the 800x480 split, the page is [0,0,468,372] (REDESIGN-03, AC 3)
+Proof: run unit | AaRedesignTest > REDESIGN-03 the media card and the bar both limit the page PASSED
+
+**C4** - While playing on the redesign, the strips are not pinned (REDESIGN-04, AC 4)
+Proof: run unit | AaRedesignTest > REDESIGN-04 a playing video leaves the strips unpinned PASSED
+
+**C5** - A tap after the host hid the strips on the redesign brings them back (REDESIGN-05, AC 5)
+Proof: run unit | AaRedesignTest > REDESIGN-05 a tap after the host hid the strips brings them back PASSED
+
+**C6** - That tap does not act on the page (REDESIGN-06, AC 6)
+Proof: walk - DHU 800x480 with the redesign, feed page: wait for the strips to hide, then tap a video card. The strips, title and bar come back and the URL stays the same (DevTools `location.href`). A second tap opens the video.
+
+**C7** - A tap with the strips shown acts on the page (REDESIGN-07, AC 7)
+Proof: run unit | AaRedesignTest > REDESIGN-07 a tap with the strips shown acts on the page PASSED
+
+**C8** - On the old host every tap acts on the page (REDESIGN-08, AC 8)
+Proof: run unit | AaRedesignTest > REDESIGN-08 the old host acts on every tap PASSED
+
+**C9** - A stopped video keeps the strips pinned (REDESIGN-09, AC 9)
+Proof: run unit | AaRedesignTest > REDESIGN-09 a stopped video keeps the strips pinned PASSED
+
+**C10** - Every car list icon has the host's default tint (REDESIGN-10, AC 10)
+Proof: run unit | AaRedesignTest > REDESIGN-10 every car list icon uses the host's default color PASSED
+
+**C11** - On 1280x720 the page starts at x=180 full screen and x=96 split (REDESIGN-11, AC 11)
+Proof: run unit | AaRedesignTest > REDESIGN-11 the vertical bar starts the page at the visible area's left edge PASSED
+
+**C12** - On the 1280x720 split the page is [96,0,860,720], also while the strips show (REDESIGN-12, AC 12)
+Proof: run unit | AaRedesignTest > REDESIGN-12 the HD media card ends the page and the strips do not move it PASSED
+
+**C13** - In 1280x720 full screen, strips the host never hid count as shown: taps act and the title shows (REDESIGN-13, AC 13)
+Proof: run unit | AaRedesignTest > REDESIGN-13 strips the host never hid count as shown PASSED
+
+**C14** - On the 1280x720 split, a tap after the strips hid only brings them back (REDESIGN-14, AC 14)
+Proof: walk - DHU m7-720p with the redesign, video playing with the card at the right: wait for the strips to hide, then tap the video. The strips, title and bar come back and the video keeps playing at the same time. Screenshot: the video sits between the bar and the card.
+
+**C15** - In 1280x720 full screen, a tap on a feed card opens the video at once, and the title shows on a video (REDESIGN-13, AC 13)
+Proof: walk - DHU m7-720p with the redesign, YT Auto full screen: tap a card and the video opens. Screenshot: the page starts after the strips column and the title is visible.
+
+**C16** - Same layout on 1920x1080, and the old host 800x400 unchanged (Success Criteria)
+Proof: walk - DHU m8-1080p with the redesign: page out of the bar and the card, and the strips come back on a tap. Old-host AVD (emulator-5554) 800x400: page 800x400, and a tap with the strips hidden shows them and acts as before.
+
+---
+
+## Handoff
+
+**Settled mid-build:** user approved the whole run and the issue replies: "aprovo toda sequencia, vou dormir agora, depois só responde no github que foi corrigido e que sai na próxima versao"
+**Dispatched:** none
+**Walked:** none
+
+---
+
+## Phase Execution Map
+
+```
+Phase 1:  T1 → T2 → T3 → T4 → T5
+```

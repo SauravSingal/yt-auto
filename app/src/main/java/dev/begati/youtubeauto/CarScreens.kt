@@ -5,6 +5,7 @@ import androidx.car.app.CarContext
 import androidx.car.app.CarToast
 import androidx.car.app.Screen
 import androidx.car.app.model.Action
+import androidx.car.app.model.CarColor
 import androidx.car.app.model.CarIcon
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.MessageTemplate
@@ -23,7 +24,7 @@ class SettingsScreen(
 ) : Screen(ctx) {
     override fun onGetTemplate(): ListTemplate {
         val list = ItemList.Builder()
-        fun icon(id: Int) = CarIcon.Builder(IconCompat.createWithResource(carContext, id)).build()
+        fun icon(id: Int) = CarIcon.Builder(IconCompat.createWithResource(carContext, id)).setTint(CarColor.DEFAULT).build()
         // Go to: Início, Inscrições, Histórico, Playlists (the home icon opens the start page itself).
         list.addItem(Row.Builder().setTitle(carContext.getString(R.string.go_to)).setImage(icon(R.drawable.ic_video_library)).setBrowsable(true)
             .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, onGo)) }.build())
@@ -120,7 +121,7 @@ class HomeMenuScreen(ctx: CarContext, private val onPick: (String) -> Unit) : Sc
         HOME_MENU.forEach { (url, title, icon) ->
             list.addItem(
                 Row.Builder().setTitle(carContext.getString(title))
-                    .setImage(CarIcon.Builder(IconCompat.createWithResource(carContext, icon)).build())
+                    .setImage(CarIcon.Builder(IconCompat.createWithResource(carContext, icon)).setTint(CarColor.DEFAULT).build())
                     .setOnClickListener {
                         onPick(url)
                         screenManager.pop()
@@ -150,7 +151,7 @@ class GesturesScreen(ctx: CarContext) : Screen(ctx) {
         val list = ItemList.Builder()
         for ((title, text, icon) in GESTURE_ROWS) list.addItem(
             Row.Builder().setTitle(carContext.getString(title)).addText(carContext.getString(text))
-                .setImage(CarIcon.Builder(IconCompat.createWithResource(carContext, icon)).build()).build()
+                .setImage(CarIcon.Builder(IconCompat.createWithResource(carContext, icon)).setTint(CarColor.DEFAULT).build()).build()
         )
         return ListTemplate.Builder()
             .setTitle(carContext.getString(R.string.gestures))
@@ -163,7 +164,7 @@ class GesturesScreen(ctx: CarContext) : Screen(ctx) {
 class SignInScreen(ctx: CarContext) : Screen(ctx) {
     override fun onGetTemplate() = MessageTemplate.Builder(carContext.getString(R.string.signin_car_text))
         .setTitle(carContext.getString(R.string.signin_car_title))
-        .setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_smartphone)).build())
+        .setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_smartphone)).setTint(CarColor.DEFAULT).build())
         .addAction(Action.Builder().setTitle(carContext.getString(android.R.string.ok)).setOnClickListener { screenManager.pop() }.build())
         .build()
 }
@@ -181,7 +182,7 @@ class SearchScreen(ctx: CarContext, private val onQuery: (String) -> Unit) : Scr
     override fun onGetTemplate(): SearchTemplate {
         val list = ItemList.Builder().setNoItemsMessage(carContext.getString(R.string.search_hint))
         for (q in recentSearches(prefs(carContext))) list.addItem(
-            Row.Builder().setTitle(q).setImage(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_history)).build())
+            Row.Builder().setTitle(q).setImage(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_history)).setTint(CarColor.DEFAULT).build())
                 .setOnClickListener { search(q) }.build()
         )
         return SearchTemplate.Builder(object : SearchTemplate.SearchCallback {
