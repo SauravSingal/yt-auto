@@ -133,4 +133,9 @@
     <string name="dl_size">%1$d ميغابايت · %2$s</string>
     <string name="dl_delete">حذف</string>
     <string name="dl_retry">إعادة المحاولة</string>
+    <string name="dl_empty">لا توجد فيديوهات منزّلة</string>
+    <string name="dl_empty_hint">على الهاتف: مشاركة &gt; التنزيل في YT Auto</string>
+    <string name="dl_delete_ask">حذف %1$s؟</string>
+    <string name="dl_cancel">إلغاء</string>
+    <string name="dl_play">تشغيل</string>
 </resources>

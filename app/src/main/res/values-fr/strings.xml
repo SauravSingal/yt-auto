@@ -133,4 +133,9 @@
     <string name="dl_size">%1$d Mo · %2$s</string>
     <string name="dl_delete">Supprimer</string>
     <string name="dl_retry">Réessayer</string>
+    <string name="dl_empty">Aucune vidéo téléchargée</string>
+    <string name="dl_empty_hint">Sur le téléphone : Partager &gt; Télécharger dans YT Auto</string>
+    <string name="dl_delete_ask">Supprimer %1$s ?</string>
+    <string name="dl_cancel">Annuler</string>
+    <string name="dl_play">Lire</string>
 </resources>

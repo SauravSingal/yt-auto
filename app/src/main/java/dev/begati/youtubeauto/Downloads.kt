@@ -32,6 +32,23 @@ internal fun next(list: List<Download>) = list.filter { it.state == State.QUEUED
 internal fun ready(list: List<Download>, exists: (String) -> Boolean) =
     list.filter { it.state == State.DONE && exists(it.id) }.sortedByDescending { it.addedAt }
 
+/** GO_TO_MENU's "Baixados" entry: not a URL, HomeMenuScreen opens DownloadsScreen for it. */
+internal const val DOWNLOADS_MENU = "yta:downloads"
+
+/** What the car's Baixados list and media folder show with nothing downloaded: message and hint (string ids). */
+internal val DOWNLOADS_EMPTY = R.string.dl_empty to R.string.dl_empty_hint
+
+/**
+ * A download's stored thumbnail for a car row, untinted (it is a picture, not an icon), small because every row's
+ * bitmap crosses Binder in one template; null when the file is missing.
+ */
+internal fun downloadThumb(ctx: Context, id: String) =
+    android.graphics.BitmapFactory.decodeFile(downloadFile(ctx, id, "jpg").path)?.let {
+        androidx.car.app.model.CarIcon.Builder(
+            androidx.core.graphics.drawable.IconCompat.createWithBitmap(android.graphics.Bitmap.createScaledBitmap(it, 160, 90, true))
+        ).build()
+    }
+
 /** "Tentar de novo": a failed video goes back to the end of the queue. */
 internal fun retry(list: List<Download>, id: String, now: Long) = list.map {
     if (it.id == id && it.state == State.FAILED) it.copy(state = State.QUEUED, error = null, progress = 0, addedAt = now) else it

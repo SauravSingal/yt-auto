@@ -115,6 +115,24 @@ class DownloadsTest {
     }
 
     @Test
+    fun `DL-12 the go to menu ends with Baixados after Playlists`() {
+        assertEquals(listOf("Playlists", "Baixados"), GO_TO_MENU.takeLast(2).map { pt(it.second) })
+        // The pages before it stay as they were, and Baixados opens the car's list, not a page.
+        assertEquals(HOME_MENU, GO_TO_MENU.dropLast(1))
+        assertEquals(DOWNLOADS_MENU, GO_TO_MENU.last().first)
+        assertFalse(DOWNLOADS_MENU.startsWith("http"))
+    }
+
+    @Test
+    fun `DL-18 no downloads shows the empty message and hint`() {
+        val (message, hint) = DOWNLOADS_EMPTY
+        assertEquals("Nenhum vídeo baixado", pt(message))
+        assertEquals("No celular: Compartilhar > Baixar no YT Auto", pt(hint).replace("&gt;", ">"))
+        // Only failed or queued videos: still nothing in the car's list, so the same message shows.
+        assertEquals(emptyList<Download>(), ready(listOf(Download(a, state = State.FAILED), Download(b))) { true })
+    }
+
+    @Test
     fun `DL-29 each state has its label`() {
         val str = { id: Int, arg: Any? -> pt(id, arg) }
         assertEquals("Na fila", statusLabel(Download(a, state = State.QUEUED), str))

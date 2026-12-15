@@ -294,7 +294,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T13: Car "Baixados" list
+### T13: Car "Baixados" list ✅
 
 **What**: `DownloadsScreen` (thumbnail, title, duration, tap plays, "Apagar" with confirmation, empty message) and the "Baixados" item in `HOME_MENU` after Playlists.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/CarScreens.kt`
@@ -304,13 +304,13 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Tests named as in Checks C12, C18 pass
-- [ ] Walk: Ir para > Baixados lists them; a tap plays; Apagar asks "Apagar <título>?" and removes it; empty list shows the hint
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Tests named as in Checks C12, C18 pass
+- [x] Walk: Ir para > Baixados lists them; a tap plays; Apagar asks "Apagar <título>?" and removes it; empty list shows the hint
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: unit
 **Gate**: build
-**Commit**: `feat(car): Baixados list in the Go to menu`
+**Commit**: `feat(car): baixados list in the go to menu`
 
 ---
 
@@ -330,7 +330,7 @@ T12 → T13 → T14 → T15 → T16
 
 **Tests**: unit
 **Gate**: build
-**Commit**: `feat(media): Baixados folder in the media list`
+**Commit**: `feat(media): baixados folder in the media list`
 
 ---
 
@@ -494,7 +494,7 @@ Proof: `grep -q "GPL-3.0" README.md && grep -q "NewPipeExtractor" README.md`
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** batch 1 (T1-T5) at 2e494cd (2026-12-15); batch 1 returned; batch 2 (T6-T12) at 446369b (2026-12-15)
+**Dispatched:** batch 1 (T1-T5) at 2e494cd (2026-12-15); batch 1 returned; batch 2 (T6-T12) at 446369b (2026-12-15); batch 2 returned; batch 3 (T13-T16) at 27fec56 (2026-12-15)
 **Walked:**
 - T7/T8 (emulator-5554, queue seeded in `files/downloads.json` via `run-as`, service started by opening the phone app): dQw4w9WgXcQ then jNQXAC9IVRw came down one after the other (DONE 29,939,520 and 746,914 bytes, title/author/duration stored, `<id>.jpg` saved). `ffprobe` of dQw4w9WgXcQ.mp4: h264 1280x720 213.04 s + aac 213.09 s; frame at 60 s decodes, audio mean -17 dB (T7: muxed file has picture and sound).
 - C3: Big Buck Bunny (aqz-KE-bpKQ) with SkyNews live (rVqFNN8x-VU) queued after it: notification title "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film", text "17% · 1 na fila", progress 17 (`dumpsys notification`; shade screenshot /tmp/claude-1000/s/150663416112/scratchpad/c3-notification.png). The text then moved to the subtext so it shows collapsed.
@@ -511,3 +511,4 @@ Proof: `grep -q "GPL-3.0" README.md && grep -q "NewPipeExtractor" README.md`
 - C21: `currentTime=duration-3` and play; 18 s later `location.href` unchanged, `paused` true, `ended` true, state 0, screen at 3:33 / 3:33 with the play button, no countdown (c21-end.png).
 - C22: only `watch?..&yta_offline=1` and `yta_file/<id>` requests while playing; the WebView's `favicon.ico` request (seen at 3.6 s, failing) is now answered 404 on the device.
 - C36: jNQXAC9IVRw playing offline (2.8 s); "Apagar" on the phone's Baixados at 12:50:00; within 2 s the car left the page for the start page (offline: "Sem conexão" overlay, c36-home.png), `jNQXAC9IVRw.mp4` gone.
+- T13 / C33 / C34 (DHU, Car API 7 host): settings (or the browse strip) > "Ir para" lists Início, Inscrições, Histórico, Playlists and, one scroll down at 800x480, "Baixados" with a download icon (t13-goto2.png). It opens the list newest first: "Me at the zoo 0:19" over "Rick Astley - Never Gonna Give You Up ... 3:33", each with its stored thumbnail and an "Apagar" row action (trash icon + text; the host refuses a row action without an icon) (t13-list.png). Tapping Rick Astley's row opened `watch?v=dQw4w9WgXcQ&yta_offline=1` and it played (0:05 / 3:33, t13-play2.png). Apagar on "Me at the zoo" showed "Apagar Me at the zoo?" with "Apagar" and "Cancelar" (t13-ask.png); Cancelar went back to the list with both (t13-cancel.png); Apagar went back to the list with Rick Astley only (t13-deleted.png), and `jNQXAC9IVRw.mp4`/`.jpg` were gone from the folder. C18: with the .mp4 moved away the list shows the row "Nenhum vídeo baixado" / "No celular: Compartilhar > Baixar no YT Auto" (t13-empty.png); setNoItemsMessage was tried first and the host cut it to one line ("Nenhum vídeo baixado..."), so the empty list is a non-clickable row. Screenshots in /tmp/claude-1000/s/150663416112/scratchpad/.

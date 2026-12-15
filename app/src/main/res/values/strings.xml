@@ -145,4 +145,9 @@
     <string name="dl_size">%1$d MB · %2$s</string>
     <string name="dl_delete">Delete</string>
     <string name="dl_retry">Try again</string>
+    <string name="dl_empty">No downloaded videos</string>
+    <string name="dl_empty_hint">On the phone: Share &gt; Download in YT Auto</string>
+    <string name="dl_delete_ask">Delete %1$s?</string>
+    <string name="dl_cancel">Cancel</string>
+    <string name="dl_play">Play</string>
 </resources>

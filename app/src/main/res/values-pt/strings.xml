@@ -133,4 +133,9 @@
     <string name="dl_size">%1$d MB · %2$s</string>
     <string name="dl_delete">Apagar</string>
     <string name="dl_retry">Tentar de novo</string>
+    <string name="dl_empty">Nenhum vídeo baixado</string>
+    <string name="dl_empty_hint">No celular: Compartilhar &gt; Baixar no YT Auto</string>
+    <string name="dl_delete_ask">Apagar %1$s?</string>
+    <string name="dl_cancel">Cancelar</string>
+    <string name="dl_play">Tocar</string>
 </resources>

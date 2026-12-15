@@ -133,4 +133,9 @@
     <string name="dl_size">%1$d MB · %2$s</string>
     <string name="dl_delete">Usuń</string>
     <string name="dl_retry">Spróbuj ponownie</string>
+    <string name="dl_empty">Brak pobranych filmów</string>
+    <string name="dl_empty_hint">Na telefonie: Udostępnij &gt; Pobierz w YT Auto</string>
+    <string name="dl_delete_ask">Usunąć %1$s?</string>
+    <string name="dl_cancel">Anuluj</string>
+    <string name="dl_play">Odtwórz</string>
 </resources>

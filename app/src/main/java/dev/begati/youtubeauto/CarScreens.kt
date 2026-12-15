@@ -114,15 +114,16 @@ private class TrackScreen(ctx: CarContext, private val tracks: List<String>, pri
     }
 }
 
-/** Car home menu (HOME_MENU): picking a page hands its URL to [onPick] and closes the list. */
+/** Car home menu (GO_TO_MENU): picking a page hands its URL to [onPick] and closes the list; Baixados opens its list. */
 class HomeMenuScreen(ctx: CarContext, private val onPick: (String) -> Unit) : Screen(ctx) {
     override fun onGetTemplate(): ListTemplate {
         val list = ItemList.Builder()
-        HOME_MENU.forEach { (url, title, icon) ->
+        GO_TO_MENU.forEach { (url, title, icon) ->
             list.addItem(
                 Row.Builder().setTitle(carContext.getString(title))
                     .setImage(CarIcon.Builder(IconCompat.createWithResource(carContext, icon)).setTint(CarColor.DEFAULT).build())
                     .setOnClickListener {
+                        if (url == DOWNLOADS_MENU) return@setOnClickListener screenManager.push(DownloadsScreen(carContext, onPick))
                         onPick(url)
                         screenManager.pop()
                     }
@@ -135,6 +136,64 @@ class HomeMenuScreen(ctx: CarContext, private val onPick: (String) -> Unit) : Sc
             .setSingleList(list.build())
             .build()
     }
+}
+
+/**
+ * The car's "Baixados" (spec offline-download): ready downloads newest first with thumbnail, title and duration; a tap
+ * plays the file through [onPlay] (the offline page's URL). "Apagar" on each row asks first (DL-13, DL-14, DL-33).
+ * Row actions need Car API 6; an older host opens a small screen with "Tocar" and "Apagar" instead.
+ */
+class DownloadsScreen(ctx: CarContext, private val onPlay: (String) -> Unit) : Screen(ctx) {
+    init { marker = MARKER }
+
+    override fun onGetTemplate(): ListTemplate {
+        val list = ItemList.Builder()
+        val downloads = ready(loadDownloads(carContext)) { downloadFile(carContext, it).exists() }
+        // Nothing yet: a row with the message and the hint (the host cuts setNoItemsMessage to one line).
+        if (downloads.isEmpty()) DOWNLOADS_EMPTY.let { (empty, hint) ->
+            list.addItem(Row.Builder().setTitle(carContext.getString(empty)).addText(carContext.getString(hint)).build())
+        }
+        for (d in downloads) {
+            val row = Row.Builder().setTitle(d.title.ifEmpty { d.id }).addText(clock(d.durationSec.toLong()))
+            downloadThumb(carContext, d.id)?.let { row.setImage(it, Row.IMAGE_TYPE_LARGE) }
+            if (carContext.carAppApiLevel >= 6) {
+                row.setOnClickListener { onPlay(offlineUrl(d.id)) }
+                row.addAction(Action.Builder().setTitle(carContext.getString(R.string.dl_delete))
+                    .setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_delete)).setTint(CarColor.DEFAULT).build())
+                    .setOnClickListener { screenManager.push(DeleteScreen(carContext, d)) }.build())
+            } else row.setOnClickListener {
+                // SPEC_DEVIATION: no row actions before Car API 6; the row opens Tocar / Apagar.
+                screenManager.push(object : Screen(carContext) {
+                    override fun onGetTemplate() = MessageTemplate.Builder(clock(d.durationSec.toLong()))
+                        .setTitle(d.title.ifEmpty { d.id }).setHeaderAction(Action.BACK)
+                        .addAction(Action.Builder().setTitle(carContext.getString(R.string.dl_play)).setOnClickListener { onPlay(offlineUrl(d.id)) }.build())
+                        .addAction(Action.Builder().setTitle(carContext.getString(R.string.dl_delete))
+                            .setOnClickListener { screenManager.push(DeleteScreen(carContext, d)) }.build())
+                        .build()
+                })
+            }
+            list.addItem(row.build())
+        }
+        return ListTemplate.Builder()
+            .setTitle(carContext.getString(R.string.dl_title))
+            .setHeaderAction(Action.BACK)
+            .setSingleList(list.build())
+            .build()
+    }
+
+    /** "Apagar <título>?": Apagar deletes and goes back to the list without it, Cancelar just goes back (DL-33, DL-34). */
+    private class DeleteScreen(ctx: CarContext, private val d: Download) : Screen(ctx) {
+        override fun onGetTemplate() = MessageTemplate.Builder(carContext.getString(R.string.dl_delete_ask, d.title.ifEmpty { d.id }))
+            .setHeaderAction(Action.BACK)
+            .addAction(Action.Builder().setTitle(carContext.getString(R.string.dl_delete)).setOnClickListener {
+                deleteDownload(carContext, d.id)
+                screenManager.popTo(MARKER)
+            }.build())
+            .addAction(Action.Builder().setTitle(carContext.getString(R.string.dl_cancel)).setOnClickListener { screenManager.pop() }.build())
+            .build()
+    }
+
+    private companion object { const val MARKER = "downloads" }
 }
 
 /** "Entre pelo celular": shown instead of Google's sign-in form, which needs a keyboard the car lacks. OK goes back. */
