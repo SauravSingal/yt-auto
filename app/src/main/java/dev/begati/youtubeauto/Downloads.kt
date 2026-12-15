@@ -35,6 +35,14 @@ internal fun ready(list: List<Download>, exists: (String) -> Boolean) =
 /** GO_TO_MENU's "Baixados" entry: not a URL, HomeMenuScreen opens DownloadsScreen for it. */
 internal const val DOWNLOADS_MENU = "yta:downloads"
 
+/** Media list: the "Baixados" folder's id, and its items' media id prefix ("dl:<video id>", see watchUrl). */
+internal const val DOWNLOADS_FOLDER = "downloads"
+internal const val DL_PREFIX = "dl:"
+
+/** The media folder's items as (media id, title, channel): the car list's downloads, in its order (DL-15). */
+internal fun downloadItems(list: List<Download>, exists: (String) -> Boolean) =
+    ready(list, exists).map { Triple(DL_PREFIX + it.id, it.title.ifEmpty { it.id }, it.author) }
+
 /** What the car's Baixados list and media folder show with nothing downloaded: message and hint (string ids). */
 internal val DOWNLOADS_EMPTY = R.string.dl_empty to R.string.dl_empty_hint
 

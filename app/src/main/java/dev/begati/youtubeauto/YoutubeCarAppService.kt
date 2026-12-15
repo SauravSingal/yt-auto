@@ -100,8 +100,10 @@ internal fun webViewBounds(w: Int, h: Int, area: List<Int>?, redesign: Boolean =
 
 // Watch page the car opens for a media id (from the phone, the media list or a short): "<video>" or, for a video
 // of a playlist in the media list, "<video>@<playlist>", opened in that playlist so YouTube plays its next item
-// (spec next-video). An invalid playlist id opens the video alone.
+// (spec next-video). An invalid playlist id opens the video alone. A download ("dl:<video>") opens its local page.
 internal fun watchUrl(mediaId: String): String {
+    // A download from the media list's Baixados: its local page (spec offline-download).
+    mediaId.removePrefix(DL_PREFIX).takeIf { mediaId.startsWith(DL_PREFIX) && isVideoId(it) }?.let { return offlineUrl(it) }
     val videoId = mediaId.substringBefore('@')
     val list = mediaId.substringAfter('@', "").takeIf { PLAYLIST_ID.matches(it) }
     return "https://m.youtube.com/watch?v=" + java.net.URLEncoder.encode(videoId, "UTF-8") + (list?.let { "&list=$it" } ?: "")

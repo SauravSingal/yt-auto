@@ -28,6 +28,8 @@ class ThumbProvider : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val id = uri.lastPathSegment?.takeIf(::isVideoId) ?: throw java.io.FileNotFoundException(uri.toString())
+        // A download's stored thumbnail first: it is there with no network (spec offline-download).
+        downloadFile(context!!, id, "jpg").takeIf { it.exists() }?.let { return ParcelFileDescriptor.open(it, ParcelFileDescriptor.MODE_READ_ONLY) }
         val file = File(context!!.cacheDir, "thumbs/$id.jpg")
         if (!file.exists()) {
             file.parentFile?.mkdirs()
@@ -75,8 +77,24 @@ class MediaService : MediaBrowserService() {
             MediaBrowser.MediaItem(MediaDescription.Builder().setMediaId(id).setTitle(title).build(), MediaBrowser.MediaItem.FLAG_BROWSABLE)
         if (parentId == "root") {
             result.sendResult((FEEDS.map { (id, feed) -> folder(id, getString(feed.first)) } +
-                folder(PLAYLISTS, getString(R.string.playlists))).toMutableList())
+                folder(PLAYLISTS, getString(R.string.playlists)) + folder(DOWNLOADS_FOLDER, getString(R.string.dl_title))).toMutableList())
             return
+        }
+        // Baixados: the car list's downloads, playable as "dl:<id>"; none, the same message and hint as the car list.
+        if (parentId == DOWNLOADS_FOLDER) {
+            val items = downloadItems(loadDownloads(this)) { downloadFile(this, it).exists() }.map { (mediaId, title, author) ->
+                MediaBrowser.MediaItem(
+                    MediaDescription.Builder().setMediaId(mediaId).setTitle(title).setSubtitle(author)
+                        .setIconUri(Uri.parse("content://$THUMBS_AUTHORITY/${mediaId.removePrefix(DL_PREFIX)}")).build(),
+                    MediaBrowser.MediaItem.FLAG_PLAYABLE
+                )
+            }.ifEmpty {
+                val (title, subtitle) = DOWNLOADS_EMPTY
+                listOf(MediaBrowser.MediaItem(
+                    MediaDescription.Builder().setMediaId("empty").setTitle(getString(title)).setSubtitle(getString(subtitle)).build(), 0
+                ))
+            }
+            return result.sendResult(items.toMutableList())
         }
         val url = if (parentId == PLAYLISTS) "https://www.youtube.com/feed/playlists" else feedUrl(parentId)
             ?: return result.sendResult(mutableListOf())

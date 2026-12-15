@@ -133,6 +133,27 @@ class DownloadsTest {
     }
 
     @Test
+    fun `DL-15 the media folder lists the ready downloads in order`() {
+        val list = listOf(
+            Download(b, "Vídeo B", "Canal B", state = State.DONE, addedAt = 20),
+            Download(a, "Vídeo A", "Canal A", state = State.DONE, addedAt = 10),
+            Download(c, "Vídeo C", "Canal C", state = State.QUEUED, addedAt = 30),
+        )
+        // Same videos and order as the car's list (newest first, ready only), each with its title and channel.
+        assertEquals(ready(list) { true }.map { it.id }, downloadItems(list) { true }.map { it.first.removePrefix("dl:") })
+        assertEquals(listOf(Triple("dl:$b", "Vídeo B", "Canal B"), Triple("dl:$a", "Vídeo A", "Canal A")), downloadItems(list) { true })
+    }
+
+    @Test
+    fun `DL-16 a media pick of a download opens its offline page`() {
+        val (mediaId) = downloadItems(listOf(Download("dQw4w9WgXcQ", state = State.DONE))) { true }.single()
+        assertEquals("https://m.youtube.com/watch?v=dQw4w9WgXcQ&yta_offline=1", watchUrl(mediaId))
+        assertTrue(isOfflineUrl(watchUrl(mediaId)))
+        // A plain video id still opens YouTube's page.
+        assertEquals("https://m.youtube.com/watch?v=dQw4w9WgXcQ", watchUrl("dQw4w9WgXcQ"))
+    }
+
+    @Test
     fun `DL-29 each state has its label`() {
         val str = { id: Int, arg: Any? -> pt(id, arg) }
         assertEquals("Na fila", statusLabel(Download(a, state = State.QUEUED), str))
