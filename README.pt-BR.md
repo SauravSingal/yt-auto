@@ -17,7 +17,7 @@ O YT Auto é grátis. Se ele te ajuda, você pode [me pagar um café no Ko-fi](h
 > **Assistir vídeos enquanto dirige é perigoso e, dependendo do país, pode ser proibido por lei.**
 > Use só com o carro parado, ou deixe um passageiro controlar. **Use por sua conta e risco: o autor não se
 > responsabiliza** por multas, acidentes, danos ou qualquer outra consequência do uso deste app.
-> Veja também a [licença](LICENSE) ("THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND").
+> Veja também a [licença](LICENSE) ("THERE IS NO WARRANTY FOR THE PROGRAM").
 
 | Página inicial do YouTube no carro | Vídeo tocando no carro |
 |---|---|
@@ -40,6 +40,8 @@ O YT Auto é grátis. Se ele te ajuda, você pode [me pagar um café no Ko-fi](h
 - Controle pelo celular: toque num vídeo no celular e ele toca no carro; tocar/pausar, próximo, barra de
   progresso, voltar/avançar 10 s e configurações pela barra do celular.
 - Compartilhar para o carro: no app do YouTube (ou em qualquer app), Compartilhar > YT Auto toca o link no carro.
+- Baixar para ver sem internet: Compartilhar > Baixar no YT Auto guarda o vídeo (até 720p) no celular; assista no
+  carro sem internet por Ir para > Baixados, pela lista de mídia ou pela tela "Sem conexão".
 - Voz: "Ok Google, tocar <algo> no YT Auto" toca o primeiro resultado da busca.
 - Card "tocando agora" do Android Auto (com voltar/avançar 10 s) e botões do volante (tocar/pausar, próximo,
   anterior).
@@ -160,4 +162,5 @@ Projeto não oficial, sem vínculo com Google, YouTube ou Android Auto, nem endo
 
 ## Licença
 
-[MIT](LICENSE)
+[GPL-3.0](LICENSE). Os vídeos são baixados com a [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor), licenciada sob GPL-3.0, por isso o YT Auto
+também é GPL-3.0.

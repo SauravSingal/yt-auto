@@ -17,7 +17,7 @@ YT Auto is free. If it's useful to you, you can [buy me a coffee on Ko-fi](https
 > **Watching videos while driving is dangerous and, depending on your country, may be illegal.**
 > Use it only while parked, or let a passenger handle it. **Use at your own risk: the author takes no
 > responsibility** for fines, accidents, damage or any other consequence of using this app.
-> See also the [license](LICENSE) ("THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND").
+> See also the [license](LICENSE) ("THERE IS NO WARRANTY FOR THE PROGRAM").
 
 | YouTube home page in the car | Video playing in the car |
 |---|---|
@@ -40,6 +40,8 @@ YT Auto is free. If it's useful to you, you can [buy me a coffee on Ko-fi](https
 - Phone remote: tap a video on the phone and it plays in the car; play/pause, next, seek, 10 s back/forward and
   settings from the phone bar.
 - Share to the car: in the YouTube app (or any app), Share > YT Auto plays the link in the car.
+- Offline downloads: Share > Download in YT Auto saves the video (up to 720p) on the phone; watch it in the car
+  without internet from Go to > Downloads, the media list or the offline screen.
 - Voice: "Hey Google, play <something> on YT Auto" plays the first search result.
 - Android Auto now-playing card (with 10 s back/forward) and steering wheel buttons (play/pause, next, previous).
 - History, Subscriptions, Watch later, Liked videos and your playlists in Android Auto's media browser.
@@ -156,4 +158,5 @@ This is an unofficial project, not affiliated with or endorsed by Google, YouTub
 
 ## License
 
-[MIT](LICENSE)
+[GPL-3.0](LICENSE). Videos are downloaded with [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor), licensed under GPL-3.0, which is why YT Auto
+is GPL-3.0 too.

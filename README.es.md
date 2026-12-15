@@ -17,7 +17,7 @@ YT Auto es gratis. Si te resulta útil, puedes [invitarme un café en Ko-fi](htt
 > **Ver videos mientras conduces es peligroso y, según el país, puede estar prohibido por ley.**
 > Úsalo solo con el coche estacionado, o deja que un pasajero lo controle. **Úsalo bajo tu propio riesgo: el autor
 > no se hace responsable** de multas, accidentes, daños ni de ninguna otra consecuencia del uso de esta app.
-> Consulta también la [licencia](LICENSE) ("THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND").
+> Consulta también la [licencia](LICENSE) ("THERE IS NO WARRANTY FOR THE PROGRAM").
 
 | Página principal de YouTube en el coche | Video reproduciéndose en el coche |
 |---|---|
@@ -40,6 +40,8 @@ YT Auto es gratis. Si te resulta útil, puedes [invitarme un café en Ko-fi](htt
 - Control desde el teléfono: toca un video en el teléfono y se reproduce en el coche; reproducir/pausar, siguiente,
   barra de progreso, retroceder/avanzar 10 s y ajustes desde la barra del teléfono.
 - Compartir al coche: en la app de YouTube (o en cualquier app), Compartir > YT Auto reproduce el enlace en el coche.
+- Descargas sin conexión: Compartir > Descargar en YT Auto guarda el video (hasta 720p) en el teléfono; míralo en el
+  coche sin internet desde Ir a > Descargas, la lista de medios o la pantalla sin conexión.
 - Voz: "Ok Google, reproduce <algo> en YT Auto" reproduce el primer resultado de la búsqueda.
 - Tarjeta "reproduciendo ahora" de Android Auto (con retroceder/avanzar 10 s) y botones del volante
   (reproducir/pausar, siguiente, anterior).
@@ -162,4 +164,5 @@ Este es un proyecto no oficial, sin relación con Google, YouTube ni Android Aut
 
 ## Licencia
 
-[MIT](LICENSE)
+[GPL-3.0](LICENSE). Los videos se descargan con [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor), con licencia GPL-3.0, por eso YT Auto también
+es GPL-3.0.

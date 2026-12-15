@@ -84,7 +84,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T2: README names the license and NewPipeExtractor
+### T2: README names the license and NewPipeExtractor ✅
 
 **What**: README section "Licença": GPL-3.0, downloads by NewPipeExtractor; a line on how to download.
 **Where**: `README.md`
@@ -94,8 +94,8 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] README says GPL-3.0 and cites NewPipeExtractor with its link
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] README says GPL-3.0 and cites NewPipeExtractor with its link
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
