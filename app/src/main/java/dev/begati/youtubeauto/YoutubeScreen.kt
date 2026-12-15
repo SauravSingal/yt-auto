@@ -616,7 +616,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                         val range = request.requestHeaders.entries.firstOrNull { it.key.equals("Range", true) }?.value
                         val r = offlineResponse(url, range, { offlineHtml }, { id ->
                             ready(loadDownloads(carContext)) { downloadFile(carContext, it).exists() }.firstOrNull { it.id == id }
-                        }, { downloadFile(carContext, it) }) ?: return null
+                        }, { downloadFile(carContext, it) }, choice(carContext, HOME_PAGE)) ?: return null
                         return WebResourceResponse(r.mime, "utf-8", r.status, REASONS.getValue(r.status), r.headers, r.body)
                     }
 

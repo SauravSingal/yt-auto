@@ -25,7 +25,10 @@ internal fun isOfflineUrl(url: String?) =
 internal class Served(val status: Int, val mime: String, val headers: Map<String, String>, val body: InputStream)
 
 /** The reason phrase of each status [offlineResponse] answers (WebResourceResponse needs one). */
-internal val REASONS = mapOf(200 to "OK", 206 to "Partial Content", 416 to "Range Not Satisfiable")
+internal val REASONS = mapOf(200 to "OK", 206 to "Partial Content", 404 to "Not Found", 416 to "Range Not Satisfiable")
+
+/** A download's file that is gone: answered here, never asked of YouTube. */
+private fun gone() = Served(404, "text/html", emptyMap(), ByteArray(0).inputStream())
 
 /**
  * The bytes a `Range: bytes=a-b` header asks of a [size]-byte file (a-, -n and a-b forms); null for none or invalid (the
@@ -46,14 +49,16 @@ internal fun htmlEscape(s: String) =
 
 /**
  * The local answer for [url], or null to let the request go on as usual. [html] is offline_player.html, [ready] the
- * finished download of an id (null when not ready or its file is gone), [file] its .mp4.
+ * finished download of an id (null when not ready or its file is gone: 404), [file] its .mp4. The page of a download
+ * deleted since its row was drawn (a car list left open, the back history) goes to [home] in its place.
  */
 internal fun offlineResponse(
     url: String, range: String?, html: () -> String, ready: (String) -> Download?, file: (String) -> File,
+    home: String = "https://m.youtube.com/",
 ): Served? {
     if (url.startsWith(OFFLINE_FILE)) {
         val id = url.removePrefix(OFFLINE_FILE).takeIf(::isVideoId) ?: return null
-        ready(id) ?: return null
+        ready(id) ?: return gone()
         val f = file(id)
         val size = f.length()
         val r = parseRange(range, size)
@@ -66,7 +71,8 @@ internal fun offlineResponse(
     }
     if (!isOfflineUrl(url)) return null
     val id = videoIdFromUrl(url) ?: return null
-    val d = ready(id) ?: return null
+    val d = ready(id) ?: return Served(200, "text/html", emptyMap(),
+        "<script>location.replace(\"${home.replace("\"", "%22")}\")</script>".byteInputStream())
     // One pass, so a title holding "{{AUTHOR}}" stays text.
     val page = Regex("""\{\{(ID|TITLE|AUTHOR)\}\}""").replace(html()) {
         when (it.groupValues[1]) { "ID" -> id; "TITLE" -> htmlEscape(d.title); else -> htmlEscape(d.author) }

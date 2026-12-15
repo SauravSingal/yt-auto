@@ -43,9 +43,13 @@ class OfflinePageTest {
         assertEquals("video/mp4", whole.mime)
         assertEquals("bytes", whole.headers["Accept-Ranges"])
         assertEquals(file.readBytes().toList(), whole.body.readBytes().toList())
-        // Not downloaded (or deleted): the request goes on as usual; YouTube's own pages are never answered here.
-        assertNull(serve("https://m.youtube.com/watch?v=$id&yta_offline=1", ready = null))
-        assertNull(serve("https://m.youtube.com/yta_file/$id", ready = null))
+        // Not downloaded (or deleted since a list showed it): never asked of YouTube. The page goes to the start page
+        // in its place, the file is a 404; YouTube's own pages go on.
+        val gone = offlineResponse("https://m.youtube.com/watch?v=$id&yta_offline=1", null, { html }, { null }, { file },
+            "https://m.youtube.com/feed/subscriptions")!!
+        assertEquals(200, gone.status)
+        assertEquals("""<script>location.replace("https://m.youtube.com/feed/subscriptions")</script>""", gone.body.readBytes().decodeToString())
+        assertEquals(404, serve("https://m.youtube.com/yta_file/$id", ready = null)!!.status)
         assertNull(serve("https://m.youtube.com/watch?v=$id"))
         assertNull(serve("https://m.youtube.com/watch?v=$id&yta_offline=10"))
         assertNull(serve("https://m.youtube.com/yta_file/../downloads.json"))

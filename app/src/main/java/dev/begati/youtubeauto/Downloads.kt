@@ -121,5 +121,9 @@ internal fun updateDownloads(ctx: Context, change: (List<Download>) -> List<Down
         val tmp = File(ctx.filesDir, "downloads.json.tmp")
         tmp.writeText(toJson(list))
         tmp.renameTo(storeFile(ctx))
+        downloadsChanged.forEach { it() }
         list
     }
+
+/** Called on the writer's thread after every change of the list: an open car Baixados list redraws (DL-30). */
+internal val downloadsChanged = java.util.concurrent.CopyOnWriteArraySet<() -> Unit>()

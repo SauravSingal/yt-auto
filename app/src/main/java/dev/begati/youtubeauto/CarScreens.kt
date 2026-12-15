@@ -14,6 +14,8 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.Toggle
 import androidx.core.graphics.drawable.IconCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import java.net.URL
 
 /** Car settings (CAR_SETTINGS), same values as the phone's Settings menu. [onChanged] re-applies them to the live page.
@@ -153,11 +155,23 @@ class HomeMenuScreen(ctx: CarContext, private val onPick: (String) -> Unit) : Sc
  * Row actions need Car API 6; an older host opens a small screen with "Tocar" and "Apagar" instead.
  */
 class DownloadsScreen(ctx: CarContext, private val onPlay: (String) -> Unit) : Screen(ctx) {
-    init { marker = MARKER }
+    // The ids on screen; a change of the list elsewhere (a delete on the phone, a download done) redraws when they differ.
+    private var shown = emptyList<String>()
+    private fun ready() = ready(loadDownloads(carContext)) { downloadFile(carContext, it).exists() }
+    private val changed: () -> Unit = { carContext.mainExecutor.execute { if (ready().map { it.id } != shown) invalidate() } }
+
+    init {
+        marker = MARKER
+        lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) { downloadsChanged += changed }
+            override fun onStop(owner: LifecycleOwner) { downloadsChanged -= changed }
+        })
+    }
 
     override fun onGetTemplate(): ListTemplate {
         val list = ItemList.Builder()
-        val downloads = ready(loadDownloads(carContext)) { downloadFile(carContext, it).exists() }
+        val downloads = ready()
+        shown = downloads.map { it.id }
         // Nothing yet: a row with the message and the hint (the host cuts setNoItemsMessage to one line).
         if (downloads.isEmpty()) DOWNLOADS_EMPTY.let { (empty, hint) ->
             list.addItem(Row.Builder().setTitle(carContext.getString(empty)).addText(carContext.getString(hint)).build())
