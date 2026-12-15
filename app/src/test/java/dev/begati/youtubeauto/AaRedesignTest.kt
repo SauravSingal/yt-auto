@@ -148,4 +148,19 @@ class AaRedesignTest {
         // No areas yet: as before, shown.
         assertTrue(stripsShownOnRedesign(null, null, null, 480))
     }
+
+    @Test
+    fun `SWEEP-01 back to full screen the stale split area is confirmed`() {
+        val full = listOf(0, 0, 800, 384)
+        val split = listOf(0, 0, 476, 372)
+        // DHU 800x480 redesign: full screen, then the host repeats the split area 40 ms later.
+        assertTrue(confirmCard(redesign = true, before = full, now = split, noCard = full))
+        // Beside a real card, the strips hiding or showing confirm nothing more (720p split).
+        val card = listOf(96, 0, 860, 720)
+        assertFalse(confirmCard(redesign = true, before = card, now = card, noCard = listOf(180, 0, 1280, 720)))
+        assertFalse(confirmCard(redesign = true, before = split, now = full, noCard = full))
+        // The old host confirms every area with a card, as before.
+        assertTrue(confirmCard(redesign = false, before = listOf(0, 0, 464, 400), now = listOf(0, 0, 464, 400), noCard = listOf(0, 0, 800, 400)))
+        assertFalse(confirmCard(redesign = false, before = null, now = listOf(0, 0, 800, 400), noCard = listOf(0, 0, 800, 400)))
+    }
 }

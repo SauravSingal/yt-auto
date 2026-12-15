@@ -713,14 +713,14 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // refresh, which makes the host resend the real area; the 2 s window keeps a real card from looping.
     // ponytail: host quirk seen on the DHU; drop the refresh if the host starts sending the right area on its own
     override fun onVisibleAreaChanged(visibleArea: android.graphics.Rect) {
+        val before = displaySize?.let { (w, h) -> pageBounds(w, h) }
         area = visibleArea.run { listOf(left, top, right, bottom) }
         if (!insideStable(area, stable)) idle = area
         val (w, h) = displaySize ?: return
         widest = widerArea(widest, area) // after the size: an area from before teardown would be forgotten there
         fitToArea()
         val now = SystemClock.uptimeMillis()
-        // Not on the redesign: there a template refresh brings the strips back, so they would never hide beside a card.
-        if (!redesign(w, h, widest) && pageBounds(w, h) != noCardBounds(w, h) && now - confirmAt > 2000) {
+        if (confirmCard(redesign(w, h, widest), before, pageBounds(w, h), noCardBounds(w, h)) && now - confirmAt > 2000) {
             confirmAt = now
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 if (lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) invalidate()

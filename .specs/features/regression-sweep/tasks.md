@@ -45,7 +45,7 @@ T1 → T2 → T3 → T4
 ### Phase 2: Fixes
 
 ```
-T1 → T5
+T1 → T5 → T6
 ```
 
 Fix tasks (T5 onward) are appended here as regressions turn up.
@@ -149,6 +149,25 @@ Fix tasks (T5 onward) are appended here as regressions turn up.
 **Gate**: build
 
 **Commit**: `fix(car): hide the title in the redesign's split, where no strips show`
+
+### T6: The stale split area back to full screen on the redesign ✅
+
+**What**: Regression found in T1 (DHU 800x480, redesign). Going back to full screen from the split through the launcher, the host sends the full area and repeats the split one 40 ms later: [8,84,716,384], then [8,20,476,372]. The page stays 476x372 under the strips until they hide (~10 s). Before aa-redesign the template-refresh confirmation fixed it; aa-redesign turned that off on the redesign. New rule `confirmCard(redesign, before, now, noCard)`: on the redesign, confirm only when the card just came; the old host confirms as before.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/ScreenRules.kt`, `YoutubeScreen.kt` (onVisibleAreaChanged), test `app/src/test/java/dev/begati/youtubeauto/AaRedesignTest.kt`
+**Depends on**: T5
+**Reuses**: The confirmation refresh and its 2 s window
+**Requirement**: SWEEP-01
+
+**Done when**:
+
+- [x] Test `SWEEP-01 back to full screen the stale split area is confirmed`
+- [x] Walk: split, launcher, back to the app: page 800x384 within ~1 s (720p split hiding: walked in T2)
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: unit
+**Gate**: build
+
+**Commit**: `fix(car): confirm the stale split area on the redesign too`
 
 ---
 

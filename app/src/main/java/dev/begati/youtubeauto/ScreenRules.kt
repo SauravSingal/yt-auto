@@ -65,6 +65,13 @@ internal fun stripsShownOnRedesign(area: List<Int>?, stable: List<Int>?, widest:
     return area != stable || widest == null || stable[1] - widest[1] > h / 20
 }
 
+// Whether a page laid out beside a media card ([now] other than [noCard]) is confirmed by a template refresh (see
+// YoutubeScreen.onVisibleAreaChanged: back to full screen the host repeats the stale split area). On Android Auto's
+// redesign only when the card just came ([before] without it): there a refresh also brings the strips back, so
+// confirming every area would show them again each time they hide beside the card (spec regression-sweep).
+internal fun confirmCard(redesign: Boolean, before: List<Int>?, now: List<Int>, noCard: List<Int>) =
+    now != noCard && (!redesign || before == noCard)
+
 // What the page hears as strips up, for the title and the progress bar: on the redesign, not hidden; elsewhere the areas.
 internal fun stripsOn(redesign: Boolean, hidden: Boolean, byArea: Boolean) = if (redesign) !hidden else byArea
 
