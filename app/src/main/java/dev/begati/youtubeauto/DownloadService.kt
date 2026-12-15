@@ -96,9 +96,10 @@ class DownloadService : Service() {
             val v = downloadFile(this, id, "video.part")
             val a = downloadFile(this, id, "audio.part")
             val lens = longArrayOf(video.itagItem?.contentLength ?: 0, audio.itagItem?.contentLength ?: 0)
-            // Both parts and the muxed copy sit on disk together until the parts are deleted.
+            // Both parts and the muxed copy sit on disk together until the parts are deleted. A size NewPipe does not
+            // know counts 0 here; the check before the mux has them all.
             val need = 2 * (lens[0] + lens[1]) - v.length() - a.length()
-            if (lens[0] > 0 && lens[1] > 0 && downloadsDir(this).usableSpace < need) throw IOException("ENOSPC (free space)")
+            if (downloadsDir(this).usableSpace < need) throw IOException("ENOSPC (free space)")
             var lastPct = -1
             var refreshed = false
             for ((i, part) in listOf(v, a).withIndex()) {
@@ -127,7 +128,9 @@ class DownloadService : Service() {
                 }
             }
             val out = downloadFile(this, id)
-            mux(v, a, out)
+            // The disk may have filled up meanwhile: the .mp4 takes about what the two parts take.
+            if (downloadsDir(this).usableSpace < v.length() + a.length()) throw IOException("ENOSPC (free space)")
+            try { mux(v, a, out) } catch (e: Exception) { throw muxFailure(e, downloadsDir(this).usableSpace) }
             v.delete()
             a.delete()
             if (loadDownloads(this).none { it.id == id }) throw Cancelled()

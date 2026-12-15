@@ -39,4 +39,17 @@ class FetchTest {
             ExtractionException("Sign in to confirm your age"), IllegalStateException()))
             assertFalse("$e", waitable(e))
     }
+
+    @Test
+    fun `DL-10 a mux that fails on a full disk is out of space`() {
+        // MediaMuxer on a full disk throws an IllegalStateException that names no errno: with almost nothing free,
+        // it reads "sem espaço"; with room left it keeps its own reason.
+        val muxer = IllegalStateException("Failed to stop the muxer")
+        assertTrue(noSpace(muxFailure(muxer, free = 4_096)))
+        assertTrue(noSpace(muxFailure(muxer, free = LOW_SPACE - 1)))
+        assertFalse(noSpace(muxFailure(muxer, free = LOW_SPACE)))
+        assertEquals(muxer, muxFailure(muxer, free = 2_000_000_000))
+        val enospc = IOException("write failed: ENOSPC (No space left on device)")
+        assertEquals(enospc, muxFailure(enospc, free = 0))
+    }
 }

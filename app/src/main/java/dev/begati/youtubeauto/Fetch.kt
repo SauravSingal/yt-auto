@@ -25,6 +25,12 @@ internal class HttpError(val code: Int) : IOException("HTTP $code")
 internal fun noSpace(e: Throwable) =
     generateSequence(e) { it.cause }.any { "ENOSPC" in it.message.orEmpty() || "No space" in it.message.orEmpty() }
 
+/** Under this much free space a failed mux is the disk filling up: MediaMuxer throws with no "ENOSPC" in it. */
+internal const val LOW_SPACE = 16_000_000L
+
+/** What a mux failure [e] with [free] bytes left on the disk is: "no space" when the disk is (nearly) full (DL-10). */
+internal fun muxFailure(e: Exception, free: Long): Exception = if (free < LOW_SPACE && !noSpace(e)) IOException("ENOSPC (mux)", e) else e
+
 /**
  * Whether a download failure is the network's, so the download waits and resumes instead of failing (DL-08): no route,
  * DNS, a timeout, a reset, a server error. YouTube refusing the link (HTTP 4xx), an expired link and a full disk are not.
