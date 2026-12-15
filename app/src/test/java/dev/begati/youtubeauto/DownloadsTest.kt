@@ -75,12 +75,20 @@ class DownloadsTest {
     fun `DL-07 a video already in the list is not queued again`() {
         val (list, added) = enqueue(emptyList(), a, now = 10)
         assertTrue(added)
-        for (state in State.values()) {
+        for (state in listOf(State.DONE, State.QUEUED, State.RUNNING)) {
             val current = list.map { it.copy(state = state) }
             val (after, again) = enqueue(current, a, now = 20)
             assertFalse("$state", again)
             assertEquals("$state", current, after)
         }
+        // A failed one is not "in the Baixados": sharing it again puts it back at the end of the queue (AC 1, AC 25).
+        val failed = listOf(Download(a, state = State.FAILED, error = "ao vivo", addedAt = 10), Download(b, addedAt = 15))
+        val (requeued, again) = enqueue(failed, a, now = 20)
+        assertTrue(again)
+        assertEquals(listOf(Download(a, state = State.QUEUED, addedAt = 20), Download(b, addedAt = 15)), requeued)
+        assertEquals(b, next(requeued)!!.id)
+        val (_, msg) = shareDownload(failed, "https://youtu.be/$a", now = 20)
+        assertEquals("Baixando no YT Auto", pt(msg))
     }
 
     @Test

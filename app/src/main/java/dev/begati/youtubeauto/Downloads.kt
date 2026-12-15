@@ -21,9 +21,16 @@ data class Download(
     val progress: Int = 0, // 0-100 while RUNNING
 )
 
-/** Adds [id] at the end of the queue; false (list unchanged) when it is already in the list in any state. */
+/**
+ * Adds [id] at the end of the queue, or puts it back there when it failed (as "Tentar de novo"); false (list unchanged)
+ * when it is already downloaded, queued or downloading.
+ */
 internal fun enqueue(list: List<Download>, id: String, now: Long): Pair<List<Download>, Boolean> =
-    if (list.any { it.id == id }) list to false else list + Download(id, addedAt = now) to true
+    when (list.find { it.id == id }?.state) {
+        null -> list + Download(id, addedAt = now) to true
+        State.FAILED -> retry(list, id, now) to true
+        else -> list to false
+    }
 
 /** The next to download: the oldest queued one, so videos come down one at a time in the order they went in. */
 internal fun next(list: List<Download>) = list.filter { it.state == State.QUEUED }.minByOrNull { it.addedAt }
