@@ -46,6 +46,7 @@ T1 → T2 → T3 → T4
 
 ```
 T1 → T5 → T6
+T2 → T7
 ```
 
 Fix tasks (T5 onward) are appended here as regressions turn up.
@@ -54,7 +55,7 @@ Fix tasks (T5 onward) are appended here as regressions turn up.
 
 ## Task Breakdown
 
-### T1: Walk the redesign at 800x480
+### T1: Walk the redesign at 800x480 ✅
 
 **What**: Run criteria 1-12 on AVD yt_android15 with the DHU at 800x480 and record each result.
 **Where**: `.specs/features/regression-sweep/tasks.md` (Handoff)
@@ -64,8 +65,8 @@ Fix tasks (T5 onward) are appended here as regressions turn up.
 
 **Done when**:
 
-- [ ] Each criterion recorded as pass or as a regression with what it shows
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Each criterion recorded as pass or as a regression with what it shows
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
@@ -169,6 +170,25 @@ Fix tasks (T5 onward) are appended here as regressions turn up.
 
 **Commit**: `fix(car): confirm the stale split area on the redesign too`
 
+### T7: The title paused at 720p on the redesign ✅
+
+**What**: Regression from T5, found in T2. Paused in the redesign's 720p full screen, the host pins the strips beside the area and sends area = stable = [180,8,1272,712]. T5's rule read that as no strips, so the title and the bar hid while the strips stayed. An area equal to the stable one also counts as strips up when it is the widest one.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/ScreenRules.kt` (`stripsShownOnRedesign`), test `app/src/test/java/dev/begati/youtubeauto/AaRedesignTest.kt`
+**Depends on**: T5
+**Reuses**: `stripsShownOnRedesign`
+**Requirement**: SWEEP-05
+
+**Done when**:
+
+- [x] Test `SWEEP-04 the title follows the strips the redesign draws` covers the paused 720p full screen
+- [x] Walk: 720p full screen, pause: `yta-strips` stays true; the 800x480 split still false
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: unit
+**Gate**: build
+
+**Commit**: `fix(car): keep the title while paused in the redesign's wide full screen`
+
 ---
 
 ## Checks
@@ -215,7 +235,22 @@ Proof: walk - seek to `duration-3` with autoplay off; countdown screenshot; tap:
 
 **Settled mid-build:** user: "depois que terminar todos os testes e implementações, feche emulador android e dhu aberto"
 **Dispatched:** none
-**Walked:** none
+**Walked:** (2026-12-15; state read by DevTools: `location`, `yta-strips`, viewport, `scrollY`, `video.currentTime/paused`; drags with `adb shell input -d <car display> swipe`. The test prefs set autoplay off and aspect Fit; restore them at the end.)
+- T1, redesign 800x480 (AVD yt_android15, headless DHU), at a5670a3 / c7b027e:
+  - C1: the split opens at 476x372 (a1) and full screen at 800x384.
+  - C2: with the strips hidden, the first tap brings them and the second opens `/watch`.
+  - C3: a drag in the split makes the host go full; in full screen a drag scrolls `scrollY` 0 to 183, and back to 2 with the strips hidden.
+  - C4: the strips hide at about 13 s; a tap brings them back with the video playing (t 24.9).
+  - C5: the strip's pause sets paused and the strips stay 15 s later (a6); play resumes.
+  - C6: a double tap on the right +10 s (35.6 to 47.5 with 2 s elapsed); on the left with the strips hidden -10 s.
+  - C7: a tap at 75% of the bar (585,362) goes to 1484.9 of 1979.
+  - C8: previous restarts (t 1.8), next opens another video, back returns to the first, home opens `/`.
+  - C9: the settings icons are visible (a7); Go to > Subscriptions gives `/feed/subscriptions`; aspect Fit turns `object-fit` from cover to contain.
+  - C10: search from the strip, typing "cat" on the car keyboard, gives `/results?search_query=cat`.
+  - C11: the card in the split shows the video; its pause and play toggle `paused`, and its next opens another video.
+  - C12: with autoplay off, at the end the countdown "Going back to Home" shows (b17), and a tap gives `/`.
+  - Regression 1 (fixed in T5): in the split, YouTube's title and bar stayed over the video with no strips.
+  - Regression 2 (fixed in T6): back to full from the split through the launcher, the page stayed 476x372 for about 10 s. Walked again: 800x384 in 1.5 s.
 
 ---
 

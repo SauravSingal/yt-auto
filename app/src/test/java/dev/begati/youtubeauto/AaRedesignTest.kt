@@ -142,6 +142,8 @@ class AaRedesignTest {
         assertTrue(stripsShownOnRedesign(listOf(96, 88, 784, 712), listOf(96, 88, 784, 712), w720, 720))
         assertFalse(stripsShownOnRedesign(listOf(96, 8, 860, 712), listOf(96, 88, 784, 712), w720, 720))
         assertTrue(stripsShownOnRedesign(w720, listOf(180, 8, 1188, 712), w720, 720))
+        // Paused in the 720p full screen the host pins the strips and the stable area grows to the whole area.
+        assertTrue(stripsShownOnRedesign(w720, w720, w720, 720))
         val w1080 = listOf(270, 12, 1908, 1068)
         assertFalse(stripsShownOnRedesign(listOf(144, 12, 1290, 1068), listOf(144, 132, 1176, 1068), w1080, 1080))
         assertTrue(stripsShownOnRedesign(w1080, listOf(270, 12, 1782, 1068), w1080, 1080))

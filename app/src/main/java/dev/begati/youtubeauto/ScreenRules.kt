@@ -56,13 +56,14 @@ internal fun pageArea(redesign: Boolean, area: List<Int>?, stable: List<Int>?, i
     if (redesign && idle != null && insideStable(area, stable) && insideStable(area, idle)) idle else area
 
 // On the redesign, whether the strips are on screen, for the title and the progress bar. Not while the area claims
-// their band ([stripsHidden]). An area equal to the stable one shows them only if the stable area leaves their band at
-// the top, more than h/20 below the [widest] area's top (DHU 800x480: 84 against 8). The 800x480 split with the media
+// their band ([stripsHidden]). An area equal to the stable one shows them if it is the [widest] one too (paused at 720p,
+// the host pins the strips beside the area: area = stable = [180,8,1272,712]), or if the stable area leaves their band
+// at the top, more than h/20 below the widest area's top (DHU 800x480: 84 against 8). The 800x480 split with the media
 // card leaves none (area = stable = [8,20,476,372]) and the host draws no strips there. Otherwise they are up: the
 // column the host keeps beside its vertical bar on wide screens (spec regression-sweep).
 internal fun stripsShownOnRedesign(area: List<Int>?, stable: List<Int>?, widest: List<Int>?, h: Int): Boolean {
     if (area == null || stable == null || stripsHidden(area, stable)) return area == null || stable == null
-    return area != stable || widest == null || stable[1] - widest[1] > h / 20
+    return area != stable || widest == null || area == widest || stable[1] - widest[1] > h / 20
 }
 
 // Whether a page laid out beside a media card ([now] other than [noCard]) is confirmed by a template refresh (see
