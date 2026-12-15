@@ -125,6 +125,10 @@
     <string name="dl_notif_pct">%1$d%%</string>
     <string name="dl_waiting">Menunggu internet</string>
     <string name="dl_reason_space">ruang penuh</string>
+    <string name="dl_notice_channel">Pemberitahuan unduhan</string>
+    <string name="dl_notice_done">Video diunduh</string>
+    <string name="dl_notice_space">Ruang tidak cukup untuk mengunduh</string>
+    <string name="dl_notice_failed">Tidak dapat mengunduh: %1$s</string>
     <string name="dl_share_label">Unduh di YT Auto</string>
     <string name="dl_started">Mengunduh di YT Auto</string>
     <string name="dl_not_video">Tautan bukan video YouTube</string>

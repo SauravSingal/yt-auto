@@ -125,6 +125,10 @@
     <string name="dl_notif_pct">%1$d%%</string>
     <string name="dl_waiting">في انتظار الإنترنت</string>
     <string name="dl_reason_space">لا توجد مساحة</string>
+    <string name="dl_notice_channel">تنبيهات التنزيل</string>
+    <string name="dl_notice_done">تم تنزيل الفيديو</string>
+    <string name="dl_notice_space">لا توجد مساحة للتنزيل</string>
+    <string name="dl_notice_failed">تعذّر التنزيل: %1$s</string>
     <string name="dl_share_label">تنزيل في YT Auto</string>
     <string name="dl_started">جارٍ التنزيل في YT Auto</string>
     <string name="dl_not_video">الرابط ليس لفيديو على YouTube</string>

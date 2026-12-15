@@ -137,6 +137,10 @@
     <string name="dl_notif_pct">%1$d%%</string>
     <string name="dl_waiting">Waiting for internet</string>
     <string name="dl_reason_space">no space</string>
+    <string name="dl_notice_channel">Download notices</string>
+    <string name="dl_notice_done">Video downloaded</string>
+    <string name="dl_notice_space">No space to download</string>
+    <string name="dl_notice_failed">Could not download: %1$s</string>
     <string name="dl_share_label">Download in YT Auto</string>
     <string name="dl_started">Downloading in YT Auto</string>
     <string name="dl_not_video">Link is not a YouTube video</string>

@@ -11,6 +11,8 @@ import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import androidx.car.app.notification.CarAppExtender
+import androidx.core.app.NotificationCompat
 import java.io.File
 import java.io.IOException
 import java.net.URL
@@ -58,7 +60,11 @@ class DownloadService : Service() {
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        nm.createNotificationChannel(NotificationChannel("downloads", getString(R.string.dl_title), NotificationManager.IMPORTANCE_LOW))
+        // Default importance, no sound: a low one sits minimized at the bottom of the shade, an icon with no bar. The
+        // first channel ("downloads") was low, and a channel's importance never changes, hence the new id.
+        nm.deleteNotificationChannel("downloads")
+        nm.createNotificationChannel(NotificationChannel(PROGRESS, getString(R.string.dl_title), NotificationManager.IMPORTANCE_DEFAULT)
+            .apply { setSound(null, null); enableVibration(false) })
         synchronized(this) {
             lastStart = startId
             startForeground(NOTE, note("YT Auto", null, -1), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
@@ -89,6 +95,7 @@ class DownloadService : Service() {
         val id = d.id
         try {
             set(id) { it.copy(state = State.RUNNING, progress = 0) }
+            nm.cancel(id, NOTICE) // a notice from an earlier try ("Sem espaço para baixar") is old news now
             var info = online(id) { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
             set(id) { it.copy(title = info.name, author = info.uploaderName.orEmpty(), durationSec = info.duration.toInt()) }
             runCatching { URL("https://i.ytimg.com/vi/$id/mqdefault.jpg").openStream().use { i -> downloadFile(this, id, "jpg").outputStream().use { i.copyTo(it) } } }
@@ -135,6 +142,7 @@ class DownloadService : Service() {
             a.delete()
             if (loadDownloads(this).none { it.id == id }) throw Cancelled()
             set(id) { it.copy(state = State.DONE, progress = 100, bytes = out.length(), error = null) }
+            notice(id, info.name, null)
         } catch (e: Cancelled) {
             deleteFiles(this, id)
         } catch (e: Exception) {
@@ -145,6 +153,7 @@ class DownloadService : Service() {
             deleteFiles(this, id, keepDone = true)
             downloadFile(this, id).delete()
             updateDownloads(this) { list -> list.map { if (it.id == id) it.copy(state = State.FAILED, error = getString(reason), progress = 0) else it } }
+            notice(id, loadDownloads(this).firstOrNull { it.id == id }?.title?.ifEmpty { null } ?: id, reason)
         }
     }
 
@@ -155,19 +164,50 @@ class DownloadService : Service() {
         if (!found) throw Cancelled()
     }
 
+    private var lastNote = 0L
+
     private fun progress(d: Download, title: String, pct: Int) {
         set(d.id) { it.copy(progress = pct) }
+        // Android drops a notification's updates past a few per second, which can leave an old title or bar on screen.
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastNote < 500) return
+        lastNote = now
         val left = loadDownloads(this).count { it.state == State.QUEUED }
         val text = if (left > 0) getString(R.string.dl_notif_queue, pct, left) else getString(R.string.dl_notif_pct, pct)
         nm.notify(NOTE, note(title, text, pct))
     }
 
+    /**
+     * The notice a download leaves when it ends, one per video (spec download-notices): "Vídeo baixado", "Sem espaço
+     * para baixar" or "Não deu para baixar: <motivo>" over the video's title; a tap opens Baixados. CarAppExtender
+     * puts it on the Android Auto screen too.
+     */
+    private fun notice(id: String, video: String, reason: Int?) {
+        nm.createNotificationChannel(NotificationChannel(NOTICES, getString(R.string.dl_notice_channel), NotificationManager.IMPORTANCE_HIGH))
+        val title = noticeTitle(reason) { r, arg -> if (arg == null) getString(r) else getString(r, arg) }
+        val open = PendingIntent.getActivity(this, id.hashCode(), Intent(this, DownloadsActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val car = CarAppExtender.Builder().setContentTitle(title).setContentText(video).setSmallIcon(R.drawable.ic_download)
+            .setImportance(NotificationManager.IMPORTANCE_HIGH).build()
+        nm.notify(id, NOTICE, NotificationCompat.Builder(this, NOTICES)
+            .setSmallIcon(R.drawable.ic_download)
+            .setContentTitle(title)
+            .setContentText(video)
+            .setGroup(NOTICES) // not folded with the progress or other YT Auto notifications
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .extend(car)
+            .build())
+    }
+
     private fun note(title: String, text: String?, pct: Int): Notification =
-        Notification.Builder(this, "downloads")
+        Notification.Builder(this, PROGRESS)
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentTitle(title)
             .setSubText(text) // shows on the collapsed notification, beside the app name
             .setProgress(100, pct.coerceAtLeast(0), pct < 0)
+            .setOnlyAlertOnce(true)
+            .setGroup(PROGRESS) // its own group: folded with another YT Auto notification, the bar did not show
             .setOngoing(true)
             .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, LoginActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
             .build()
@@ -204,5 +244,10 @@ class DownloadService : Service() {
         try { back.await() } finally { cm.unregisterNetworkCallback(cb) }
     }
 
-    private companion object { const val NOTE = 2 }
+    private companion object {
+        const val NOTE = 2
+        const val NOTICE = 3
+        const val NOTICES = "download_notices"
+        const val PROGRESS = "download_progress"
+    }
 }

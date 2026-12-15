@@ -77,6 +77,13 @@ internal fun statusLabel(d: Download, str: (Int, Any?) -> String) = when (d.stat
     State.FAILED -> str(R.string.dl_failed, d.error.orEmpty())
 }
 
+/** The title of the notice a download leaves when it ends (spec download-notices); [reason] is null when it finished. */
+internal fun noticeTitle(reason: Int?, str: (Int, Any?) -> String) = when (reason) {
+    null -> str(R.string.dl_notice_done, null)
+    R.string.dl_reason_space -> str(R.string.dl_notice_space, null)
+    else -> str(R.string.dl_notice_failed, str(reason, null))
+}
+
 /** Megabytes as the phone's storage settings count them (1 MB = 1,000,000 bytes), rounded. */
 internal fun mb(bytes: Long) = (bytes + 500_000) / 1_000_000
 

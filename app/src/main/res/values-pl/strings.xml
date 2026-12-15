@@ -125,6 +125,10 @@
     <string name="dl_notif_pct">%1$d%%</string>
     <string name="dl_waiting">Czekam na internet</string>
     <string name="dl_reason_space">brak miejsca</string>
+    <string name="dl_notice_channel">Powiadomienia o pobieraniu</string>
+    <string name="dl_notice_done">Pobrano film</string>
+    <string name="dl_notice_space">Brak miejsca na pobranie</string>
+    <string name="dl_notice_failed">Nie udało się pobrać: %1$s</string>
     <string name="dl_share_label">Pobierz w YT Auto</string>
     <string name="dl_started">Pobieranie w YT Auto</string>
     <string name="dl_not_video">Link nie prowadzi do filmu YouTube</string>
