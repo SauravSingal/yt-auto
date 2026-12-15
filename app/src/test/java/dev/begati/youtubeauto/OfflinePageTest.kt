@@ -62,6 +62,8 @@ class OfflinePageTest {
             assertEquals(range, "bytes $from-$to/1000", r.headers["Content-Range"])
             assertEquals(range, "${to - from + 1}", r.headers["Content-Length"])
             assertEquals(range, "bytes", r.headers["Accept-Ranges"])
+            // What the WebView delivers: it skips the body to the range's start itself (see Served).
+            assertEquals(range, from.toLong(), r.body.skip(from.toLong()))
             assertEquals(range, bytes.copyOfRange(from, to + 1).toList(), r.body.readBytes().toList())
         }
         check("bytes=100-199", 100, 199)

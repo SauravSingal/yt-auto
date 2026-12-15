@@ -275,7 +275,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T12: Car WebView plays a download
+### T12: Car WebView plays a download ✅
 
 **What**: `shouldInterceptRequest` in the car's client answers with `offlineResponse`; media card meta and thumbnail from the store; a deleted playing video goes home.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/YoutubeScreen.kt`
@@ -285,8 +285,8 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Walk (airplane mode): opening the offline URL plays; pause, ±10 s, drag on the bar to 80%, card and wheel keys work; the card shows the stored title and thumbnail; the end stops; deleting it from the phone goes home
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Walk (airplane mode): opening the offline URL plays; pause, ±10 s, drag on the bar to 80%, card and wheel keys work; the card shows the stored title and thumbnail; the end stops; deleting it from the phone goes home
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
@@ -505,3 +505,9 @@ Proof: `grep -q "GPL-3.0" README.md && grep -q "NewPipeExtractor" README.md`
 - T10 / C28: phone app > overflow "Mais opções" > "Baixados" opens the screen (/tmp/claude-1000/s/150663416112/scratchpad/c28-screen.png): "Espaço usado: 62 MB" on top; rows newest first with thumbnail, title, "31 MB · Pronto", "0 MB · Falhou: recusado pelo YouTube" (with "Tentar de novo"), "0 MB · Falhou: ao vivo". Live: two shares showed "0 MB · Na fila" and "4 MB · Baixando 4%" updating each second (t10-live.png). "Tentar de novo" on JGwWNGJdvx8 put it RUNNING with a new addedAt (top of the list) and it ended DONE 28 MB.
 - C30 (phone part): "Apagar" on kffacxfA7G4 (Pronto): `kffacxfA7G4.mp4` and `.jpg` gone from the folder, entry gone from `downloads.json` and from the screen. The car list and media folder come with T13/T14.
 - C31: LXb3EKWsInQ downloading ("11 MB · Baixando 10%", airplane mode on at 10,485,680 bytes, 9bZkp7q19f0 "Na fila") > "Apagar": its `.video.part` deleted at once and the entry gone; when the network came back the service's reconnect hit the missing entry, removed the 0-byte part it reopened (~35 s, the read timeout plus the network wait) and 9bZkp7q19f0 started and ended DONE 38 MB.
+- T12 (DHU, airplane mode on, `airplane_mode_on=1`, `navigator.onLine` false; the offline URL opened with `location.href=` over DevTools from the start page's error page): `https://m.youtube.com/watch?v=dQw4w9WgXcQ&yta_offline=1` played (readyState 4, `getPlayerState()` 1, duration 213.09; /tmp/claude-1000/s/150663416112/scratchpad/t12-play.png). The first try stalled at readyState 0: the WebView applies the request's Range itself by skipping the intercepted stream, so the range was skipped twice; fixed by serving the file up to the range's end (OfflinePage.kt `Served`/`Prefix`, OfflinePageTest DL-19 now skips like the WebView). Seeking works through the intercepted 206 answers: no plan B.
+- C19 controls: strip pause/play 89.2 s paused (state 2) then playing; steering-wheel keys KEYCODE_MEDIA_PAUSE/PLAY 48.7 s paused, 50.2 s playing; media session (card) pause/play; card buttons on the dashboard pause 67.3 s, play 68.9 s; next on the card stays on the same URL. Double tap right half 90.6 to 100.6 s, left half back to 90.7 s. Drag (`input -d 5 swipe 200 200 500 200 1800`) 95.9 to 176 s (83%), still playing; tap on the progress bar at 80% (x 633) 40.6 to 170.6 s (t12-bar80.png).
+- C20: dashboard card shows "Rick Astley - Never Gonna Give You Up ...", "Rick Astley" and the stored thumbnail (mqdefault "RICK ASTLEY / NEVER GONNA GIVE YOU UP") with no network (c20-card.png); `dumpsys media_session` metadata size 4.
+- C21: `currentTime=duration-3` and play; 18 s later `location.href` unchanged, `paused` true, `ended` true, state 0, screen at 3:33 / 3:33 with the play button, no countdown (c21-end.png).
+- C22: only `watch?..&yta_offline=1` and `yta_file/<id>` requests while playing; the WebView's `favicon.ico` request (seen at 3.6 s, failing) is now answered 404 on the device.
+- C36: jNQXAC9IVRw playing offline (2.8 s); "Apagar" on the phone's Baixados at 12:50:00; within 2 s the car left the page for the start page (offline: "Sem conexão" overlay, c36-home.png), `jNQXAC9IVRw.mp4` gone.

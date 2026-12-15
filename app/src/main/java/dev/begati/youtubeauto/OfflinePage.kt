@@ -17,7 +17,11 @@ internal fun offlineUrl(id: String) = "https://m.youtube.com/watch?v=$id&yta_off
 internal fun isOfflineUrl(url: String?) =
     url != null && Regex("""^https://m\.youtube\.com/watch\?([^#]*&)?yta_offline=1(&|#|$)""").containsMatchIn(url)
 
-/** An answer for shouldInterceptRequest, kept free of android.webkit so the JVM tests read it. */
+/**
+ * An answer for shouldInterceptRequest, kept free of android.webkit so the JVM tests read it. For a range, [body] holds
+ * the file up to the range's end: the WebView applies the request's Range itself by skipping the stream to its first
+ * byte (seen on the emulator: `bytes=1000-200000` over a stream of just the range gave 198,001 bytes).
+ */
 internal class Served(val status: Int, val mime: String, val headers: Map<String, String>, val body: InputStream)
 
 /** The bytes a `Range: bytes=a-b` header asks of a [size]-byte file (a-, -n and a-b forms); null for none or invalid. */
@@ -51,7 +55,7 @@ internal fun offlineResponse(
         val len = r.last - r.first + 1
         return Served(206, "video/mp4", mapOf(
             "Accept-Ranges" to "bytes", "Content-Range" to "bytes ${r.first}-${r.last}/$size", "Content-Length" to "$len",
-        ), Slice(f, r.first, len))
+        ), Prefix(f, r.last + 1))
     }
     if (!isOfflineUrl(url)) return null
     val id = videoIdFromUrl(url) ?: return null
@@ -63,9 +67,16 @@ internal fun offlineResponse(
     return Served(200, "text/html", emptyMap(), page.byteInputStream())
 }
 
-/** [length] bytes of [f] from [start], read as the WebView asks for them. */
-private class Slice(f: File, start: Long, private var left: Long) : InputStream() {
-    private val raf = RandomAccessFile(f, "r").apply { seek(start) }
+/** The first [left] bytes of [f]; a skip seeks, so the WebView's skip to a range's start costs nothing. */
+private class Prefix(f: File, private var left: Long) : InputStream() {
+    private val raf = RandomAccessFile(f, "r")
+
+    override fun skip(n: Long): Long {
+        val k = n.coerceIn(0, left)
+        raf.seek(raf.filePointer + k)
+        left -= k
+        return k
+    }
 
     override fun read(): Int = if (left <= 0) -1 else raf.read().also { if (it >= 0) left-- }
 

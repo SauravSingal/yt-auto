@@ -18,6 +18,7 @@ import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.car.app.AppManager
@@ -80,6 +81,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // Countdown panel back to the start page, and whether it is counting.
     private var end: EndPanel? = null
     private var endCounting = false
+    private val offlineHtml by lazy { carContext.assets.open("offline_player.html").bufferedReader().use { it.readText() } }
     private val goHome = Runnable {
         stopEnd()
         pageUrl = choice(carContext, HOME_PAGE)
@@ -321,7 +323,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         )
     }
 
-    private fun setEnded(e: Boolean, an: Int, video: String) {
+    private fun setEnded(ended: Boolean, an: Int, video: String) {
+        // A download stops on its last frame: no next video, no countdown home (DL-21).
+        val e = ended && !isOfflineUrl(pageUrl)
         autonav = autonavState(an, flag(carContext, "autoplay"))
         endedAt = if (!e) 0L else endedAt.takeIf { it > 0 } ?: SystemClock.uptimeMillis()
         // Autoplay outside a playlist: start YouTube's pick now instead of after its ~10 s wait. If nothing starts,
@@ -382,7 +386,11 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // Position and duration of the URL's video, from the page every 500 ms. No invalidate(): the template doesn't show them.
     private fun setTime(id: String, seconds: Int, duration: Int, playbackRate: Float) {
         resumeAt = id to seconds
-        if (flag(carContext, "sponsorBlock")) sponsors.onTime(id, seconds)
+        // A download deleted while it plays (phone or car): back to the start page (DL-36).
+        val offline = isOfflineUrl(pageUrl)
+        if (offline && !downloadFile(carContext, id).exists()) return goHome.run()
+        // No SponsorBlock lookup for a download: it plays with no network (DL-22).
+        if (flag(carContext, "sponsorBlock") && !offline) sponsors.onTime(id, seconds)
         // Readers extrapolate from the last published state, so republish only when that drifts (seek, rate change,
         // stall), not every 500 ms.
         val now = SystemClock.elapsedRealtime()
@@ -426,9 +434,11 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         }
         publish(null)
         if (!art.startsWith("https://")) return
+        // A download's card shows its stored thumbnail, read from the device (DL-20, DL-22).
+        val stored = videoIdFromUrl(pageUrl)?.takeIf { isOfflineUrl(pageUrl) }?.let { downloadFile(carContext, it, "jpg") }
         thread {
             val bmp = runCatching {
-                val full = URL(art).openStream().use(BitmapFactory::decodeStream)
+                val full = stored?.inputStream()?.use(BitmapFactory::decodeStream) ?: URL(art).openStream().use(BitmapFactory::decodeStream)
                 // Metadata crosses Binder (~1 MB limit), so cap the artwork size.
                 val (w, h) = artSize(full.width, full.height)
                 if (w != full.width || h != full.height) Bitmap.createScaledBitmap(full, w, h, true) else full
@@ -592,6 +602,20 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                     override fun onLoaded(view: WebView) {
                         view.evaluateJavascript(PAGE_JS, null)
                         fitToArea() // tells the new page where the strips are
+                    }
+
+                    // A download's page and file, answered from the device (see OfflinePage.kt); everything else goes on.
+                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                        val url = request.url.toString()
+                        if (!url.startsWith("https://m.youtube.com/")) return null
+                        // The WebView asks for the site's icon too: a download's page asks the network nothing (DL-22).
+                        if (url == "https://m.youtube.com/favicon.ico" && isOfflineUrl(pageUrl))
+                            return WebResourceResponse("image/x-icon", null, 404, "Not Found", emptyMap(), ByteArray(0).inputStream())
+                        val range = request.requestHeaders.entries.firstOrNull { it.key.equals("Range", true) }?.value
+                        val r = offlineResponse(url, range, { offlineHtml }, { id ->
+                            ready(loadDownloads(carContext)) { downloadFile(carContext, it).exists() }.firstOrNull { it.id == id }
+                        }, { downloadFile(carContext, it) }) ?: return null
+                        return WebResourceResponse(r.mime, "utf-8", r.status, if (r.status == 206) "Partial Content" else "OK", r.headers, r.body)
                     }
 
                     // The car has no keyboard for Google's sign-in form: keep the page, point to the phone.
