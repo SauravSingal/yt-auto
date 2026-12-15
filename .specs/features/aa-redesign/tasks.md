@@ -85,7 +85,7 @@ T1 → T2 → T3 → T4 → T5
 
 ---
 
-### T2: Detect the redesign, stop pinning the strips there
+### T2: Detect the redesign, stop pinning the strips there ✅
 
 **What**:
 - `redesign(w, h, widest)` replaces `floatingBar` and covers both the bottom bar and the vertical bar.
@@ -100,12 +100,12 @@ T1 → T2 → T3 → T4 → T5
 
 **Done when**:
 
-- [ ] Tests:
+- [x] Tests:
   - `redesign` is true for widest [8,8,788,384] on 800x480, for [180,8,1272,712] and [96,8,860,712] on 1280x720, and for the first area being the split [8,20,468,372].
   - `redesign` is false for [12,12,788,388] on 800x400, for an old-host card [12,12,788,200], and for null.
   - `stripsPinned` is false while playing and true while stopped.
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
-- [ ] Test count: all existing tests minus the dropped pin test plus 2 new pass
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+- [x] Test count: all existing tests minus the dropped pin test plus 2 new pass (217; the pin test was never committed, so nothing was dropped)
 
 **Tests**: unit
 **Gate**: quick

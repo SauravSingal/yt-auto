@@ -13,6 +13,14 @@ internal fun mapStrip(onWatch: Boolean, hasNext: Boolean) =
 // The car's strips stay up while a video is stopped (spec video-title); the flag needs Car API 4.
 internal fun stripsPinned(onWatch: Boolean, playing: Boolean, carApi: Int) = onWatch && !playing && carApi >= 4
 
+// Android Auto's redesign (18.3, issues #19/#20), from the [widest] visible area: its app bar floats over the surface,
+// at the bottom (96 of 480 on the DHU 800x480) or, on wide screens, on the left (96 of 1280 on the DHU 1280x720; 180
+// with the app's strips beside it). The old host leaves only its margin (12 of 400). Deeper insets are a media card.
+internal fun redesign(w: Int, h: Int, widest: List<Int>?): Boolean {
+    val (l, _, _, b) = widest ?: return false
+    return h - b in h / 10 + 1..h / 3 || l in w / 20 + 1..w / 4
+}
+
 // The car's strips are up when the visible area shrinks into the stable one, the part they never cover (spec
 // title-with-strips), and is smaller than the [widest] area this surface had (spec strips-stuck): a car that never
 // resends a wider area when the strips hide (issue #17) would otherwise read as strips up for good. On the DHU 800x400:

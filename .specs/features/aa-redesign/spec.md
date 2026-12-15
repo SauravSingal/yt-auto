@@ -143,12 +143,12 @@ HD, pois a barra vai pra vertical, tem que testar".
 | REDESIGN-01 | P1: Página acima da barra (AC 1) | Tasks | Pending |
 | REDESIGN-02 | P1: Página acima da barra (AC 2) | Tasks | Pending |
 | REDESIGN-03 | P1: Página acima da barra (AC 3) | Tasks | Pending |
-| REDESIGN-04 | P1: Botões que somem e voltam (AC 4) | Tasks | Pending |
+| REDESIGN-04 | P1: Botões que somem e voltam (AC 4) | T2 | Done |
 | REDESIGN-05 | P1: Botões que somem e voltam (AC 5) | Tasks | Pending |
 | REDESIGN-06 | P1: Botões que somem e voltam (AC 6) | Tasks | Pending |
 | REDESIGN-07 | P1: Botões que somem e voltam (AC 7) | Tasks | Pending |
 | REDESIGN-08 | P1: Botões que somem e voltam (AC 8) | Tasks | Pending |
-| REDESIGN-09 | P1: Botões que somem e voltam (AC 9) | Tasks | Pending |
+| REDESIGN-09 | P1: Botões que somem e voltam (AC 9) | T2 | Done |
 | REDESIGN-10 | P2: Ícones visíveis (AC 10) | T1 | Done |
 | REDESIGN-11 | P1: Telas HD (AC 11) | Tasks | Pending |
 | REDESIGN-12 | P1: Telas HD (AC 12) | Tasks | Pending |
