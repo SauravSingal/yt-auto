@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 59,
+  "next_id": 67,
   "lessons": [
     {
       "id": "L-001",
@@ -1050,6 +1050,150 @@
       ],
       "created": "2026-12-11T14:08:02Z",
       "last_seen": "2026-12-11T14:08:02Z"
+    },
+    {
+      "id": "L-059",
+      "key": "ac_gap::a delete must be safe at every stage of a background job including its final write not only while it downloads",
+      "text": "A delete must be safe at every stage of a background job, including its final write, not only while it downloads",
+      "signal": "ac_gap",
+      "scope": "downloads",
+      "status": "candidate",
+      "features": [
+        "offline-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "DownloadService.kt deleteDownload (downloads)"
+      ],
+      "created": "2026-12-15T19:17:03Z",
+      "last_seen": "2026-12-15T19:17:03Z"
+    },
+    {
+      "id": "L-060",
+      "key": "ac_gap::treat a network i o error as a pause even when android still reports the network as validated",
+      "text": "Treat a network I/O error as a pause even when Android still reports the network as validated",
+      "signal": "ac_gap",
+      "scope": "network",
+      "status": "candidate",
+      "features": [
+        "offline-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "Fetch.kt waitable (network)"
+      ],
+      "created": "2026-12-15T19:17:03Z",
+      "last_seen": "2026-12-15T19:17:03Z"
+    },
+    {
+      "id": "L-061",
+      "key": "spec_precision_gap::count every tap of a tap count goal on the device scrolls included before the spec is approved",
+      "text": "Count every tap of a tap-count goal on the device, scrolls included, before the spec is approved",
+      "signal": "spec_precision_gap",
+      "scope": "car-ui",
+      "status": "candidate",
+      "features": [
+        "offline-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "spec.md Goal (car-ui)"
+      ],
+      "created": "2026-12-15T19:17:03Z",
+      "last_seen": "2026-12-15T19:17:03Z"
+    },
+    {
+      "id": "L-062",
+      "key": "ac_gap::a duplicate guard must let a failed item be queued again",
+      "text": "A duplicate guard must let a failed item be queued again",
+      "signal": "ac_gap",
+      "scope": "downloads",
+      "status": "candidate",
+      "features": [
+        "offline-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "Downloads.kt enqueue (downloads)"
+      ],
+      "created": "2026-12-15T19:17:03Z",
+      "last_seen": "2026-12-15T19:17:03Z"
+    },
+    {
+      "id": "L-063",
+      "key": "ac_gap::an open car list must redraw when its data changes elsewhere",
+      "text": "An open car list must redraw when its data changes elsewhere",
+      "signal": "ac_gap",
+      "scope": "car-ui",
+      "status": "candidate",
+      "features": [
+        "offline-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "CarScreens.kt DownloadsScreen (car-ui)"
+      ],
+      "created": "2026-12-15T19:17:03Z",
+      "last_seen": "2026-12-15T19:17:03Z"
+    },
+    {
+      "id": "L-064",
+      "key": "ac_gap::a list of stored files must drop entries whose file is gone",
+      "text": "A list of stored files must drop entries whose file is gone",
+      "signal": "ac_gap",
+      "scope": "downloads",
+      "status": "candidate",
+      "features": [
+        "offline-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "DownloadsActivity.refresh (downloads)"
+      ],
+      "created": "2026-12-15T19:17:03Z",
+      "last_seen": "2026-12-15T19:17:03Z"
+    },
+    {
+      "id": "L-065",
+      "key": "ac_gap::an unsatisfiable http range gets 416 with content range bytes size",
+      "text": "An unsatisfiable HTTP Range gets 416 with Content-Range bytes */size",
+      "signal": "ac_gap",
+      "scope": "http",
+      "status": "candidate",
+      "features": [
+        "offline-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "OfflinePage.kt range (http)"
+      ],
+      "created": "2026-12-15T19:17:03Z",
+      "last_seen": "2026-12-15T19:17:03Z"
+    },
+    {
+      "id": "L-066",
+      "key": "ac_gap::recheck free space before each disk heavy step and report a full disk as out of space",
+      "text": "Recheck free space before each disk-heavy step and report a full disk as out of space",
+      "signal": "ac_gap",
+      "scope": "downloads",
+      "status": "candidate",
+      "features": [
+        "offline-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "Mux.kt (downloads)"
+      ],
+      "created": "2026-12-15T19:17:03Z",
+      "last_seen": "2026-12-15T19:17:03Z"
     }
   ]
 }

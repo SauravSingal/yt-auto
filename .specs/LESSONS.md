@@ -360,6 +360,54 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: verification.md C1 (manifest)
 - last seen: 2026-12-11T14:08:02Z
 
+### L-059 - A delete must be safe at every stage of a background job, including its final write, not only while it downloads
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `downloads` · harmful: 0
+- features: offline-download
+- evidence: DownloadService.kt deleteDownload (downloads)
+- last seen: 2026-12-15T19:17:03Z
+
+### L-060 - Treat a network I/O error as a pause even when Android still reports the network as validated
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `network` · harmful: 0
+- features: offline-download
+- evidence: Fetch.kt waitable (network)
+- last seen: 2026-12-15T19:17:03Z
+
+### L-061 - Count every tap of a tap-count goal on the device, scrolls included, before the spec is approved
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `car-ui` · harmful: 0
+- features: offline-download
+- evidence: spec.md Goal (car-ui)
+- last seen: 2026-12-15T19:17:03Z
+
+### L-062 - A duplicate guard must let a failed item be queued again
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `downloads` · harmful: 0
+- features: offline-download
+- evidence: Downloads.kt enqueue (downloads)
+- last seen: 2026-12-15T19:17:03Z
+
+### L-063 - An open car list must redraw when its data changes elsewhere
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `car-ui` · harmful: 0
+- features: offline-download
+- evidence: CarScreens.kt DownloadsScreen (car-ui)
+- last seen: 2026-12-15T19:17:03Z
+
+### L-064 - A list of stored files must drop entries whose file is gone
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `downloads` · harmful: 0
+- features: offline-download
+- evidence: DownloadsActivity.refresh (downloads)
+- last seen: 2026-12-15T19:17:03Z
+
+### L-065 - An unsatisfiable HTTP Range gets 416 with Content-Range bytes */size
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `http` · harmful: 0
+- features: offline-download
+- evidence: OfflinePage.kt range (http)
+- last seen: 2026-12-15T19:17:03Z
+
+### L-066 - Recheck free space before each disk-heavy step and report a full disk as out of space
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `downloads` · harmful: 0
+- features: offline-download
+- evidence: Mux.kt (downloads)
+- last seen: 2026-12-15T19:17:03Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
