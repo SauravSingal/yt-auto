@@ -141,7 +141,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T5: Stream picking and failure reasons
+### T5: Stream picking and failure reasons ✅
 
 **What**: `pickVideo`, `pickAudio`, `failureReason`, `HttpDownloader` for NewPipe.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/Extract.kt`
@@ -151,8 +151,8 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Tests in `ExtractTest.kt` named as in Checks C4, C9 pass
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+- [x] Tests in `ExtractTest.kt` named as in Checks C4, C9 pass
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun`
 
 **Tests**: unit
 **Gate**: quick

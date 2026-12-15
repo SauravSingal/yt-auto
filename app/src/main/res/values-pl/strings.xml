@@ -112,6 +112,10 @@
     <string name="next">Następny</string>
     <string name="playback_options">Opcje odtwarzania</string>
     <string name="tip_title">Postaw mi kawę</string>
+    <string name="dl_reason_live">na żywo</string>
+    <string name="dl_reason_private">prywatny</string>
+    <string name="dl_reason_removed">usunięty</string>
+    <string name="dl_reason_refused">odrzucony przez YouTube</string>
     <string name="dl_queued">W kolejce</string>
     <string name="dl_running">Pobieranie %1$d%%</string>
     <string name="dl_done">Gotowe</string>

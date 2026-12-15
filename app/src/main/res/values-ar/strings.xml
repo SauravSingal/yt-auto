@@ -112,6 +112,10 @@
     <string name="next">التالي</string>
     <string name="playback_options">خيارات التشغيل</string>
     <string name="tip_title">اشترِ لي قهوة</string>
+    <string name="dl_reason_live">بث مباشر</string>
+    <string name="dl_reason_private">خاص</string>
+    <string name="dl_reason_removed">محذوف</string>
+    <string name="dl_reason_refused">رفضه YouTube</string>
     <string name="dl_queued">في قائمة الانتظار</string>
     <string name="dl_running">جارٍ التنزيل %1$d%%</string>
     <string name="dl_done">جاهز</string>

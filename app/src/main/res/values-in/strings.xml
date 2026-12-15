@@ -112,6 +112,10 @@
     <string name="next">Berikutnya</string>
     <string name="playback_options">Opsi pemutaran</string>
     <string name="tip_title">Traktir saya kopi</string>
+    <string name="dl_reason_live">siaran langsung</string>
+    <string name="dl_reason_private">pribadi</string>
+    <string name="dl_reason_removed">dihapus</string>
+    <string name="dl_reason_refused">ditolak YouTube</string>
     <string name="dl_queued">Dalam antrean</string>
     <string name="dl_running">Mengunduh %1$d%%</string>
     <string name="dl_done">Siap</string>
