@@ -46,7 +46,7 @@ T1 → T2 → T3 → T4
 
 ```
 T1 → T5 → T6
-T5 → T7 → T8
+T5 → T7 → T8 → T9
 ```
 
 Fix tasks (T5 onward) are appended here as regressions turn up.
@@ -208,6 +208,25 @@ Fix tasks (T5 onward) are appended here as regressions turn up.
 
 **Commit**: `fix(car): tell the old host's wide strips column from the redesign`
 
+### T9: The title over the redesign's 800x480 split when it comes first ✅
+
+**What**: Verifier finding 1. T7's clause (an area equal to the stable and the widest one shows the strips) also matched the 800x480 split when it is the first area of a surface: [8,20,476,372]. The title then stayed over the video. The clause now also needs the area to reach the bottom within h/10, as the wide full screens do.
+**Where**: `app/src/main/java/dev/begati/youtubeauto/ScreenRules.kt` (`stripsShownOnRedesign`), test `app/src/test/java/dev/begati/youtubeauto/AaRedesignTest.kt`
+**Depends on**: T8
+**Reuses**: `stripsShownOnRedesign`, `widerArea`
+**Requirement**: SWEEP-04
+
+**Done when**:
+
+- [x] Test `SWEEP-04 the title follows the strips the redesign draws` covers the split as the first area
+- [x] Walk: redesign 800x480, app opened in the split and playing: `yta-strips` false; 720p paused full screen still true
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: unit
+**Gate**: build
+
+**Commit**: `fix(car): hide the title in the redesign's split when it is the first area`
+
 ---
 
 ## Checks
@@ -262,7 +281,7 @@ Proof: run unit | AaRedesignTest > SWEEP-02 the old host's wide strips column is
 ## Handoff
 
 **Settled mid-build:** user: "depois que terminar todos os testes e implementações, feche emulador android e dhu aberto"
-**Dispatched:** none
+**Dispatched:** Verifier, round 1, at ed2a989 (2026-12-15)
 **Walked:** (2026-12-15; state read by DevTools: `location`, `yta-strips`, viewport, `scrollY`, `video.currentTime/paused`; drags with `adb shell input -d <car display> swipe`. The test prefs set autoplay off and aspect Fit; restore them at the end.)
 - T1, redesign 800x480 (AVD yt_android15, headless DHU), at a5670a3 / c7b027e:
   - C1: the split opens at 476x372 (a1) and full screen at 800x384.

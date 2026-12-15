@@ -134,6 +134,9 @@ class AaRedesignTest {
         val w480 = listOf(8, 8, 792, 384)
         // 800x480 split with the media card: the host draws no strips.
         assertFalse(stripsShownOnRedesign(listOf(8, 20, 476, 372), listOf(8, 20, 476, 372), w480, 480))
+        // The same split as the first area of the surface, so also the widest one.
+        val split = widerArea(null, listOf(8, 20, 476, 372))
+        assertFalse(stripsShownOnRedesign(split, split, split, 480))
         // 800x480 full screen: strips up, then hidden.
         assertTrue(stripsShownOnRedesign(listOf(8, 84, 716, 384), listOf(8, 84, 716, 384), w480, 480))
         assertFalse(stripsShownOnRedesign(w480, listOf(8, 84, 716, 384), w480, 480))
