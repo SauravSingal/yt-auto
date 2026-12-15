@@ -107,6 +107,10 @@ class AaRedesignTest {
         assertEquals(idle, pageArea(redesign = true, area = stable, stable = stable, idle = idle))
         assertEquals(listOf(96, 0, 860, 720), webViewBounds(1280, 720, pageArea(true, stable, stable, idle), redesign = true))
         assertEquals(idle, pageArea(redesign = true, area = idle, stable = stable, idle = idle))
+        // An idle area from another layout never covers the card: full screen before the split, and on 800x480 the
+        // split before full screen.
+        assertEquals(listOf(96, 0, 784, 720), webViewBounds(1280, 720, pageArea(true, stable, stable, listOf(180, 8, 1272, 712)), redesign = true))
+        assertEquals(listOf(8, 84, 712, 384), pageArea(true, listOf(8, 84, 712, 384), listOf(8, 84, 712, 384), listOf(8, 20, 468, 372)))
         // The old host lays the page out from the area itself.
         assertEquals(listOf(12, 88, 712, 388), pageArea(false, listOf(12, 88, 712, 388), listOf(12, 88, 712, 388), listOf(12, 12, 788, 388)))
     }

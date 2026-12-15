@@ -50,9 +50,10 @@ internal fun stripsHidden(area: List<Int>?, stable: List<Int>?) = area != null &
 internal fun tapShowsStrips(redesign: Boolean, hidden: Boolean) = redesign && hidden
 
 // The area the page is laid out from: on the redesign, while the strips show, the last area without them ([idle]), so
-// they float over the page instead of moving it (DHU 1280x720 split: [96,88,784,712] keeps [96,8,860,712]).
+// they float over the page instead of moving it (DHU 1280x720 split: [96,88,784,712] keeps [96,8,860,712]). Only an
+// [idle] that holds the area counts: one left from another layout (full screen before the split) would cover a card.
 internal fun pageArea(redesign: Boolean, area: List<Int>?, stable: List<Int>?, idle: List<Int>?) =
-    if (redesign && idle != null && insideStable(area, stable)) idle else area
+    if (redesign && idle != null && insideStable(area, stable) && insideStable(area, idle)) idle else area
 
 // What the page hears as strips up, for the title and the progress bar: on the redesign, not hidden; elsewhere the areas.
 internal fun stripsOn(redesign: Boolean, hidden: Boolean, byArea: Boolean) = if (redesign) !hidden else byArea
