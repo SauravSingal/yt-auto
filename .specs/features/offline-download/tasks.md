@@ -65,7 +65,7 @@ T12 → T13 → T14 → T15 → T16
 
 ## Task Breakdown
 
-### T1: License GPL-3.0
+### T1: License GPL-3.0 ✅
 
 **What**: Replace the MIT text in `LICENSE` with the GPL-3.0 text.
 **Where**: `LICENSE`
@@ -75,8 +75,8 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] `LICENSE` holds the GPL-3.0 text, copyright line kept
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] `LICENSE` holds the GPL-3.0 text, copyright line kept
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
