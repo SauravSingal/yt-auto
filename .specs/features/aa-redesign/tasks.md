@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: none - inline (below)
-**Status**: In Progress
+**Status**: Done
 **Approved**: 2026-12-14 - user: "sim" (also approves a separate commit of the #18 audio track before T1)
 **Build**: `./gradlew assembleDebug`
 **Run unit**: `./gradlew testDebugUnitTest --rerun`
