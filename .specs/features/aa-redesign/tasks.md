@@ -253,7 +253,7 @@ Proof: walk - DHU m8-1080p with the redesign: page out of the bar and the card, 
 ## Handoff
 
 **Settled mid-build:** user approved the whole run and the issue replies: "aprovo toda sequencia, vou dormir agora, depois só responde no github que foi corrigido e que sai na próxima versao"
-**Dispatched:** none
+**Dispatched:** Verifier at 6afb9fd - returned (FAIL, 2 findings)
 **Walked:** (2026-12-14, AVD yt_android15 with the redesign forced, state read by DevTools: `location`, `yta-strips`, `video.currentTime`)
 - DHU 1280x720 (build before the deviation, same layout rules):
   - Split with the media card: page [96..860] between the bar and the card (screenshot w1).
@@ -266,6 +266,9 @@ Proof: walk - DHU m8-1080p with the redesign: page out of the bar and the card, 
 - DHU 1920x1080 (m8-1080p, final build):
   - Split reached from full screen through the dashboard: page [144..1290], `yta-strips` false. A tap on a card keeps `/` and brings the strips (m1080b). The second tap opens `/watch`.
   - Full screen: page from x=270; `yta-strips` true for 21 s with the strips the host keeps. Back, then one tap on a card opens `/watch` at once.
+- DHU 1280x720 again at eddbdf2 (Verifier finding 2), headless m7-720p:
+  - C15: full screen, page from x=180. One tap on a card opens `/watch` at once (`yta-strips` true, t=2.5), and the title stays at t=18.7.
+  - C14: dashboard button to the split with the card at the right, video between bar and card. Strips hidden (`yta-strips` false, t=35.8). A tap on the video brings the strips, title and bar (t=37.4, playing; screenshot r4). They hide again at t=51.5.
 - Old host (AVD youtube_auto_test, AA 18.3 without the redesign, emulator-5554), DHU 800x480: page 800x400, `yta-strips` false. One tap on a card opens `/watch` at once, and the host shows the strips (`yta-strips` true).
 
 ---
