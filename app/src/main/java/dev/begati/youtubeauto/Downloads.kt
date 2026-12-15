@@ -80,6 +80,9 @@ internal fun statusLabel(d: Download, str: (Int, Any?) -> String) = when (d.stat
 /** Megabytes as the phone's storage settings count them (1 MB = 1,000,000 bytes), rounded. */
 internal fun mb(bytes: Long) = (bytes + 500_000) / 1_000_000
 
+/** The list without the finished downloads whose .mp4 is gone (deleted outside the app): they leave the lists. */
+internal fun withFiles(list: List<Download>, exists: (String) -> Boolean) = list.filter { it.state != State.DONE || exists(it.id) }
+
 /** Space the finished downloads take, in MB. */
 internal fun totalMb(list: List<Download>) = mb(list.filter { it.state == State.DONE }.sumOf { it.bytes })
 

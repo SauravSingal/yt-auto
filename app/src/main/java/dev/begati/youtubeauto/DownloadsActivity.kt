@@ -68,7 +68,10 @@ class DownloadsActivity : Activity() {
     }
 
     private fun refresh() {
-        val list = loadDownloads(this).sortedByDescending { it.addedAt }
+        // A finished video whose file vanished leaves the list (and the total) for good.
+        val exists = { id: String -> downloadFile(this, id).exists() }
+        val list = loadDownloads(this).let { if (withFiles(it, exists).size < it.size) updateDownloads(this) { l -> withFiles(l, exists) } else it }
+            .sortedByDescending { it.addedAt }
         total.text = getString(R.string.dl_total, totalMb(list))
         rows.clear()
         rows.addAll(list)

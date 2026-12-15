@@ -220,5 +220,10 @@ class DownloadsTest {
         )
         assertEquals(4L, totalMb(list))
         assertEquals(0L, totalMb(emptyList()))
+        // b's .mp4 vanished: it leaves the list and the total; queued and failed ones (no .mp4 yet) stay.
+        val d = "ddddddddddd"
+        val kept = withFiles(list + Download(d, state = State.QUEUED)) { it != b && it != c && it != d }
+        assertEquals(listOf(a, c, d), kept.map { it.id })
+        assertEquals(2L, totalMb(kept))
     }
 }
