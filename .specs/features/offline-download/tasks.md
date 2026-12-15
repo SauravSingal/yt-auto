@@ -256,7 +256,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T11: Local player page
+### T11: Local player page ✅
 
 **What**: `assets/offline_player.html` (`#movie_player` + `<video>` + the player functions `PAGE_JS` calls, listed from `PageScripts.kt`) and `offlineResponse`/`parseRange` serving it and the file with `206`.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/OfflinePage.kt`
@@ -266,8 +266,8 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Tests in `OfflinePageTest.kt` named as in Checks C14, C19, C22 pass
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun`
+- [x] Tests in `OfflinePageTest.kt` named as in Checks C14, C19, C22 pass
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun`
 
 **Tests**: unit
 **Gate**: quick
