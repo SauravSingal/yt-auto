@@ -125,4 +125,8 @@
     <string name="dl_notif_pct">%1$d%%</string>
     <string name="dl_waiting">Ожидание интернета</string>
     <string name="dl_reason_space">нет места</string>
+    <string name="dl_share_label">Скачать в YT Auto</string>
+    <string name="dl_started">Скачивается в YT Auto</string>
+    <string name="dl_not_video">Ссылка не на видео YouTube</string>
+    <string name="dl_already">Это видео уже в Загрузках</string>
 </resources>

@@ -125,4 +125,8 @@
     <string name="dl_notif_pct">%1$d%%</string>
     <string name="dl_waiting">In attesa di internet</string>
     <string name="dl_reason_space">spazio esaurito</string>
+    <string name="dl_share_label">Scarica in YT Auto</string>
+    <string name="dl_started">Download in YT Auto</string>
+    <string name="dl_not_video">Il link non è un video di YouTube</string>
+    <string name="dl_already">Questo video è già nei Download</string>
 </resources>

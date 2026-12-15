@@ -125,4 +125,8 @@
     <string name="dl_notif_pct">%%%1$d</string>
     <string name="dl_waiting">İnternet bekleniyor</string>
     <string name="dl_reason_space">yer yok</string>
+    <string name="dl_share_label">YT Auto\'ya indir</string>
+    <string name="dl_started">YT Auto\'ya indiriliyor</string>
+    <string name="dl_not_video">Bağlantı bir YouTube videosu değil</string>
+    <string name="dl_already">Bu video zaten İndirilenler\'de</string>
 </resources>

@@ -51,6 +51,35 @@ class ShareActivity : Activity() {
     }
 }
 
+/** The toast after asking to download [id] (null: the link had no video); [enqueued] false: already in the list. */
+internal fun shareDownloadMessage(id: String?, enqueued: Boolean) = when {
+    id == null -> R.string.dl_not_video
+    enqueued -> R.string.dl_started
+    else -> R.string.dl_already
+}
+
+/** Share > "Baixar no YT Auto": the list with the shared video queued (unchanged without one) and the toast. */
+internal fun shareDownload(list: List<Download>, text: String?, now: Long): Pair<List<Download>, Int> {
+    val id = sharedVideoId(text) ?: return list to shareDownloadMessage(null, false)
+    val (after, enqueued) = enqueue(list, id, now)
+    return after to shareDownloadMessage(id, enqueued)
+}
+
+/** Share target "Baixar no YT Auto" (spec offline-download): queues the shared video and starts the download. No UI. */
+class DownloadShareActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        var msg = 0
+        updateDownloads(this) { list ->
+            shareDownload(list, intent.getStringExtra(Intent.EXTRA_TEXT) ?: intent.dataString, System.currentTimeMillis())
+                .also { msg = it.second }.first
+        }
+        startDownloads(this)
+        android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show()
+        finish()
+    }
+}
+
 /**
  * Phone settings screen, same values as the car's SettingsScreen. Framework preferences (deprecated
  * but built in) keep it native-looking without pulling in AppCompat/androidx.preference.

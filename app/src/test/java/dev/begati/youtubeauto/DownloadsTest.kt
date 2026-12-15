@@ -23,6 +23,30 @@ class DownloadsTest {
     private val c = "ccccccccccc"
 
     @Test
+    fun `DL-01 a shared video link is queued with the downloading message`() {
+        // The YouTube app shares "Title https://youtu.be/<id>?si=…"; Shorts links count as the video too.
+        val (list, msg) = shareDownload(emptyList(), "Rick Astley https://youtu.be/dQw4w9WgXcQ?si=abc", now = 10)
+        assertEquals(listOf(Download("dQw4w9WgXcQ", state = State.QUEUED, addedAt = 10)), list)
+        assertEquals("Baixando no YT Auto", pt(msg))
+        val (shorts, _) = shareDownload(list, "https://www.youtube.com/shorts/$a", now = 20)
+        assertEquals(listOf("dQw4w9WgXcQ", a), shorts.map { it.id })
+        // Shared again: nothing new, and the already-there message (DL-07).
+        val (again, msg2) = shareDownload(shorts, "https://www.youtube.com/watch?v=$a", now = 30)
+        assertEquals(shorts, again)
+        assertEquals("Esse vídeo já está nos Baixados", pt(msg2))
+    }
+
+    @Test
+    fun `DL-06 a link without a video queues nothing`() {
+        val before = listOf(Download(b, state = State.DONE, addedAt = 1))
+        for (text in listOf("https://example.com/watch?v=$a", "https://www.youtube.com/@canal", "sem link", null)) {
+            val (after, msg) = shareDownload(before, text, now = 10)
+            assertEquals("$text", before, after)
+            assertEquals("Link não é de um vídeo do YouTube", pt(msg))
+        }
+    }
+
+    @Test
     fun `DL-02 the queue downloads the oldest queued video first`() {
         var list = enqueue(emptyList(), b, now = 20).first
         list = enqueue(list, a, now = 10).first

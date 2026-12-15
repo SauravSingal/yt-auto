@@ -217,7 +217,7 @@ T12 → T13 → T14 → T15 → T16
 
 ---
 
-### T9: Share > "Baixar no YT Auto"
+### T9: Share > "Baixar no YT Auto" ✅
 
 **What**: `DownloadShareActivity` (label "Baixar no YT Auto", `SEND text/plain`), toast per `shareDownloadMessage(id, enqueued)`, starts the service.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/PhoneActivities.kt`
@@ -227,9 +227,9 @@ T12 → T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Tests in `DownloadsTest.kt` named as in Checks C1, C6 pass
-- [ ] Walk: sharing a YouTube link shows "Baixando no YT Auto" and the notification starts
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Tests in `DownloadsTest.kt` named as in Checks C1, C6 pass
+- [x] Walk: sharing a YouTube link shows "Baixando no YT Auto" and the notification starts
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: unit
 **Gate**: build
@@ -501,3 +501,4 @@ Proof: `grep -q "GPL-3.0" README.md && grep -q "NewPipeExtractor" README.md`
 - C8: airplane mode at 12:32:40 with `aqz-KE-bpKQ.video.part` at 30,000,000 bytes; it stayed 30,000,000 for 60 s, notification "Aguardando internet"; DHU (PID 140518) stayed connected. Airplane off at 12:33:42: the part grew 40,000,000, 50,000,000 ... 159,981,757 (resumed at the same byte), then DONE 170,481,706 bytes.
 - C9: the live stream rVqFNN8x-VU ended FAILED "ao vivo" and the queue went on; an ended live (jfKfPfyJRdk, "This live stream recording is not available") ended FAILED "removido".
 - C10: `fallocate -l 350M /data/local/tmp/fill.bin` left 59,372 KB free; kJQP7kiw5Fk (needs ~2x its 45 MB) ended FAILED "sem espaço" (`IOException: ENOSPC (free space)` from the free-space check), no `.part` left in the folder, and the next one (jNQXAC9IVRw) started and ended DONE 746,914 bytes. The ENOSPC raised mid-write (past the check) was not provoked.
+- T9: Share sheet on "Uptown Funk https://youtu.be/OPf0YbXqDm0?si=x" lists "YT Auto / Baixar no YT Auto"; picking it ("Só uma vez") showed the toast "Baixando no YT Auto" (/tmp/claude-1000/s/150663416112/scratchpad/t9-toast.png) and the download notification started; OPf0YbXqDm0 ended DONE. Shared kffacxfA7G4 after JGwWNGJdvx8: notification "Justin Bieber - Baby ft. Ludacris" with subtext 25% ... 99%. JGwWNGJdvx8 ended "Falhou: recusado pelo YouTube": its stream URL answered HTTP 403 before and after new links (NewPipe 0.26.5 vs YouTube, design risk "403, PoToken").
