@@ -47,6 +47,7 @@ T1 → T2 → T3 → T4
 ```
 T1 → T5 → T6
 T2 → T7
+T4 → T8
 ```
 
 Fix tasks (T5 onward) are appended here as regressions turn up.
@@ -73,7 +74,7 @@ Fix tasks (T5 onward) are appended here as regressions turn up.
 
 ---
 
-### T2: Walk the redesign at 1280x720
+### T2: Walk the redesign at 1280x720 ✅
 
 **What**: The same on AVD yt_android15 with the DHU at m7-720p, full screen and split.
 **Where**: `.specs/features/regression-sweep/tasks.md` (Handoff)
@@ -83,15 +84,15 @@ Fix tasks (T5 onward) are appended here as regressions turn up.
 
 **Done when**:
 
-- [ ] Each criterion recorded
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Each criterion recorded
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
 
 ---
 
-### T3: Walk the old design at 800x480
+### T3: Walk the old design at 800x480 ✅
 
 **What**: The same on AVD youtube_auto_test (AA without the redesign) with the DHU at 800x480.
 **Where**: `.specs/features/regression-sweep/tasks.md` (Handoff)
@@ -101,8 +102,8 @@ Fix tasks (T5 onward) are appended here as regressions turn up.
 
 **Done when**:
 
-- [ ] Each criterion recorded
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Each criterion recorded
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
@@ -189,6 +190,25 @@ Fix tasks (T5 onward) are appended here as regressions turn up.
 
 **Commit**: `fix(car): keep the title while paused in the redesign's wide full screen`
 
+### T8: The old host at 720p read as the redesign ✅
+
+**What**: Regression found in T4. On the old host at 1280x720 the surface leaves out the host's rail (1190x700), and the app's strips column takes the area's left: widest [100,16,1174,684]. aa-redesign's rule (`l in w/20+1..w/4`) read that as the redesign's rail. So in the split, with the strips hidden, a tap only refreshed the template, and the page never got it. The build before aa-redesign (7011686) opened the video on that tap 3 times out of 3. A left inset now means the redesign when it passes w/9 (180 of 1280 in full screen), or passes w/20 with a media card on the right (96 of 1280 in the split).
+**Where**: `app/src/main/java/dev/begati/youtubeauto/ScreenRules.kt` (`redesign`), test `app/src/test/java/dev/begati/youtubeauto/AaRedesignTest.kt`
+**Depends on**: T7
+**Reuses**: `redesign`, `tapShowsStrips`
+**Requirement**: SWEEP-02
+
+**Done when**:
+
+- [x] Test `SWEEP-02 the old host's wide strips column is not the redesign`; REDESIGN-04 still passes
+- [x] Walk: old host 720p split with the strips hidden, a tap on a result opens `/watch`; redesign 720p full screen and split as in T2
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+
+**Tests**: unit
+**Gate**: build
+
+**Commit**: `fix(car): tell the old host's wide strips column from the redesign`
+
 ---
 
 ## Checks
@@ -251,6 +271,33 @@ Proof: walk - seek to `duration-3` with autoplay off; countdown screenshot; tap:
   - C12: with autoplay off, at the end the countdown "Going back to Home" shows (b17), and a tap gives `/`.
   - Regression 1 (fixed in T5): in the split, YouTube's title and bar stayed over the video with no strips.
   - Regression 2 (fixed in T6): back to full from the split through the launcher, the page stayed 476x372 for about 10 s. Walked again: 800x384 in 1.5 s.
+- T2, redesign 1280x720 (`scripts/dhu/m7-720p.ini`), at 5a46b12:
+  - C1: full screen gives a 1100x720 page right of the strips column (c1); the split gives 764x720 left of the card (c6).
+  - C2: a feed tap opens `/watch`. The strips stay up in full screen, as the host keeps them there.
+  - C3: a drag on display 134 scrolls `scrollY` 0 to 362.
+  - C4: in the split the strips hide at about 13 s and a tap brings them back.
+  - C5: paused in full screen the strips and the title stay 12 s later (c8, after T7).
+  - C6: double taps at +10 s and -10 s.
+  - C7: a tap at 75% of the bar gives 396.8 of 529.
+  - C8: previous, next, back and home each work.
+  - C9: settings show their icons, Audio track included (c10). Aspect Stretch gives `object-fit: fill`; Go to > History gives `/feed/history`.
+  - C10: search "ef" gives `/results?search_query=ef`.
+  - C11: the card's pause, play and previous each work.
+  - C12: the countdown shows in the split (c16) and a tap gives `/`.
+  - Regression 3 (fixed in T7): T5 hid the title while paused in the 720p full screen.
+- T3, old design 800x480 (AVD youtube_auto_test, AA without the redesign flag), at 5a46b12:
+  - C1: the split gives 464x400 (d10) and full screen 800x400.
+  - C2: a feed tap opens `/watch` at once, with no extra tap (d3).
+  - C3: a drag scrolls `scrollY` 0 to 178.
+  - C4: the strips and the title hide together at about 14 s. A tap that brings them back works only sometimes: once in four tries. Not a regression: the build before aa-redesign (7011686) gave the same, two of three tries without strips. The click reaches the app, and the old host draws no strips.
+  - C5: the strip's pause holds the strips 14 s later; play resumes.
+  - C6: double taps at +10 s and -10 s.
+  - C7: a tap at 75% of the bar gives 848.5 of 1182.
+  - C8: previous, next, back and home each work.
+  - C9: settings show light icons on the dark theme (d8). Go to > Subscriptions works; aspect Fit turns `object-fit` cover to contain.
+  - C10: a recent search "lofi" gives `/results?search_query=lofi`.
+  - C11: the card's pause, play and next each work. Back to the app: 800x400 at once.
+  - C12: the countdown shows (d11) and a tap gives `/`.
 
 ---
 

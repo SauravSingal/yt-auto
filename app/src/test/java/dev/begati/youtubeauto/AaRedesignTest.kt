@@ -165,4 +165,16 @@ class AaRedesignTest {
         assertTrue(confirmCard(redesign = false, before = listOf(0, 0, 464, 400), now = listOf(0, 0, 464, 400), noCard = listOf(0, 0, 800, 400)))
         assertFalse(confirmCard(redesign = false, before = null, now = listOf(0, 0, 800, 400), noCard = listOf(0, 0, 800, 400)))
     }
+
+    @Test
+    fun `SWEEP-02 the old host's wide strips column is not the redesign`() {
+        // Old host on the DHU 1280x720: the surface leaves out its rail, and its strips column takes the area's left.
+        assertFalse(redesign(1190, 700, listOf(100, 16, 1174, 684)))
+        assertFalse(redesign(1190, 700, listOf(12, 16, 758, 684)))
+        // So a tap with the strips hidden goes to the page, as the old host shows them by itself.
+        assertFalse(tapShowsStrips(redesign(1190, 700, listOf(100, 16, 1174, 684)), stripsHidden(listOf(12, 16, 758, 684), listOf(12, 96, 682, 684))))
+        // The redesign at 1920x1080: full screen and the split with the media card.
+        assertTrue(redesign(1920, 1080, listOf(270, 12, 1908, 1068)))
+        assertTrue(redesign(1920, 1080, listOf(144, 12, 1290, 1068)))
+    }
 }

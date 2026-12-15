@@ -14,11 +14,13 @@ internal fun mapStrip(onWatch: Boolean, hasNext: Boolean) =
 internal fun stripsPinned(onWatch: Boolean, playing: Boolean, carApi: Int) = onWatch && !playing && carApi >= 4
 
 // Android Auto's redesign (18.3, issues #19/#20), from the [widest] visible area: its app bar floats over the surface,
-// at the bottom (96 of 480 on the DHU 800x480) or, on wide screens, on the left (96 of 1280 on the DHU 1280x720; 180
-// with the app's strips beside it). The old host leaves only its margin (12 of 400). Deeper insets are a media card.
+// at the bottom (96 of 480 on the DHU 800x480) or, on wide screens, on the left: 180 of 1280 on the DHU 1280x720 with
+// the app's strips beside it, 96 in the split beside the media card. The old host leaves its margin (12 of 400) and, on
+// wide screens, only its strips column on the left (100 of 1190), below w/9 and with no card on the right
+// (spec regression-sweep). Deeper insets are a media card.
 internal fun redesign(w: Int, h: Int, widest: List<Int>?): Boolean {
-    val (l, _, _, b) = widest ?: return false
-    return h - b in h / 10 + 1..h / 3 || l in w / 20 + 1..w / 4
+    val (l, _, r, b) = widest ?: return false
+    return h - b in h / 10 + 1..h / 3 || l in w / 9 + 1..w / 4 || l in w / 20 + 1..w / 4 && w - r > w / 4
 }
 
 // The car's strips are up when the visible area shrinks into the stable one, the part they never cover (spec
