@@ -38,7 +38,7 @@ internal fun playlistMediaId(videoId: String, parentId: String): String {
 }
 
 /** Plain text of a YouTube text object: {simpleText}, {runs:[{text}]} or {content}. */
-private fun ytText(o: Any?): String? = (o as? JSONObject)?.let { t ->
+internal fun ytText(o: Any?): String? = (o as? JSONObject)?.let { t ->
     t.optString("simpleText").ifEmpty { null }
         ?: t.optJSONArray("runs")?.let { r -> (0 until r.length()).joinToString("") { r.optJSONObject(it)?.optString("text").orEmpty() } }?.ifEmpty { null }
         ?: t.optString("content").ifEmpty { null }
