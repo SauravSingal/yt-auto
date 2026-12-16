@@ -78,17 +78,17 @@ playlist de novo pelo "Ir para" ou pelo navegador de mídia, e um mix não apare
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| PLV-01 | P1 (AC 1) | T1 | In Tasks |
-| PLV-02 | P1 (AC 2) | T1 | In Tasks |
-| PLV-03 | P1 (AC 3) | T1 | In Tasks |
-| PLV-04 | P1 (AC 4) | T1 | In Tasks |
-| PLV-05 | P1 (AC 5) | T1 | In Tasks |
-| PLV-06 | P1 (AC 6) | T1 | In Tasks |
-| PLV-07 | P1 (AC 7) | T1 | In Tasks |
-| PLV-08 | P1 (AC 8) | T1 | In Tasks |
-| PLV-09 | Edge: page gives no videos | T1 | In Tasks |
-| PLV-10 | Edge: list over the car's limit | T1 | In Tasks |
-| PLV-11 | Edge: list read at the tap | T4 | In Tasks |
+| PLV-01 | P1 (AC 1) | T1 | Verified |
+| PLV-02 | P1 (AC 2) | T1 | Verified |
+| PLV-03 | P1 (AC 3) | T1 | Verified |
+| PLV-04 | P1 (AC 4) | T1 | Verified |
+| PLV-05 | P1 (AC 5) | T1 | Verified |
+| PLV-06 | P1 (AC 6) | T1 | Verified |
+| PLV-07 | P1 (AC 7) | T1 | Verified |
+| PLV-08 | P1 (AC 8) | T1 | Verified |
+| PLV-09 | Edge: page gives no videos | T1 | Verified |
+| PLV-10 | Edge: list over the car's limit | T1 | Verified |
+| PLV-11 | Edge: list read at the tap | T4 | Verified |
 
 **Coverage:** 11 total, 11 mapped to tasks, 0 unmapped
 

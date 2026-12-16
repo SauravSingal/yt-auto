@@ -178,7 +178,7 @@ Proof: walk - DHU screenshots and the page URL over CDP before and after each ta
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Verifier (fresh general-purpose sub-agent) at c21930b, returned (1 finding, closed in f15e0b7); no screens sub-agent (no criterion cites a capture)
 **Walked:** 2026-12-16, AVD yt_android15 (Android Auto 18.3 redesign, English), DHU 800x480, build at T4. Reach: open `https://m.youtube.com/watch?v=kJQP7kiw5Fk&list=RDkJQP7kiw5Fk` in the car's WebView (CDP `location.href`, or YouTube's own mix link), tap the video to bring the strips, tap the gear (bottom right), then "Playlist videos".
   - C11: on the mix, Settings shows "Download this video", "Playlist videos", "Go to" in that order. On `watch?v=kJQP7kiw5Fk` (no list) Settings shows "Download this video", "Go to": no playlist row.
   - C12: the row opens "Mix - Luis Fonsi - Despacito ft. Daddy Yankee"; rows "Luis Fonsi - Despacito ft. Daddy Yankee / Luis Fonsi / Playing now", "Enrique Iglesias - Bailando ... / Enrique Iglesias", "Luis Fonsi, Demi Lovato - Échame La Culpa", then more of the mix.
