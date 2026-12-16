@@ -237,9 +237,14 @@ internal fun jsSeekBy(seconds: Int) =
     "(v=>v&&(v.currentTime=Math.max(0,Math.min(v.duration||1e9,v.currentTime+($seconds)))))(document.querySelector('${MAIN_VIDEO}'))"
 // Puts the main video at [seconds].
 internal fun jsSeekTo(seconds: Double) = "(v=>v&&(v.currentTime=$seconds))(document.querySelector('${MAIN_VIDEO}'))"
-// Player's own "next": the playlist's next item, or the autoplay pick outside a playlist.
+// Player's own "previous" and "next": the playlist's item, or the autoplay pick outside a playlist. In a mix
+// (list=RD...) the player has no playlist and nextVideo() leaves it, so in a playlist "next" clicks the page's own
+// next button (the last of the prev/next pair), which follows the list.
 internal const val JS_PREVIOUS = "document.getElementById('${PLAYER_ID}')?.previousVideo?.()"
-internal const val JS_NEXT = "document.getElementById('${PLAYER_ID}')?.nextVideo?.()"
+internal const val JS_NEXT =
+    "(b=>location.search.includes('list=')&&b&&!b.classList.contains('icon-disable')?b.click()" +
+        ":document.getElementById('${PLAYER_ID}')?.nextVideo?.())" +
+        "([...document.querySelectorAll('.player-middle-controls-prev-next-button')].pop())"
 // Player and progress bar rects in page px (the bar only while YouTube's controls show it), and the main video's time.
 private const val PROGRESS_BAR = ".ytPlayerProgressBarDragContainer"
 internal const val JS_GEOMETRY =
