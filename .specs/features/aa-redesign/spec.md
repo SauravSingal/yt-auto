@@ -92,6 +92,7 @@ HD, pois a barra vai pra vertical, tem que testar".
 7. WHEN the user taps the page on the redesign while the app's buttons are shown THEN the system SHALL act on the page as it does today.
 8. WHEN the user taps the page on the old look while the strips are hidden THEN the system SHALL only ask for a new template, which brings them back (Android Auto 18.3 stopped doing it on a tap; user: "to tocando na tela no dhu e eu nao to vendo os botoes"); with the strips shown the tap SHALL act on the page.
 9. WHILE a video is stopped on the redesign the system SHALL keep the app's buttons pinned, as on the old host.
+15. WHILE the redesign's bar is at the bottom the system SHALL show the title and progress bar only within 10 s of a new template, a tap or an area that brings the strips back, or while the strips are pinned, and never while the areas say the strips are hidden (issue #21, Fiat Fastback: the host hides the strips but resends no area; user chose the timer, 2026-12-16).
 
 **Independent Test**: no DHU com o redesign, com vídeo tocando: os botões somem em ~10 s; um toque traz botões, título e barra de progresso sem mexer no vídeo; somem de novo.
 
@@ -154,8 +155,9 @@ HD, pois a barra vai pra vertical, tem que testar".
 | REDESIGN-12 | P1: Telas HD (AC 12) | T4 | Done |
 | REDESIGN-13 | P1: Telas HD (AC 13) | T5 | Done |
 | REDESIGN-14 | P1: Telas HD (AC 14) | T5 | Done |
+| REDESIGN-15 | P1: Botões que somem e voltam (AC 15) | T6 | Done |
 
-**Coverage:** 14 total, 14 mapped to tasks, 0 unmapped
+**Coverage:** 15 total, 15 mapped to tasks, 0 unmapped
 
 ---
 

@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** REDESIGN-01..14 (spec aa-redesign): Android Auto 18.3's redesign, rects measured on the DHU as left, top, right, bottom. */
+/** REDESIGN-01..15 (spec aa-redesign): Android Auto 18.3's redesign, rects measured on the DHU as left, top, right, bottom. */
 class AaRedesignTest {
     @Test
     fun `REDESIGN-10 every car list icon uses the host's default color`() {
@@ -175,5 +175,19 @@ class AaRedesignTest {
         // The redesign at 1920x1080: full screen and the split with the media card.
         assertTrue(redesign(1920, 1080, listOf(270, 12, 1908, 1068)))
         assertTrue(redesign(1920, 1080, listOf(144, 12, 1290, 1068)))
+    }
+
+    @Test
+    fun `REDESIGN-15 a car that never reports hidden strips times the title out`() {
+        // Issue #21: bottom bar, the host hides the strips but keeps sending the area it had with them up.
+        val widest = listOf(8, 8, 788, 384)
+        assertTrue(bottomBar(480, widest))
+        assertFalse(bottomBar(720, listOf(180, 8, 1272, 712))) // wide screen: vertical bar, strips always up
+        assertTrue(stripsKept(shown = true, bottomBar = true, pinned = false, recent = true))
+        assertFalse(stripsKept(shown = true, bottomBar = true, pinned = false, recent = false))
+        assertTrue(stripsKept(shown = true, bottomBar = true, pinned = true, recent = false))
+        // The timer never shows what the areas hide (the DHU hides the strips first); wide screens keep the areas.
+        assertFalse(stripsKept(shown = false, bottomBar = true, pinned = true, recent = true))
+        assertTrue(stripsKept(shown = true, bottomBar = false, pinned = false, recent = false))
     }
 }

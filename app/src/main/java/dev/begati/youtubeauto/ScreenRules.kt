@@ -73,6 +73,20 @@ internal fun stripsShownOnRedesign(area: List<Int>?, stable: List<Int>?, widest:
 internal fun confirmCard(redesign: Boolean, before: List<Int>?, now: List<Int>, noCard: List<Int>) =
     now != noCard && (!redesign || before == noCard)
 
+// On the redesign with its bar at the bottom, the title also follows the host's own rhythm: up for [STRIPS_MS] after a
+// new template, a tap or an area that brings the strips back, and while they are pinned for a stopped video. A car
+// that hides the strips but resends no area (issue #21, Fiat Fastback) would otherwise keep the title up for good; on
+// the DHU the areas hide it with the strips first. Wide screens keep the strips up beside their vertical bar.
+internal fun stripsKept(shown: Boolean, bottomBar: Boolean, pinned: Boolean, recent: Boolean) =
+    shown && (!bottomBar || pinned || recent)
+
+// The redesign's bar floats at the bottom (DHU 800x480: 96 of 480), as in redesign.
+internal fun bottomBar(h: Int, widest: List<Int>?) = widest != null && h - widest[3] in h / 10 + 1..h / 3
+
+// How long the host keeps the strips up after a template or a tap (~10 s on the DHU).
+// ponytail: fixed guess of the host's timeout; measure on a car if the title hides before or after its strips
+internal const val STRIPS_MS = 10_000L
+
 // What the page hears as strips up, for the title and the progress bar: on the redesign, not hidden; elsewhere the areas.
 internal fun stripsOn(redesign: Boolean, hidden: Boolean, byArea: Boolean) = if (redesign) !hidden else byArea
 

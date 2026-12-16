@@ -276,5 +276,16 @@ Proof: walk - DHU m8-1080p with the redesign: page out of the bar and the card, 
 ## Phase Execution Map
 
 ```
-Phase 1:  T1 → T2 → T3 → T4 → T5
+Phase 1:  T1 → T2 → T3 → T4 → T5 → T6
 ```
+
+---
+
+## T6: Title times out on a car that resends no area (issue #21)
+
+- What: on the redesign with the bottom bar, `stripsKept` keeps the title only for `STRIPS_MS` (10 s) after a template, a tap or an area that brings the strips back, or while pinned.
+- Where: `ScreenRules.kt` (`stripsKept`, `bottomBar`, `STRIPS_MS`), `YoutubeScreen.kt` (`stripsShown`, `fitToArea`).
+- Gate: `./gradlew testDebugUnitTest` (REDESIGN-15).
+- Proof (yt_android15, Cielo, DHU 800x480):
+  - Simulated Fastback (temporary build that drops hidden areas): before the fix the title stayed after the strips hid; with it the title hides ~10 s after the video opens and comes back for ~10 s on each tap.
+  - Real DHU areas (final build): title hides with the strips while playing; paused, title and strips stay for 30 s.

@@ -58,6 +58,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var widest: List<Int>? = null
     // Whether the areas have said the strips are up on this surface (see stripsUp).
     private var areaEverUp = false
+    // When the host last showed the strips (see stripsKept).
+    private var stripsAt = 0L
+    private val stripsTimeout = Runnable { fitToArea() }
     // On Android Auto's redesign: the last area without the strips (spec aa-redesign, see pageArea).
     private var idle: List<Int>? = null
     // Uptime of the last template refresh asked to confirm a media card (see onVisibleAreaChanged).
@@ -502,6 +505,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         addAction(if (pin) Action.Builder(a).setFlags(Action.FLAG_IS_PERSISTENT).build() else a)
 
     override fun onGetTemplate(): androidx.car.app.model.Template {
+        stripsShown()
         val pinned = stripsPinned(onWatch, playing, carContext.carAppApiLevel)
         if (pinned != pin) { pin = pinned; fitToArea() }
         return NavigationTemplate.Builder()
@@ -707,6 +711,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         ui.removeCallbacks(wheelTick)
         ui.removeCallbacks(endDrag)
         ui.removeCallbacks(lift)
+        ui.removeCallbacks(stripsTimeout)
         dragSeeking = null
         drag = null
         hint?.release()
@@ -741,7 +746,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // ponytail: host quirk seen on the DHU; drop the refresh if the host starts sending the right area on its own
     override fun onVisibleAreaChanged(visibleArea: android.graphics.Rect) {
         val before = displaySize?.let { (w, h) -> pageBounds(w, h) }
+        val wasHidden = stripsHidden(area, stable)
         area = visibleArea.run { listOf(left, top, right, bottom) }
+        if (wasHidden && !stripsHidden(area, stable)) stripsShown()
         if (!insideStable(area, stable)) idle = area
         val (w, h) = displaySize ?: return
         widest = widerArea(widest, area) // after the size: an area from before teardown would be forgotten there
@@ -761,7 +768,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val (w, h) = displaySize ?: return
         val byArea = stripsShown(w, h, area, stable, widest)
         areaEverUp = areaEverUp || byArea
-        js(stripsJs(stripsOn(redesign(w, h, widest), !stripsShownOnRedesign(area, stable, widest, h), stripsUp(byArea, pin, areaEverUp, pageBounds(w, h) == noCardBounds(w, h)))))
+        val onRedesign = stripsKept(stripsShownOnRedesign(area, stable, widest, h), bottomBar(h, widest), pin,
+            SystemClock.uptimeMillis() - stripsAt < STRIPS_MS)
+        js(stripsJs(stripsOn(redesign(w, h, widest), !onRedesign, stripsUp(byArea, pin, areaEverUp, pageBounds(w, h) == noCardBounds(w, h)))))
         val (l, t, r, b) = pageBounds(w, h)
         for (i in 0 until frame.childCount) {
             frame.getChildAt(i).layoutParams = FrameLayout.LayoutParams(r - l, b - t).apply {
@@ -811,6 +820,14 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     }
 
     // Any touch on the car screen: the hint has done its job.
+    // A new template or a tap brings the host's strips up; the title follows them for STRIPS_MS (see stripsKept).
+    private fun stripsShown() {
+        stripsAt = SystemClock.uptimeMillis()
+        ui.removeCallbacks(stripsTimeout)
+        ui.postDelayed(stripsTimeout, STRIPS_MS)
+        fitToArea()
+    }
+
     private fun touched() {
         hint?.dismiss()
     }
@@ -917,6 +934,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // (the player ignores a tap with no movement); any other tap goes to the page.
     override fun onClick(x: Float, y: Float) {
         touched()
+        stripsShown()
         if (flinging) return stopFling() // a tap during the fling only stops it, as on a phone
         if (endCounting) return goHome.run() // the countdown's tap: go now
         // "Sem conexão" shows "Ver baixados": a tap opens the list, whose videos play with no network.
