@@ -100,8 +100,8 @@ T1 → T2 → T3 → T4
 
 **Done when**:
 
-- [ ] The screen calls only the T1 rules for what it shows
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] The screen calls only the T1 rules for what it shows
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build

@@ -20,10 +20,12 @@ import java.net.URL
 
 /** Car settings (CAR_SETTINGS), same values as the phone's Settings menu. [onChanged] re-applies them to the live page.
  *  [tracks]: the video's audio tracks (JS_AUDIO_TRACKS, playing one first), picked through [onTrack]; empty hides the row.
- *  [pageUrl]: the car's page; on a video the top row downloads it (spec offline-download). */
+ *  [pageUrl]: the car's page; on a video the top row downloads it (spec offline-download).
+ *  [onPlaylist]: reads the page's list and opens it, from the row a video inside a list shows (spec playlist-view). */
 class SettingsScreen(
     ctx: CarContext, private val onGo: (String) -> Unit, private var tracks: List<String> = emptyList(),
-    private val onTrack: (String) -> Unit = {}, private val pageUrl: String = "", private val onChanged: () -> Unit,
+    private val onTrack: (String) -> Unit = {}, private val pageUrl: String = "", private val onPlaylist: () -> Unit = {},
+    private val onChanged: () -> Unit,
 ) : Screen(ctx) {
     override fun onGetTemplate(): ListTemplate {
         val list = ItemList.Builder()
@@ -36,6 +38,9 @@ class SettingsScreen(
                 startDownloads(carContext)
                 CarToast.makeText(carContext, msg, CarToast.LENGTH_LONG).show()
             }.build())
+        // "Vídeos da playlist": the list the video plays in, read at the tap (PLV-01, PLV-02, PLV-11).
+        if (playlistRowShown(pageUrl)) list.addItem(Row.Builder().setTitle(carContext.getString(R.string.playlist_videos))
+            .setImage(icon(R.drawable.ic_video_library)).setBrowsable(true).setOnClickListener { onPlaylist() }.build())
         // Go to: Início, Inscrições, Histórico, Playlists (the home icon opens the start page itself).
         list.addItem(Row.Builder().setTitle(carContext.getString(R.string.go_to)).setImage(icon(R.drawable.ic_video_library)).setBrowsable(true)
             .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, onGo)) }.build())
@@ -81,6 +86,33 @@ class SettingsScreen(
             .setOnClickListener { CarToast.makeText(carContext, R.string.more_on_phone_how, CarToast.LENGTH_LONG).show() }.build())
         return ListTemplate.Builder()
             .setTitle(carContext.getString(R.string.settings))
+            .setHeaderAction(Action.BACK)
+            .setSingleList(list.build())
+            .build()
+    }
+}
+
+/**
+ * The videos of the list the car's video plays in (spec playlist-view): title and channel, "Tocando agora" on the
+ * playing one, at most [limit] rows (playlistWindow). [panel] null: the page gave no list, one row says so (PLV-09).
+ * A tap hands [onPick] the page to open, or null for the playing video (playlistPick).
+ */
+internal class PlaylistScreen(
+    ctx: CarContext, private val panel: PlaylistPanel?, private val limit: Int, private val onPick: (String?) -> Unit,
+) : Screen(ctx) {
+    override fun onGetTemplate(): ListTemplate {
+        val list = ItemList.Builder()
+        val fallback = carContext.getString(R.string.playlist_videos)
+        if (panel == null) list.addItem(Row.Builder().setTitle(carContext.getString(R.string.playlist_error))
+            .addText(carContext.getString(R.string.playlist_error_hint)).build())
+        else for (v in playlistWindow(panel.videos, panel.playing, limit)) {
+            val row = Row.Builder().setTitle(v.title.ifEmpty { v.id })
+            if (v.channel.isNotEmpty()) row.addText(v.channel)
+            if (v.id == panel.playing) row.addText(carContext.getString(R.string.playlist_playing))
+            list.addItem(row.setOnClickListener { onPick(playlistPick(v.id, panel.playing, panel.listId)) }.build())
+        }
+        return ListTemplate.Builder()
+            .setTitle(panel?.let { playlistTitle(it, fallback) } ?: fallback)
             .setHeaderAction(Action.BACK)
             .setSingleList(list.build())
             .build()
