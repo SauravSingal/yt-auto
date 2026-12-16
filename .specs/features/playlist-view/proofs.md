@@ -1,6 +1,6 @@
 # playlist-view proofs
 
-**HEAD**: c21930b
+**HEAD**: 6c184eb
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 15 pass, 0 fail
