@@ -19,9 +19,10 @@ internal fun playlistRowShown(url: String) = videoIdFromUrl(url) != null && list
 
 /**
  * YouTube's playlistPanelRenderer (the JSON JS_PLAYLIST returns), or null when the page gave no list or no videos
- * (PLV-09): the screen then shows the error row.
+ * (PLV-09): the screen then shows the error row. The playing video is the panel's selected one, or [pageVideo] (the
+ * car page's video) when the panel marks none and lists it: a long list's loaded part may leave the mark out.
  */
-internal fun parsePlaylistPanel(json: String?): PlaylistPanel? {
+internal fun parsePlaylistPanel(json: String?, pageVideo: String? = null): PlaylistPanel? {
     val o = runCatching { JSONObject(json ?: return null) }.getOrNull() ?: return null
     val listId = o.optString("playlistId").takeIf { PLAYLIST_ID.matches(it) } ?: return null
     val items = o.optJSONArray("contents") ?: return null
@@ -34,7 +35,7 @@ internal fun parsePlaylistPanel(json: String?): PlaylistPanel? {
     }
     if (videos.isEmpty()) return null
     val title = o.opt("title").let { it as? String ?: ytText(it) }
-    return PlaylistPanel(listId, title, videos, playing)
+    return PlaylistPanel(listId, title, videos, playing ?: pageVideo?.takeIf { id -> videos.any { it.id == id } })
 }
 
 /** The list screen's title: the playlist's ("Mix - ..."), or [fallback] when the page gives none (PLV-04). */

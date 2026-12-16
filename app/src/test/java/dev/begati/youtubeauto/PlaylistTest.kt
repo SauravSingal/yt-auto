@@ -74,6 +74,14 @@ class PlaylistTest {
         )
         assertEquals("NUsoVlDFqZg", parsePlaylistPanel(later)!!.playing)
         assertNull(parsePlaylistPanel(panel("PL1", "T", video("aaaaaaaaaaa", "A", "Ch")))!!.playing)
+        // A panel that marks none (a long list's loaded part): the car page's video, when the list holds it.
+        val unmarked = panel("WL", "Watch later", video("aaaaaaaaaaa", "A", "Ch"), video("bbbbbbbbbbb", "B", "Ch"))
+        val p = parsePlaylistPanel(unmarked, pageVideo = "bbbbbbbbbbb")!!
+        assertEquals("bbbbbbbbbbb", p.playing)
+        assertNull(playlistPick("bbbbbbbbbbb", p.playing, p.listId))
+        assertNull(parsePlaylistPanel(unmarked, pageVideo = "ccccccccccc")!!.playing)
+        // The panel's mark wins over the page's video.
+        assertEquals("kJQP7kiw5Fk", parsePlaylistPanel(mix, pageVideo = "NUsoVlDFqZg")!!.playing)
     }
 
     @Test

@@ -498,7 +498,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             .getContentLimit(androidx.car.app.constraints.ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
         val wv = webView ?: return screenManager.push(PlaylistScreen(carContext, null, limit) {})
         wv.evaluateJavascript(JS_PLAYLIST) { r ->
-            screenManager.push(PlaylistScreen(carContext, parsePlaylistPanel(r), limit) { url ->
+            screenManager.push(PlaylistScreen(carContext, parsePlaylistPanel(r, videoIdFromUrl(pageUrl)), limit) { url ->
                 if (url == null) screenManager.popToRoot() else goTo(url)
             })
         }
