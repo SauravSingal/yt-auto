@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 67,
+  "next_id": 68,
   "lessons": [
     {
       "id": "L-001",
@@ -1194,6 +1194,24 @@
       ],
       "created": "2026-12-15T19:17:03Z",
       "last_seen": "2026-12-15T19:17:03Z"
+    },
+    {
+      "id": "L-067",
+      "key": "ac_gap::when state comes from youtube s page data a selected flag a panel fall back to what the app already knows the page url and test the case where the page omits it",
+      "text": "When state comes from YouTube's page data (a 'selected' flag, a panel), fall back to what the app already knows (the page URL) and test the case where the page omits it.",
+      "signal": "ac_gap",
+      "scope": "webview",
+      "status": "candidate",
+      "features": [
+        "playlist-view"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PLV-05 / Playlist.kt parsePlaylistPanel (webview)"
+      ],
+      "created": "2026-12-16T19:06:29Z",
+      "last_seen": "2026-12-16T19:06:29Z"
     }
   ]
 }

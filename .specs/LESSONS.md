@@ -408,6 +408,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: Mux.kt (downloads)
 - last seen: 2026-12-15T19:17:03Z
 
+### L-067 - When state comes from YouTube's page data (a 'selected' flag, a panel), fall back to what the app already knows (the page URL) and test the case where the page omits it.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `webview` · harmful: 0
+- features: playlist-view
+- evidence: PLV-05 / Playlist.kt parsePlaylistPanel (webview)
+- last seen: 2026-12-16T19:06:29Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
