@@ -491,8 +491,22 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             .build()
     }
 
+    // The list the video plays in, read from the page at the tap (spec playlist-view, PLV-11). A pick opens its page
+    // and goes back to the video; the playing video only goes back.
+    private fun openPlaylist() {
+        val limit = carContext.getCarService(androidx.car.app.constraints.ConstraintManager::class.java)
+            .getContentLimit(androidx.car.app.constraints.ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
+        val wv = webView ?: return screenManager.push(PlaylistScreen(carContext, null, limit) {})
+        wv.evaluateJavascript(JS_PLAYLIST) { r ->
+            screenManager.push(PlaylistScreen(carContext, parsePlaylistPanel(r), limit) { url ->
+                if (url == null) screenManager.popToRoot() else goTo(url)
+            })
+        }
+    }
+
     private fun openSettings(tracks: List<String>) {
-        screenManager.push(SettingsScreen(carContext, onGo = ::goTo, tracks = tracks, onTrack = { js(jsSetAudioTrack(it)) }, pageUrl = pageUrl) {
+        screenManager.push(SettingsScreen(carContext, onGo = ::goTo, tracks = tracks, onTrack = { js(jsSetAudioTrack(it)) }, pageUrl = pageUrl,
+            onPlaylist = ::openPlaylist) {
             // Flags are read live by the page; zoom, quality, speed and captions need a push.
             webView?.settings?.textZoom = choice(carContext, TEXT_ZOOM).toInt()
             applyPlayback()

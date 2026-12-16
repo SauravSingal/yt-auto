@@ -53,6 +53,11 @@ internal const val JS_APPLY_PLAYBACK =
 
 // Audio tracks of the current video (dubbed languages, issue #18), as the player names them: the one playing first,
 // then the original, then the rest; null with fewer than two. YouTube's own track menu sits in the hidden top controls.
+// The list the video plays in, as YouTube's playlist panel holds it (spec playlist-view): id, title and videos, for
+// parsePlaylistPanel; null without a list. The panel's data follows the list as it moves on (ytInitialData does not).
+internal const val JS_PLAYLIST =
+    "(d=>d&&d.contents?{playlistId:d.playlistId,title:d.title,contents:d.contents}:null)" +
+        "(document.querySelector('ytm-playlist-engagement-panel')?.data)"
 internal const val JS_AUDIO_TRACKS =
     "(p=>{const a=p&&p.getAvailableAudioTracks?p.getAvailableAudioTracks():[];if(a.length<2)return null;" +
         "const c=String(p.getAudioTrack()),k=t=>String(t)===c?0:Object.values(t).some(v=>v&&v.isDefault===true)?1:2;" +

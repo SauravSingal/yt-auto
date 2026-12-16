@@ -117,8 +117,8 @@ T1 → T2 → T3 → T4
 
 **Done when**:
 
-- [ ] Walk on the DHU recorded in Handoff for C11-C14
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] Walk on the DHU recorded in Handoff for C11-C14
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
@@ -179,7 +179,12 @@ The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
 **Dispatched:** none
-**Walked:** none
+**Walked:** 2026-12-16, AVD yt_android15 (Android Auto 18.3 redesign, English), DHU 800x480, build at T4. Reach: open `https://m.youtube.com/watch?v=kJQP7kiw5Fk&list=RDkJQP7kiw5Fk` in the car's WebView (CDP `location.href`, or YouTube's own mix link), tap the video to bring the strips, tap the gear (bottom right), then "Playlist videos".
+  - C11: on the mix, Settings shows "Download this video", "Playlist videos", "Go to" in that order. On `watch?v=kJQP7kiw5Fk` (no list) Settings shows "Download this video", "Go to": no playlist row.
+  - C12: the row opens "Mix - Luis Fonsi - Despacito ft. Daddy Yankee"; rows "Luis Fonsi - Despacito ft. Daddy Yankee / Luis Fonsi / Playing now", "Enrique Iglesias - Bailando ... / Enrique Iglesias", "Luis Fonsi, Demi Lovato - Échame La Culpa", then more of the mix.
+  - C14: a tap on the playing row closes list and settings, same URL, the video went on from 0:36 to 0:40 (no reload). A tap on "Bailando" opens `watch?v=NUsoVlDFqZg&list=RDkJQP7kiw5Fk` on the video screen, playing in the mix.
+  - C13: Bailando seeked to its end; YouTube moved on to `watch?v=TyHvyGVs42U&list=RDkJQP7kiw5Fk&index=3`. The list then shows Despacito unmarked and "Luis Fonsi, Demi Lovato - Échame La Culpa / Luis Fonsi / Playing now" (scrolled with `adb shell input -d 12 swipe`).
+  - Note: on the redesign the strips hide by themselves after ~10 s; a tap then only brings them back, so the gear needs a second tap.
 
 ---
 
