@@ -156,4 +156,8 @@
     <string name="dl_play">Play</string>
     <string name="dl_see">See downloads</string>
     <string name="dl_this">Download this video</string>
+    <string name="playlist_videos">Playlist videos</string>
+    <string name="playlist_playing">Playing now</string>
+    <string name="playlist_error">Couldn\'t load the playlist</string>
+    <string name="playlist_error_hint">Try again in a few seconds</string>
 </resources>

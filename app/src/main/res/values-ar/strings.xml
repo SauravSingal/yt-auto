@@ -144,4 +144,8 @@
     <string name="dl_play">تشغيل</string>
     <string name="dl_see">عرض التنزيلات</string>
     <string name="dl_this">تنزيل هذا الفيديو</string>
+    <string name="playlist_videos">فيديوهات قائمة التشغيل</string>
+    <string name="playlist_playing">قيد التشغيل الآن</string>
+    <string name="playlist_error">تعذّر تحميل قائمة التشغيل</string>
+    <string name="playlist_error_hint">حاول مرة أخرى بعد بضع ثوانٍ</string>
 </resources>

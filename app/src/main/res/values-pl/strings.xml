@@ -144,4 +144,8 @@
     <string name="dl_play">Odtwórz</string>
     <string name="dl_see">Zobacz pobrane</string>
     <string name="dl_this">Pobierz ten film</string>
+    <string name="playlist_videos">Filmy z playlisty</string>
+    <string name="playlist_playing">Teraz odtwarzane</string>
+    <string name="playlist_error">Nie udało się wczytać playlisty</string>
+    <string name="playlist_error_hint">Spróbuj ponownie za kilka sekund</string>
 </resources>

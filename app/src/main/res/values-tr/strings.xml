@@ -144,4 +144,8 @@
     <string name="dl_play">Oynat</string>
     <string name="dl_see">İndirilenleri gör</string>
     <string name="dl_this">Bu videoyu indir</string>
+    <string name="playlist_videos">Oynatma listesi videoları</string>
+    <string name="playlist_playing">Şimdi oynatılıyor</string>
+    <string name="playlist_error">Oynatma listesi yüklenemedi</string>
+    <string name="playlist_error_hint">Birkaç saniye sonra tekrar dene</string>
 </resources>

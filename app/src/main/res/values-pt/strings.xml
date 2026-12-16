@@ -144,4 +144,8 @@
     <string name="dl_play">Tocar</string>
     <string name="dl_see">Ver baixados</string>
     <string name="dl_this">Baixar este vídeo</string>
+    <string name="playlist_videos">Vídeos da playlist</string>
+    <string name="playlist_playing">Tocando agora</string>
+    <string name="playlist_error">Não foi possível carregar a playlist</string>
+    <string name="playlist_error_hint">Tente de novo em alguns segundos</string>
 </resources>

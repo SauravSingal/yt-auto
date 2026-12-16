@@ -144,4 +144,8 @@
     <string name="dl_play">Abspielen</string>
     <string name="dl_see">Downloads ansehen</string>
     <string name="dl_this">Dieses Video herunterladen</string>
+    <string name="playlist_videos">Videos der Playlist</string>
+    <string name="playlist_playing">Wird gerade abgespielt</string>
+    <string name="playlist_error">Playlist konnte nicht geladen werden</string>
+    <string name="playlist_error_hint">Versuche es in ein paar Sekunden erneut</string>
 </resources>

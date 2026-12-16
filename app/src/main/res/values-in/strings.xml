@@ -144,4 +144,8 @@
     <string name="dl_play">Putar</string>
     <string name="dl_see">Lihat unduhan</string>
     <string name="dl_this">Unduh video ini</string>
+    <string name="playlist_videos">Video playlist</string>
+    <string name="playlist_playing">Sedang diputar</string>
+    <string name="playlist_error">Tidak dapat memuat playlist</string>
+    <string name="playlist_error_hint">Coba lagi dalam beberapa detik</string>
 </resources>

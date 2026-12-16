@@ -83,8 +83,8 @@ T1 → T2 → T3 → T4
 
 **Done when**:
 
-- [ ] The four strings exist in every `values*/strings.xml` that has `go_to`
-- [ ] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
+- [x] The four strings exist in every `values*/strings.xml` that has `go_to`
+- [x] Gate check passes: `./gradlew testDebugUnitTest --rerun assembleDebug`
 
 **Tests**: none
 **Gate**: build
