@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** REDESIGN-01..15 (spec aa-redesign): Android Auto 18.3's redesign, rects measured on the DHU as left, top, right, bottom. */
+/** REDESIGN-01..16 (spec aa-redesign): Android Auto 18.3's redesign, rects measured on the DHU as left, top, right, bottom. */
 class AaRedesignTest {
     @Test
     fun `REDESIGN-10 every car list icon uses the host's default color`() {
@@ -189,5 +189,21 @@ class AaRedesignTest {
         // The timer never shows what the areas hide (the DHU hides the strips first); wide screens keep the areas.
         assertFalse(stripsKept(shown = false, bottomBar = true, pinned = true, recent = true))
         assertTrue(stripsKept(shown = true, bottomBar = false, pinned = false, recent = false))
+    }
+
+    @Test
+    fun `REDESIGN-16 a host that never hides the strips gets them collapsed`() {
+        // Issue #21, Caoa Changan UNI-T: vertical bar, no visible area after a template or a tap.
+        assertFalse(bottomBar(1050, listOf(150, 24, 1761, 1026)))
+        assertTrue(collapses(playing = true, onWatch = true, bottomBar = false, areaMoved = false))
+        // The DHU moves the area when it shows the strips; the bottom bar's host hides them itself; paused or off a video.
+        assertFalse(collapses(playing = true, onWatch = true, bottomBar = false, areaMoved = true))
+        assertFalse(collapses(playing = true, onWatch = true, bottomBar = true, areaMoved = false))
+        assertFalse(collapses(playing = false, onWatch = true, bottomBar = false, areaMoved = false))
+        assertFalse(collapses(playing = true, onWatch = false, bottomBar = false, areaMoved = false))
+        // The title goes with the whole set, and stays while the strips are pinned.
+        assertTrue(stripsOnSilent(collapsed = false, pinned = false))
+        assertFalse(stripsOnSilent(collapsed = true, pinned = false))
+        assertTrue(stripsOnSilent(collapsed = true, pinned = true))
     }
 }

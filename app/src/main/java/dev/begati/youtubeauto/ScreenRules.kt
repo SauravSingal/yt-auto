@@ -83,6 +83,19 @@ internal fun stripsKept(shown: Boolean, bottomBar: Boolean, pinned: Boolean, rec
 // The redesign's bar floats at the bottom (DHU 800x480: 96 of 480), as in redesign.
 internal fun bottomBar(h: Int, widest: List<Int>?) = widest != null && h - widest[3] in h / 10 + 1..h / 3
 
+// Collapsed controls (issue #21, Caoa Changan UNI-T 1785x1050, patch by @dgois100): a host that keeps the strips up
+// for good beside its vertical bar never moves the visible area (~4 min of video in the car). There a playing video
+// untouched for COLLAPSE_AFTER_MS hands the host a single pause instead. Hosts that hide the strips move the area
+// (DHU, at the first show or hide), and the bottom bar's host hides them by itself (Fastback, see stripsKept).
+internal fun collapses(playing: Boolean, onWatch: Boolean, bottomBar: Boolean, areaMoved: Boolean) =
+    playing && onWatch && !bottomBar && !areaMoved
+
+// What the page hears as strips up on such a silent host: the whole set is there unless collapsed, and while pinned.
+internal fun stripsOnSilent(collapsed: Boolean, pinned: Boolean) = !collapsed || pinned
+
+// A playing video untouched this long collapses the car's buttons to a single pause (see collapses).
+internal const val COLLAPSE_AFTER_MS = 8_000L
+
 // How long the host keeps the strips up after a template or a tap (~10 s on the DHU).
 // ponytail: fixed guess of the host's timeout; measure on a car if the title hides before or after its strips
 internal const val STRIPS_MS = 10_000L

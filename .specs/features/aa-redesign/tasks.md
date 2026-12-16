@@ -276,7 +276,7 @@ Proof: walk - DHU m8-1080p with the redesign: page out of the bar and the card, 
 ## Phase Execution Map
 
 ```
-Phase 1:  T1 → T2 → T3 → T4 → T5 → T6
+Phase 1:  T1 → T2 → T3 → T4 → T5 → T6 → T7
 ```
 
 ---
@@ -289,3 +289,15 @@ Phase 1:  T1 → T2 → T3 → T4 → T5 → T6
 - Proof (yt_android15, Cielo, DHU 800x480):
   - Simulated Fastback (temporary build that drops hidden areas): before the fix the title stayed after the strips hid; with it the title hides ~10 s after the video opens and comes back for ~10 s on each tap.
   - Real DHU areas (final build): title hides with the strips while playing; paused, title and strips stay for 30 s.
+
+---
+
+## T7: Collapsed controls on a host that never hides the strips (issue #21)
+
+- What: dgois100's patch (single pause after 8 s untouched while playing, a tap expands), limited by `collapses` to hosts whose visible area never moved on this surface and whose bar is not at the bottom. There the title follows the whole set (`stripsOnSilent`).
+- Where: `ScreenRules.kt` (`collapses`, `stripsOnSilent`, `COLLAPSE_AFTER_MS`), `YoutubeScreen.kt` (`collapse`, `armCollapse`, `expand`, `areaMoved`).
+- Gate: `./gradlew testDebugUnitTest` (REDESIGN-16).
+- Proof:
+  - yt_android15, Cielo, DHU 1280x720 full screen (host keeps the strips): collapses to a single pause ~8 s after the video opens and the title hides. A tap brings the set and the title back, and it collapses again. Paused: full set and title stay.
+  - yt_android15, Cielo, DHU 800x480: no collapse, the strips and title hide together.
+  - youtube_auto_test (old look), DHU 800x480: no collapse, the strips and title hide together. A first try that reset the signal on every template left the title up after the strips hid there; the final signal is per surface.

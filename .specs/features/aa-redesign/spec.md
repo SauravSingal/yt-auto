@@ -125,6 +125,8 @@ HD, pois a barra vai pra vertical, tem que testar".
 13. WHILE the host keeps the app's buttons on screen in the wide layout (DHU 1280x720 full screen) the system SHALL act on every tap as it does today and SHALL show the video's title and progress bar.
 14. WHEN the user taps the page on an HD screen of the redesign while the app's buttons are hidden THEN the system SHALL bring them back without acting on the page, as in criteria 5 and 6.
 
+16. WHILE a video plays untouched for 8 s on a host whose visible area never moved on this surface, and whose bar is not at the bottom, the system SHALL hand the host a single pause button and hide the title and progress bar; a tap, a pause or leaving the video SHALL bring the whole set back (issue #21, Caoa Changan UNI-T 1785x1050: the host keeps the strips beside its vertical bar for good; based on the patch by dgois100, tested by them in the car).
+
 **Independent Test**: no DHU 1280x720 com o redesign: em tela cheia, a página começa depois da coluna de botões e um toque abre o vídeo; com vídeo tocando e o cartão à direita, o vídeo fica entre a barra e o cartão, os botões somem e um toque os traz de volta.
 
 ---
@@ -156,8 +158,9 @@ HD, pois a barra vai pra vertical, tem que testar".
 | REDESIGN-13 | P1: Telas HD (AC 13) | T5 | Done |
 | REDESIGN-14 | P1: Telas HD (AC 14) | T5 | Done |
 | REDESIGN-15 | P1: Botões que somem e voltam (AC 15) | T6 | Done |
+| REDESIGN-16 | P1: Telas HD (AC 16) | T7 | Done |
 
-**Coverage:** 15 total, 15 mapped to tasks, 0 unmapped
+**Coverage:** 16 total, 16 mapped to tasks, 0 unmapped
 
 ---
 

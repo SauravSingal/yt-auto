@@ -60,6 +60,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var areaEverUp = false
     // When the host last showed the strips (see stripsKept).
     private var stripsAt = 0L
+    // Whether the visible area ever moved on this surface (see collapses).
+    private var areaMoved = false
     private val stripsTimeout = Runnable { fitToArea() }
     // On Android Auto's redesign: the last area without the strips (spec aa-redesign, see pageArea).
     private var idle: List<Int>? = null
@@ -304,6 +306,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             hint?.show()
         }
         playing = p
+        // Stopped: the whole set comes back (pinned, spec video-title); playing: the wait to collapse starts over.
+        if (!p && collapsed) { collapsed = false; fitToArea() }
+        armCollapse()
         published = SystemClock.elapsedRealtime()
         session.setPlaybackState(playbackState(p, positionMs, rate))
         invalidate()
@@ -504,10 +509,47 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private fun ActionStrip.Builder.add(a: Action) =
         addAction(if (pin) Action.Builder(a).setFlags(Action.FLAG_IS_PERSISTENT).build() else a)
 
+    // Collapsed controls (see collapses): a single pause instead of the whole set; a tap brings the set back.
+    private var collapsed = false
+    private val collapse = Runnable {
+        val (_, h) = displaySize ?: return@Runnable
+        if (collapsed || !collapses(playing, onWatch, bottomBar(h, widest), areaMoved)) return@Runnable
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) return@Runnable
+        collapsed = true
+        fitToArea() // title and progress bar leave with the buttons
+        invalidate()
+    }
+
+    // (Re)starts the wait before collapsing: on every touch, play and page change.
+    private fun armCollapse() {
+        ui.removeCallbacks(collapse)
+        if (playing && onWatch) ui.postDelayed(collapse, COLLAPSE_AFTER_MS)
+    }
+
+    // The whole set of buttons again; true if they were collapsed.
+    private fun expand(): Boolean {
+        if (!collapsed) return false
+        collapsed = false
+        fitToArea()
+        invalidate()
+        return true
+    }
+
     override fun onGetTemplate(): androidx.car.app.model.Template {
         stripsShown()
         val pinned = stripsPinned(onWatch, playing, carContext.carAppApiLevel)
         if (pinned != pin) { pin = pinned; fitToArea() }
+        if (collapsed && playing && onWatch) {
+            toggleShown = true
+            stripWatch = onWatch
+            // The top strip must keep one action, so the pause stays there alone. A pause in the bottom (map) strip
+            // would leave an empty circle at the top: the host draws the button's background even for a blank icon.
+            return NavigationTemplate.Builder()
+                .setActionStrip(ActionStrip.Builder().addAction(
+                    Action.Builder().setIcon(icon(R.drawable.ic_pause)).setOnClickListener { js(JS_TOGGLE) }.build()
+                ).build())
+                .build()
+        }
         return NavigationTemplate.Builder()
         .setActionStrip(
             ActionStrip.Builder()
@@ -640,6 +682,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                             setNeighbors(false, false)
                         }
                         if (playToggleShown(url, playing) != toggleShown || (videoIdFromUrl(url) != null) != stripWatch) invalidate()
+                        // Off a video the whole set comes back; on another one the wait to collapse starts over.
+                        if (videoIdFromUrl(url) == null) expand()
+                        armCollapse()
                         dropVideoIfGone()
                     }
                 }
@@ -712,6 +757,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         ui.removeCallbacks(endDrag)
         ui.removeCallbacks(lift)
         ui.removeCallbacks(stripsTimeout)
+        ui.removeCallbacks(collapse)
+        collapsed = false
         dragSeeking = null
         drag = null
         hint?.release()
@@ -730,6 +777,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         displaySize = null
         widest = null
         areaEverUp = false
+        areaMoved = false
         idle = null
     }
 
@@ -747,8 +795,10 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     override fun onVisibleAreaChanged(visibleArea: android.graphics.Rect) {
         val before = displaySize?.let { (w, h) -> pageBounds(w, h) }
         val wasHidden = stripsHidden(area, stable)
+        val old = area
         area = visibleArea.run { listOf(left, top, right, bottom) }
         if (wasHidden && !stripsHidden(area, stable)) stripsShown()
+        if (widest != null && area != old) areaMoved = true // widest: an earlier area of this surface (see teardown)
         if (!insideStable(area, stable)) idle = area
         val (w, h) = displaySize ?: return
         widest = widerArea(widest, area) // after the size: an area from before teardown would be forgotten there
@@ -770,7 +820,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         areaEverUp = areaEverUp || byArea
         val onRedesign = stripsKept(stripsShownOnRedesign(area, stable, widest, h), bottomBar(h, widest), pin,
             SystemClock.uptimeMillis() - stripsAt < STRIPS_MS)
-        js(stripsJs(stripsOn(redesign(w, h, widest), !onRedesign, stripsUp(byArea, pin, areaEverUp, pageBounds(w, h) == noCardBounds(w, h)))))
+        val silent = !bottomBar(h, widest) && !areaMoved
+        js(stripsJs(if (silent) stripsOnSilent(collapsed, pin) else stripsOn(redesign(w, h, widest), !onRedesign, stripsUp(byArea, pin, areaEverUp, pageBounds(w, h) == noCardBounds(w, h)))))
         val (l, t, r, b) = pageBounds(w, h)
         for (i in 0 until frame.childCount) {
             frame.getChildAt(i).layoutParams = FrameLayout.LayoutParams(r - l, b - t).apply {
@@ -830,6 +881,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
 
     private fun touched() {
         hint?.dismiss()
+        armCollapse()
     }
 
     // A drag on a video that starts sideways seeks, the WebView's width being the whole video; any other drag scrolls
@@ -939,6 +991,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         if (endCounting) return goHome.run() // the countdown's tap: go now
         // "Sem conexão" shows "Ver baixados": a tap opens the list, whose videos play with no network.
         if (offlineScreen?.visibility == View.VISIBLE) return screenManager.push(DownloadsScreen(carContext, ::goTo))
+        // Collapsed controls: the tap only brings the whole set back, as YouTube's own first tap does.
+        if (expand()) return
         // Android Auto 18.3 (redesign or not) never brings hidden strips back on a tap: a new template does, and the tap
         // stops there. An older host shows them itself; the tap still only shows them.
         if (stripsHidden(area, stable)) return invalidate()
