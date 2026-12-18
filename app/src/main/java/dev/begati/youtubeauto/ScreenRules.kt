@@ -10,6 +10,19 @@ internal fun playToggleShown(url: String, playing: Boolean) = playing || videoId
 internal fun mapStrip(onWatch: Boolean, hasNext: Boolean, hasPlaylist: Boolean = false) =
     if (!onWatch) listOf("goto", "settings") else listOfNotNull("playlist".takeIf { hasPlaylist }, "previous", "next".takeIf { hasNext }, "settings")
 
+// Spec mini-player: on a watch page of YouTube (a download plays from a page of its own) the top strip's Home gives its
+// place to Minimize: the same trip to the start page, with the video kept playing in a corner window.
+internal fun minimizeShown(onWatch: Boolean, offline: Boolean) = onWatch && !offline
+
+// The minimized video's window in the page's [l, t, r, b]: left, top, width, height. 16:9, 38% of the page's width, at
+// the bottom end corner with a 2% margin.
+internal fun miniBounds(l: Int, t: Int, r: Int, b: Int): List<Int> {
+    val w = (r - l) * 38 / 100
+    val h = w * 9 / 16
+    val m = (r - l) * 2 / 100
+    return listOf(r - w - m, b - h - m, w, h)
+}
+
 // The car's strips stay up while a video is stopped (spec video-title); the flag needs Car API 4.
 internal fun stripsPinned(onWatch: Boolean, playing: Boolean, carApi: Int) = onWatch && !playing && carApi >= 4
 
