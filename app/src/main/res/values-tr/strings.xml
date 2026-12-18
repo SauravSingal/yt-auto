@@ -148,4 +148,13 @@
     <string name="playlist_playing">Şimdi oynatılıyor</string>
     <string name="playlist_error">Oynatma listesi yüklenemedi</string>
     <string name="playlist_error_hint">Birkaç saniye sonra tekrar dene</string>
+    <string name="group_downloads">İndirilenler</string>
+    <string name="flag_wifi_only">Yalnızca Wi-Fi ile indir</string>
+    <string name="summary_wifi_only">İndirmeler bir Wi-Fi ağı bekler</string>
+    <string name="dl_waiting_wifi">Wi-Fi bekleniyor</string>
+    <string name="dl_search_hint">Ara veya bağlantı yapıştır</string>
+    <string name="dl_download">İndir</string>
+    <string name="dl_searching">Aranıyor…</string>
+    <string name="dl_search_failed">Arama yapılamadı. Tekrar dene.</string>
+    <string name="dl_search_empty">Video bulunamadı</string>
 </resources>

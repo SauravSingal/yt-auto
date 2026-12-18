@@ -148,4 +148,13 @@
     <string name="playlist_playing">In riproduzione</string>
     <string name="playlist_error">Impossibile caricare la playlist</string>
     <string name="playlist_error_hint">Riprova tra qualche secondo</string>
+    <string name="group_downloads">Download</string>
+    <string name="flag_wifi_only">Scarica solo con Wi-Fi</string>
+    <string name="summary_wifi_only">I download aspettano una rete Wi-Fi</string>
+    <string name="dl_waiting_wifi">In attesa del Wi-Fi</string>
+    <string name="dl_search_hint">Cerca o incolla un link</string>
+    <string name="dl_download">Scarica</string>
+    <string name="dl_searching">Ricerca…</string>
+    <string name="dl_search_failed">Impossibile cercare. Riprova.</string>
+    <string name="dl_search_empty">Nessun video trovato</string>
 </resources>

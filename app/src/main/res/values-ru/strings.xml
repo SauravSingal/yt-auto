@@ -148,4 +148,13 @@
     <string name="playlist_playing">Сейчас играет</string>
     <string name="playlist_error">Не удалось загрузить плейлист</string>
     <string name="playlist_error_hint">Повторите через несколько секунд</string>
+    <string name="group_downloads">Загрузки</string>
+    <string name="flag_wifi_only">Скачивать только по Wi-Fi</string>
+    <string name="summary_wifi_only">Загрузки ждут сеть Wi-Fi</string>
+    <string name="dl_waiting_wifi">Ожидание Wi-Fi</string>
+    <string name="dl_search_hint">Найти или вставить ссылку</string>
+    <string name="dl_download">Скачать</string>
+    <string name="dl_searching">Поиск…</string>
+    <string name="dl_search_failed">Не удалось выполнить поиск. Попробуйте ещё раз.</string>
+    <string name="dl_search_empty">Видео не найдены</string>
 </resources>

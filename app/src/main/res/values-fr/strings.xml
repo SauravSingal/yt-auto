@@ -148,4 +148,13 @@
     <string name="playlist_playing">En cours de lecture</string>
     <string name="playlist_error">Impossible de charger la playlist</string>
     <string name="playlist_error_hint">Réessayez dans quelques secondes</string>
+    <string name="group_downloads">Téléchargements</string>
+    <string name="flag_wifi_only">Télécharger en Wi-Fi uniquement</string>
+    <string name="summary_wifi_only">Les téléchargements attendent un réseau Wi-Fi</string>
+    <string name="dl_waiting_wifi">En attente du Wi-Fi</string>
+    <string name="dl_search_hint">Rechercher ou coller un lien</string>
+    <string name="dl_download">Télécharger</string>
+    <string name="dl_searching">Recherche…</string>
+    <string name="dl_search_failed">Recherche impossible. Réessayez.</string>
+    <string name="dl_search_empty">Aucune vidéo trouvée</string>
 </resources>

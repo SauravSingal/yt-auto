@@ -1,0 +1,26 @@
+package dev.begati.youtubeauto
+
+import java.io.File
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** PD-01..19 (spec phone-download). */
+class PhoneDownloadTest {
+    @Test
+    fun `PD-18 the phone download labels exist in every language`() {
+        val pt = File("src/main/res/values-pt/strings.xml").readText()
+        for ((key, words) in listOf(
+            "group_downloads" to "Downloads", "flag_wifi_only" to "Baixar só no Wi-Fi",
+            "dl_waiting_wifi" to "Aguardando Wi-Fi", "dl_search_hint" to "Buscar ou colar link", "dl_download" to "Baixar",
+            "dl_search_failed" to "Não foi possível buscar. Tente de novo.", "dl_search_empty" to "Nenhum vídeo encontrado",
+        )) assertTrue(key, pt.contains("<string name=\"$key\">$words</string>"))
+        val keys = listOf("group_downloads", "flag_wifi_only", "summary_wifi_only", "dl_waiting_wifi", "dl_search_hint",
+            "dl_download", "dl_searching", "dl_search_failed", "dl_search_empty")
+        val dirs = File("src/main/res").listFiles()!!.filter { it.name.startsWith("values") && File(it, "strings.xml").exists() }
+        assertTrue(dirs.size >= 11)
+        for (dir in dirs) {
+            val s = File(dir, "strings.xml").readText()
+            for (k in keys) assertTrue("${dir.name} $k", Regex("<string name=\"$k\">[^<]+</string>").containsMatchIn(s))
+        }
+    }
+}

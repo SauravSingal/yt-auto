@@ -160,4 +160,13 @@
     <string name="playlist_playing">Playing now</string>
     <string name="playlist_error">Couldn\'t load the playlist</string>
     <string name="playlist_error_hint">Try again in a few seconds</string>
+    <string name="group_downloads">Downloads</string>
+    <string name="flag_wifi_only">Download on Wi-Fi only</string>
+    <string name="summary_wifi_only">Downloads wait for a Wi-Fi network</string>
+    <string name="dl_waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="dl_search_hint">Search or paste a link</string>
+    <string name="dl_download">Download</string>
+    <string name="dl_searching">Searching…</string>
+    <string name="dl_search_failed">Could not search. Try again.</string>
+    <string name="dl_search_empty">No videos found</string>
 </resources>

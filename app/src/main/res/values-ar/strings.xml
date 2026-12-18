@@ -148,4 +148,13 @@
     <string name="playlist_playing">قيد التشغيل الآن</string>
     <string name="playlist_error">تعذّر تحميل قائمة التشغيل</string>
     <string name="playlist_error_hint">حاول مرة أخرى بعد بضع ثوانٍ</string>
+    <string name="group_downloads">التنزيلات</string>
+    <string name="flag_wifi_only">التنزيل عبر Wi-Fi فقط</string>
+    <string name="summary_wifi_only">تنتظر التنزيلات شبكة Wi-Fi</string>
+    <string name="dl_waiting_wifi">في انتظار Wi-Fi</string>
+    <string name="dl_search_hint">ابحث أو الصق رابطًا</string>
+    <string name="dl_download">تنزيل</string>
+    <string name="dl_searching">جارٍ البحث…</string>
+    <string name="dl_search_failed">تعذّر البحث. حاول مرة أخرى.</string>
+    <string name="dl_search_empty">لم يتم العثور على فيديوهات</string>
 </resources>

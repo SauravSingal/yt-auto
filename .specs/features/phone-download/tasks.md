@@ -59,9 +59,9 @@ T5 → T6 → T7
 
 ## Task Breakdown
 
-### T1: Labels in every language
+### T1: Labels in every language ✅
 
-**What**: The new strings: group "Downloads", "Baixar só no Wi-Fi" and its summary, "Aguardando Wi-Fi", "Buscar ou colar link", "Baixar", "Buscando…", "Não foi possível buscar. Tente de novo.", "Nenhum vídeo encontrado", and the empty-list hint pointing at the search, in the 11 languages.
+**What**: The new strings: group "Downloads", "Baixar só no Wi-Fi" and its summary, "Aguardando Wi-Fi", "Buscar ou colar link", "Baixar", "Buscando…", "Não foi possível buscar. Tente de novo.", "Nenhum vídeo encontrado", in the 11 languages.
 **Where**: `app/src/main/res/values*/strings.xml`
 **Depends on**: None
 **Reuses**: `I18nTest` (same keys in every language)
@@ -193,7 +193,7 @@ Proof: walk - emulator: phone > ⋮ > Baixados shows the field with that hint ab
 **C2** - A text with a YouTube video link is queued with no search (PD-02, AC 2)
 Proof: run unit | PD-02 a video link is queued without a search PASSED
 
-**C3** - A link to a video already in Downloads queues nothing and says "Este vídeo já está em Baixados" (PD-03, AC 3)
+**C3** - A link to a video already in Downloads queues nothing and says "Esse vídeo já está nos Baixados" (PD-03, AC 3)
 Proof: run unit | PD-03 a link already in Downloads is refused PASSED
 
 **C4** - A search result carries id, title, channel, duration and thumbnail (PD-04, AC 4)
@@ -248,6 +248,6 @@ Proof: run unit | PD-19 a download waiting for Wi-Fi reads Aguardando Wi-Fi PASS
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** T1 keeps the empty-list hint as it is: it is the car's Downloads hint (`DOWNLOADS_EMPTY`), and the phone screen now shows the search field instead. AC 3 uses the Share message already in the app, "Esse vídeo já está nos Baixados".
 **Dispatched:** none
 **Walked:** not yet

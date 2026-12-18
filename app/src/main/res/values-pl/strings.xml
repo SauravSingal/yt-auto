@@ -148,4 +148,13 @@
     <string name="playlist_playing">Teraz odtwarzane</string>
     <string name="playlist_error">Nie udało się wczytać playlisty</string>
     <string name="playlist_error_hint">Spróbuj ponownie za kilka sekund</string>
+    <string name="group_downloads">Pobrane</string>
+    <string name="flag_wifi_only">Pobieraj tylko przez Wi-Fi</string>
+    <string name="summary_wifi_only">Pobieranie czeka na sieć Wi-Fi</string>
+    <string name="dl_waiting_wifi">Czekam na Wi-Fi</string>
+    <string name="dl_search_hint">Szukaj lub wklej link</string>
+    <string name="dl_download">Pobierz</string>
+    <string name="dl_searching">Szukam…</string>
+    <string name="dl_search_failed">Nie udało się wyszukać. Spróbuj ponownie.</string>
+    <string name="dl_search_empty">Nie znaleziono filmów</string>
 </resources>

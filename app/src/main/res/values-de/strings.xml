@@ -148,4 +148,13 @@
     <string name="playlist_playing">Wird gerade abgespielt</string>
     <string name="playlist_error">Playlist konnte nicht geladen werden</string>
     <string name="playlist_error_hint">Versuche es in ein paar Sekunden erneut</string>
+    <string name="group_downloads">Downloads</string>
+    <string name="flag_wifi_only">Nur über WLAN herunterladen</string>
+    <string name="summary_wifi_only">Downloads warten auf ein WLAN</string>
+    <string name="dl_waiting_wifi">Warte auf WLAN</string>
+    <string name="dl_search_hint">Suchen oder Link einfügen</string>
+    <string name="dl_download">Herunterladen</string>
+    <string name="dl_searching">Suche…</string>
+    <string name="dl_search_failed">Suche fehlgeschlagen. Versuch es noch einmal.</string>
+    <string name="dl_search_empty">Keine Videos gefunden</string>
 </resources>

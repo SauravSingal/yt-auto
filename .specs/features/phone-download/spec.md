@@ -63,7 +63,7 @@ a rede móvel ou só o Wi-Fi, numa configuração do app do celular.
 
 1. WHEN the user opens Downloads on the phone THEN the app SHALL show a text field "Buscar ou colar link" above the list of downloads.
 2. WHEN the user submits text that holds a YouTube video link THEN the app SHALL queue that video, show it in the list as "Na fila", and run no search.
-3. IF the submitted link's video is already in Downloads THEN the app SHALL queue nothing and show "Este vídeo já está em Baixados".
+3. IF the submitted link's video is already in Downloads THEN the app SHALL queue nothing and show "Esse vídeo já está nos Baixados" (the Share message, `dl_already`).
 4. WHEN the user submits text that holds no video link THEN the app SHALL search YouTube and show the first page of videos, each with its thumbnail, title, channel, duration and a "Baixar" button.
 5. The app SHALL leave live streams and premieres out of the results.
 6. WHEN the user taps "Baixar" on a result THEN the app SHALL queue that video and replace the button with the video's state ("Na fila", "Baixando", "Pronto").
