@@ -34,7 +34,7 @@ playlist de novo pelo "Ir para" ou pelo navegador de mídia, e um mix não apare
 | Que listas contam | Toda lista que a página do vídeo traz: playlists, mixes automáticos (RD...), Assistir mais tarde, Curtidos | A página do vídeo já tem os itens, também para mix e playlist privada (medido no DHU em 2026-12-16: mix `RDkJQP7kiw5Fk`, 25 itens com título, canal e o atual marcado) | y - user: "Sim, inclui mixes (Recomendado)" |
 | O que cada linha mostra | Título e canal; o vídeo atual com "Tocando agora" | Lista leve, abre na hora | y - user: "Título e canal (Recomendado)" |
 | Depois de escolher um vídeo | Fecha a lista e as configurações e abre o vídeo na mesma playlist | Volta direto para o que importa | y - user: "Volta para o vídeo (Recomendado)" |
-| Posição da linha nas configurações | Logo depois de "Baixar este vídeo" e antes de "Ir para" | As duas primeiras linhas tratam do vídeo aberto; "Ir para" sai dele | n - default do agente |
+| Posição da linha nas configurações | Logo depois de "Baixar este vídeo"; "Ir para" é a primeira linha | "Ir para" é a linha mais usada; as linhas do vídeo aberto vêm logo abaixo | y - user: "o ir para faz mais sentido ser o primeiro da lista" |
 | Nome da linha e título da lista | Linha "Vídeos da playlist"; a lista tem o título da playlist (o "Mix - ..." de um mix), ou "Vídeos da playlist" quando a página não traz o título | O título diz qual lista é | n - default do agente |
 | Lista maior que o limite do carro | O host corta o fim da lista; quando a lista passa do limite, ela começa no vídeo atual | O motorista abre a lista para escolher o que vem; o atual nunca fica de fora | n - default do agente |
 | Tocar no vídeo que já está tocando | Só fecha as listas; o vídeo continua de onde estava | Recarregar recomeçaria o vídeo | n - default do agente |
@@ -53,7 +53,7 @@ playlist de novo pelo "Ir para" ou pelo navegador de mídia, e um mix não apare
 
 **Acceptance Criteria**:
 
-1. WHILE the car's page is a video inside a list (its URL carries `list=`) the app SHALL show the row "Vídeos da playlist" in the car's settings, right after "Baixar este vídeo" and before "Ir para".
+1. WHILE the car's page is a video inside a list (its URL carries `list=`) the app SHALL show the row "Vídeos da playlist" in the car's settings, right after "Baixar este vídeo", below "Ir para".
 2. WHILE the car's page is not a video inside a list the app SHALL NOT show the row "Vídeos da playlist".
 3. WHEN the driver taps "Vídeos da playlist" THEN the app SHALL show a list with the list's videos in the list's order, each row with the video's title and its channel.
 4. WHEN the driver taps "Vídeos da playlist" THEN the app SHALL title that list with the playlist's title as the page gives it (a mix: "Mix - ..."), or "Vídeos da playlist" when the page gives none.

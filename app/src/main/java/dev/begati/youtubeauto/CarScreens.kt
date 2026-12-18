@@ -20,7 +20,7 @@ import java.net.URL
 
 /** Car settings (CAR_SETTINGS), same values as the phone's Settings menu. [onChanged] re-applies them to the live page.
  *  [tracks]: the video's audio tracks (JS_AUDIO_TRACKS, playing one first), picked through [onTrack]; empty hides the row.
- *  [pageUrl]: the car's page; on a video the top row downloads it (spec offline-download).
+ *  [pageUrl]: the car's page; on a video a row under "Ir para" downloads it (spec offline-download).
  *  [onPlaylist]: reads the page's list and opens it, from the row a video inside a list shows (spec playlist-view). */
 class SettingsScreen(
     ctx: CarContext, private val onGo: (String) -> Unit, private var tracks: List<String> = emptyList(),
@@ -30,6 +30,9 @@ class SettingsScreen(
     override fun onGetTemplate(): ListTemplate {
         val list = ItemList.Builder()
         fun icon(id: Int) = CarIcon.Builder(IconCompat.createWithResource(carContext, id)).setTint(CarColor.DEFAULT).build()
+        // Go to, first: the row used most; Início, Inscrições, Histórico, Playlists (the home icon opens the start page itself).
+        list.addItem(Row.Builder().setTitle(carContext.getString(R.string.go_to)).setImage(icon(R.drawable.ic_video_library)).setBrowsable(true)
+            .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, onGo)) }.build())
         // "Baixar este vídeo": queues the open video as Share > Baixar no YT Auto does, with the same message (DL-25, DL-26).
         if (downloadRowShown(pageUrl)) list.addItem(Row.Builder().setTitle(carContext.getString(R.string.dl_this)).setImage(icon(R.drawable.ic_download))
             .setOnClickListener {
@@ -41,9 +44,6 @@ class SettingsScreen(
         // "Vídeos da playlist": the list the video plays in, read at the tap (PLV-01, PLV-02, PLV-11).
         if (playlistRowShown(pageUrl)) list.addItem(Row.Builder().setTitle(carContext.getString(R.string.playlist_videos))
             .setImage(icon(R.drawable.ic_video_library)).setBrowsable(true).setOnClickListener { onPlaylist() }.build())
-        // Go to: Início, Inscrições, Histórico, Playlists (the home icon opens the start page itself).
-        list.addItem(Row.Builder().setTitle(carContext.getString(R.string.go_to)).setImage(icon(R.drawable.ic_video_library)).setBrowsable(true)
-            .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, onGo)) }.build())
         if (tracks.isNotEmpty()) list.addItem(
             Row.Builder().setTitle(carContext.getString(R.string.audio_track)).addText(tracks[0]).setImage(icon(R.drawable.ic_headphones))
                 .setBrowsable(true).setOnClickListener {
