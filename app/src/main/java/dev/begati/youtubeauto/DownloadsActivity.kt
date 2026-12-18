@@ -113,7 +113,7 @@ class DownloadsActivity : Activity() {
         when (val action = submitAction(text, loadDownloads(this), System.currentTimeMillis())) {
             is Submit.Queue -> {
                 // The rule decided on one read; the store adds it again under its lock, as Share does.
-                val id = action.list.last().id
+                val id = action.id
                 updateDownloads(this) { list -> enqueue(list, id, System.currentTimeMillis()).first }
                 startDownloads(this)
                 field.setQuery("", false) // back to the list, the new row on top (PD-02)

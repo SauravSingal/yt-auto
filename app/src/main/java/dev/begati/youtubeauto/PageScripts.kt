@@ -259,3 +259,38 @@ internal const val JS_ROWS =
     "(()=>{const s=document.scrollingElement;return{p:location.pathname,y:scrollY,m:s.scrollHeight-innerHeight," +
         "r:[...document.querySelectorAll('ytm-rich-item-renderer,ytm-rich-section-renderer')]" +
         ".map(e=>{const b=e.getBoundingClientRect();return[Math.round(b.top+scrollY),Math.round(b.height)]})}})()"
+
+/**
+ * The phone app's download button on each video card (spec phone-download-button), labelled [download] and, once the
+ * video is in Downloads, [done]. Every second it finds each card's ⋮ (Home and playlists, search, channel), keeps the
+ * cards whose thumbnail badge reads a duration (Shorts have none; a live or a premiere shows "AO VIVO" or "Em breve"
+ * there) and are no ad, puts the button before the ⋮ and shows ✓ for the ids `remote.downloaded()` lists. A tap stops there: the card's
+ * link does not run, so nothing opens or goes to the car; `remote.download` queues it or says it is already there.
+ */
+internal fun phoneDownloadJs(download: String, done: String) =
+    "(()=>{if(window.__ytdl)return;window.__ytdl=1;" +
+        "const L=${org.json.JSONObject.quote(download)},D=${org.json.JSONObject.quote(done)};" +
+        "const P='M480,640L280,440l56,-58 104,104v-326h80v326l104,-104 56,58 -200,200ZM240,800q-33,0 -56.5,-23.5T160,720v-120h80v120h480v-120h80v120q0,33 -23.5,56.5T720,800L240,800Z'," +
+        "C='M382,720L154,492l57,-57 171,171 367,-367 57,57 -424,424Z';" +
+        // The page enforces Trusted Types: no innerHTML, the icon is built node by node.
+        "const N='http://www.w3.org/2000/svg',svg=d=>{const s=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path');" +
+        "s.setAttribute('viewBox','0 0 960 960');s.setAttribute('width','24');s.setAttribute('height','24');s.setAttribute('fill','currentColor');" +
+        "p.setAttribute('d',d);s.appendChild(p);return s};" +
+        "const set=(b,on)=>{if(b.dataset.on===String(on))return;b.dataset.on=on;b.replaceChildren(svg(on?C:P));b.setAttribute('aria-label',on?D:L)};" +
+        "const stop=e=>{e.stopPropagation();e.stopImmediatePropagation()};" +
+        "const scan=()=>{const ids=new Set(remote.downloaded().split(','));" +
+        "document.querySelectorAll('.ytLockupMetadataViewModelMenuButton,.media-item-menu,.YtmCompactMediaItemMenu').forEach(m=>{" +
+        "const c=m.closest('yt-lockup-view-model,ytm-media-item,ytm-compact-video-renderer');if(!c||c.closest('ad-slot-renderer'))return;" +
+        "const a=c.querySelector('a[href*=\"/watch?v=\"]'),id=a&&(a.getAttribute('href').match(/[?&]v=([\\w-]{11})/)||[])[1];" +
+        "const timed=[...c.querySelectorAll('badge-shape')].some(s=>/^\\d+(:\\d\\d)+\$/.test(s.textContent.trim()));" +
+        "let b=m.previousElementSibling;if(!(b&&b.classList.contains('yta-dl'))){if(!id||!timed)return;" +
+        "b=document.createElement('button');b.className='yta-dl';" +
+        "b.style.cssText='flex:none;width:48px;height:48px;padding:12px;margin:0;border:0;background:none;display:flex;align-items:center;justify-content:center';" +
+        "b.addEventListener('click',e=>{e.preventDefault();stop(e);if(remote.download(b.dataset.url))set(b,true)},true);m.before(b);" +
+        // Home's ⋮ floats in the corner (absolute): the button floats beside it, centred on it, and the title makes room.
+        "const s=getComputedStyle(m);if(s.position==='absolute'){const t=m.previousElementSibling&&m.previousElementSibling.previousElementSibling;" +
+        "Object.assign(b.style,{position:'absolute',top:(parseFloat(s.top)||0)+(m.offsetHeight-48)/2+'px',right:(parseFloat(s.right)||0)+m.offsetWidth+'px'});" +
+        "if(t)t.style.paddingRight=(parseFloat(getComputedStyle(t).paddingRight)||0)+48+'px'}}" +
+        "if(!id||!timed){b.remove();return}" +
+        "b.dataset.url=a.getAttribute('href');b.style.color=getComputedStyle(m.querySelector('button')||m).color;set(b,ids.has(id))})};" +
+        "scan();setInterval(scan,1000)})()"

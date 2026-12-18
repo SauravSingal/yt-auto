@@ -29,7 +29,7 @@ internal fun durationText(seconds: Long) = when {
 /** What the field's search key does with its text. */
 internal sealed interface Submit {
     /** A link: [list] with its video queued, for updateDownloads (PD-02). */
-    data class Queue(val list: List<Download>) : Submit
+    data class Queue(val list: List<Download>, val id: String) : Submit
     /** A link to a video already in Downloads: nothing changes, "Esse vídeo já está nos Baixados" (PD-03). */
     data object Already : Submit
     /** Anything else: a search for [query] (PD-04). */
@@ -43,7 +43,7 @@ internal fun submitAction(text: String, list: List<Download>, now: Long): Submit
     val id = sharedVideoId(text) ?: sharedVideoId("https://" + text.trim().replace(Regex("^(?i)https?://"), ""))
     if (id == null) return text.trim().let { if (it.isEmpty()) Submit.Nothing else Submit.Search(it) }
     val (after, enqueued) = enqueue(list, id, now)
-    return if (enqueued) Submit.Queue(after) else Submit.Already
+    return if (enqueued) Submit.Queue(after, id) else Submit.Already
 }
 
 /** The text in a result's button place: null for "Baixar", else the state of the video in Downloads (PD-06, PD-07). */
@@ -57,5 +57,5 @@ internal fun downloadedIds(list: List<Download>) = list.filter { it.state != Sta
 internal fun cardTap(url: String, list: List<Download>, now: Long): Submit {
     val id = videoIdFromUrl(url) ?: return Submit.Nothing
     val (after, enqueued) = enqueue(list, id, now)
-    return if (enqueued) Submit.Queue(after) else Submit.Already
+    return if (enqueued) Submit.Queue(after, id) else Submit.Already
 }

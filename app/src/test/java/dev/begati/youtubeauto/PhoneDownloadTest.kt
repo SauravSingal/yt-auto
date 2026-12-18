@@ -115,8 +115,9 @@ class PhoneDownloadTest {
         for (state in listOf(State.QUEUED, State.RUNNING, State.DONE))
             assertEquals(state.name, Submit.Already, submitAction("https://youtu.be/$a", listOf(Download(a, state = state)), 9))
         assertEquals("Esse vídeo já está nos Baixados", pt(R.string.dl_already))
-        // A failed one is a new try, as on Share.
-        assertTrue(submitAction("https://youtu.be/$a", listOf(Download(a, state = State.FAILED)), 9) is Submit.Queue)
+        // A failed one is a new try, as on Share, and the action names it even when it is not the last row.
+        val retried = submitAction("https://youtu.be/$a", listOf(Download(a, state = State.FAILED), Download(b, state = State.DONE)), 9) as Submit.Queue
+        assertEquals(a, retried.id)
     }
 
     private fun item(id: String, type: StreamType = StreamType.VIDEO_STREAM, seconds: Long = 252, avail: ContentAvailability = ContentAvailability.AVAILABLE) =

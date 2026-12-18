@@ -22,6 +22,7 @@ class PhoneDownloadButtonTest {
     fun `PDB-02 a tap queues the card's video`() {
         val r = cardTap("/watch?v=$a&pp=ugUEEgJlbg%3D%3D", listOf(Download(b, addedAt = 1)), now = 7) as Submit.Queue
         assertEquals(listOf(b, a), r.list.map { it.id })
+        assertEquals(a, r.id)
         assertEquals(State.QUEUED, r.list.last().state)
         assertEquals(7, r.list.last().addedAt)
         assertTrue(cardTap("https://m.youtube.com/watch?v=$a&list=PL1", emptyList(), 1) is Submit.Queue)
@@ -37,11 +38,12 @@ class PhoneDownloadButtonTest {
 
     @Test
     fun `PDB-07 a failed video shows the button and queues again`() {
-        val failed = listOf(Download(a, state = State.FAILED, error = "x", addedAt = 1))
+        val failed = listOf(Download(a, state = State.FAILED, error = "x", addedAt = 1), Download(b, state = State.DONE, addedAt = 2))
         assertTrue(a !in downloadedIds(failed))
         val r = cardTap("/watch?v=$a", failed, 9) as Submit.Queue
-        assertEquals(State.QUEUED, r.list.single().state)
-        assertEquals(9, r.list.single().addedAt)
+        assertEquals(a, r.id) // the failed one, not the last row
+        assertEquals(State.QUEUED, r.list.first().state)
+        assertEquals(9, r.list.first().addedAt)
     }
 
     @Test

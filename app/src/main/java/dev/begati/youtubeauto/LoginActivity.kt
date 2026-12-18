@@ -100,6 +100,7 @@ class LoginActivity : Activity() {
         val retrying = object : OfflineRetry(this, offline) {
             override fun onLoaded(view: WebView) {
                 view.evaluateJavascript(PHONE_JS, null)
+                view.evaluateJavascript(phoneDownloadJs(getString(R.string.dl_download), getString(R.string.dl_already)), null)
                 checkSignIn()
             }
 
@@ -129,6 +130,27 @@ class LoginActivity : Activity() {
                             }
                             car.transportControls.playFromMediaId(id, null)
                         }
+                        return true
+                    }
+
+
+                    /** The ids a card shows with ✓, comma-joined (spec phone-download-button, PDB-03). */
+                    @JavascriptInterface
+                    fun downloaded(): String = downloadedIds(loadDownloads(this@LoginActivity)).joinToString(",")
+
+                    /** A card's download button: queues [url]'s video; true when it is now in Downloads (PDB-02, PDB-04). */
+                    @JavascriptInterface
+                    fun download(url: String): Boolean {
+                        val ctx = this@LoginActivity
+                        val action = cardTap(url, loadDownloads(ctx), System.currentTimeMillis())
+                        if (action is Submit.Queue) {
+                            // The rule decided on one read; the store adds it again under its lock, as Share does.
+                            val id = action.id
+                            updateDownloads(ctx) { list -> enqueue(list, id, System.currentTimeMillis()).first }
+                            startDownloads(ctx)
+                        }
+                        val said = when (action) { is Submit.Queue -> R.string.dl_added; Submit.Already -> R.string.dl_already; else -> return false }
+                        runOnUiThread { android.widget.Toast.makeText(ctx, said, android.widget.Toast.LENGTH_SHORT).show() }
                         return true
                     }
                 }, "remote")
