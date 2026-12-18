@@ -59,6 +59,7 @@ internal val FLAGS = listOf(
     Flag("captions", R.string.flag_captions, default = false),
     Flag("navOverlay", R.string.flag_nav_overlay), // needs notification access, asked on the phone (see Prefs)
     Flag("resumeOnReconnect", R.string.flag_resume_on_reconnect, default = false), // spec reconnect-resume
+    Flag("wifiOnly", R.string.flag_wifi_only, default = false), // spec phone-download; phone only, not in CAR_SETTINGS
 )
 
 // Car settings (setting key, icon), in order: only what a driver changes while watching; the rest is on the phone.
@@ -76,6 +77,7 @@ internal val PHONE_GROUPS = listOf(
     R.string.group_playback to listOf("quality", "speed", "aspect", "captions", "fullscreen", "autoplay"),
     R.string.group_ads to listOf("skipAds", "sponsorBlock"),
     R.string.group_car to listOf("audioWhileMoving", "background", "navOverlay", "home", "resumeOnReconnect", "textZoom"),
+    R.string.group_downloads to listOf("wifiOnly"),
 )
 // Phone settings row icon per setting key.
 internal val SETTING_ICONS = mapOf(
@@ -84,6 +86,7 @@ internal val SETTING_ICONS = mapOf(
     "sponsorBlock" to R.drawable.ic_fast_forward, "audioWhileMoving" to R.drawable.ic_headphones,
     "background" to R.drawable.ic_picture_in_picture_alt, "home" to R.drawable.ic_home, "textZoom" to R.drawable.ic_format_size,
     "navOverlay" to R.drawable.ic_navigation, "resumeOnReconnect" to R.drawable.ic_history,
+    "wifiOnly" to R.drawable.ic_download,
 )
 // Summary shown under each phone switch: what it does, in the driver's words.
 internal val SWITCH_SUMMARIES = mapOf(
@@ -92,6 +95,7 @@ internal val SWITCH_SUMMARIES = mapOf(
     "autoplay" to R.string.summary_autoplay,
     "background" to R.string.summary_background, "captions" to R.string.summary_captions,
     "navOverlay" to R.string.summary_nav_overlay, "resumeOnReconnect" to R.string.summary_resume_on_reconnect,
+    "wifiOnly" to R.string.summary_wifi_only,
 )
 
 // Label of option [key] of [c], in the device's language.

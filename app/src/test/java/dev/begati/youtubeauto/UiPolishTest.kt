@@ -65,6 +65,8 @@ class UiPolishTest {
                 R.string.group_ads to listOf("skipAds", "sponsorBlock"),
                 // No carro: Só áudio, Tocar com outro app na tela, Página inicial, Continuar vídeo ao reconectar, Tamanho do texto
                 R.string.group_car to listOf("audioWhileMoving", "background", "navOverlay", "home", "resumeOnReconnect", "textZoom"),
+                // Downloads: Baixar só no Wi-Fi (spec phone-download)
+                R.string.group_downloads to listOf("wifiOnly"),
             ),
             PHONE_GROUPS,
         )
@@ -79,6 +81,7 @@ class UiPolishTest {
             "background" to R.drawable.ic_picture_in_picture_alt, "home" to R.drawable.ic_home,
             "textZoom" to R.drawable.ic_format_size, "navOverlay" to R.drawable.ic_navigation,
             "resumeOnReconnect" to R.drawable.ic_history, "autoplay" to R.drawable.ic_skip_next,
+            "wifiOnly" to R.drawable.ic_download,
         )
         PHONE_GROUPS.flatMap { it.second }.forEach { key -> assertEquals(key, expected[key], SETTING_ICONS[key]) }
         assertEquals(expected.keys, PHONE_GROUPS.flatMap { it.second }.toSet())
@@ -96,6 +99,7 @@ class UiPolishTest {
             "navOverlay" to R.string.summary_nav_overlay, // Mostra a próxima curva do Waze ou do Google Maps na tela do carro
             "resumeOnReconnect" to R.string.summary_resume_on_reconnect, // Ao ligar o carro de novo, volta no vídeo de onde parou...
             "autoplay" to R.string.summary_autoplay, // Toca o próximo vídeo sugerido pelo YouTube quando um vídeo termina
+            "wifiOnly" to R.string.summary_wifi_only, // Os downloads esperam uma rede Wi-Fi
         )
         assertEquals(expected.keys, FLAGS.map { it.key }.toSet())
         FLAGS.forEach { f -> assertEquals(f.key, expected[f.key], SWITCH_SUMMARIES[f.key]) }
@@ -121,7 +125,7 @@ class UiPolishTest {
             mapOf(
                 "skipAds" to true, "sponsorBlock" to true, "audioWhileMoving" to false,
                 "fullscreen" to true, "background" to true, "captions" to false, "navOverlay" to true,
-                "resumeOnReconnect" to false, "autoplay" to true,
+                "resumeOnReconnect" to false, "autoplay" to true, "wifiOnly" to false,
             ),
             FLAGS.associate { it.key to it.default },
         )

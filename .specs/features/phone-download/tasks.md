@@ -77,7 +77,7 @@ T5 → T6 → T7
 
 ---
 
-### T2: Wi-Fi only setting
+### T2: Wi-Fi only setting ✅
 
 **What**: `Flag("wifiOnly", default = false)` in `FLAGS`, a `group_downloads` entry after `group_car` in `PHONE_GROUPS`, its icon in `SETTING_ICONS`; not in `CAR_SETTINGS`.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/Settings.kt`

@@ -1,6 +1,8 @@
 package dev.begati.youtubeauto
 
 import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -22,5 +24,22 @@ class PhoneDownloadTest {
             val s = File(dir, "strings.xml").readText()
             for (k in keys) assertTrue("${dir.name} $k", Regex("<string name=\"$k\">[^<]+</string>").containsMatchIn(s))
         }
+    }
+
+    @Test
+    fun `PD-11 the Wi-Fi only switch is off in a Downloads group after the car group`() {
+        val flag = FLAGS.single { it.key == "wifiOnly" }
+        assertEquals(R.string.flag_wifi_only, flag.title)
+        assertFalse(flag.default)
+        val groups = PHONE_GROUPS.map { it.first }
+        assertEquals(groups.indexOf(R.string.group_car) + 1, groups.indexOf(R.string.group_downloads))
+        assertEquals(listOf("wifiOnly"), PHONE_GROUPS.single { it.first == R.string.group_downloads }.second)
+        assertEquals(R.string.summary_wifi_only, SWITCH_SUMMARIES["wifiOnly"])
+        assertTrue("wifiOnly" in SETTING_ICONS)
+    }
+
+    @Test
+    fun `PD-12 the car settings leave out Wi-Fi only`() {
+        assertFalse(CAR_SETTINGS.any { it.first == "wifiOnly" })
     }
 }
