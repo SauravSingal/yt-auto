@@ -1,6 +1,6 @@
 # playlist-button proofs
 
-**HEAD**: df27819
+**HEAD**: 3ca09ca
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 8 pass, 0 fail
