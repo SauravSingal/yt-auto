@@ -118,7 +118,7 @@ class DownloadService : Service() {
             val need = 2 * (lens[0] + lens[1]) - v.length() - a.length()
             if (downloadsDir(this).usableSpace < need) throw IOException("ENOSPC (free space)")
             var lastPct = -1
-            var refreshed = false
+            var refreshes = 0
             for ((i, part) in listOf(v, a).withIndex()) {
                 while (true) {
                     try {
@@ -137,9 +137,10 @@ class DownloadService : Service() {
                         }
                         break
                     } catch (e: LinkExpired) {
-                        // The links expire after some hours: new ones once, then resume at the same byte.
-                        if (refreshed) throw e
-                        refreshed = true
+                        // The links expire after some hours, and YouTube refuses a fresh one now and then: new links
+                        // up to 3 times, a few seconds apart, then resume at the same byte.
+                        if (refreshes == 3) throw e
+                        Thread.sleep(3_000L * ++refreshes)
                         info = online(id) { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
                         streamsOf(info).let { video = it.first; audio = it.second }
                     }
