@@ -426,6 +426,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: PlaylistButtonTest.kt:21 C2 (car)
 - last seen: 2026-12-18T10:52:47Z
 
+### L-070 - A gate in a service loop needs a walk or an end-to-end proof; a unit test of its one-line rule does not show the wait, the label or the notification.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `android/service` · harmful: 0
+- features: phone-download
+- evidence: C14 (android/service)
+- last seen: 2026-12-18T14:53:48Z
+
+### L-071 - Every error state of a screen needs a walk step that recovers from it (retry after a failure, Back on the error), not only one that shows it.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `android/ui` · harmful: 0
+- features: phone-download
+- evidence: DownloadsActivity.kt:search (android/ui)
+- last seen: 2026-12-18T14:53:48Z
+
+### L-072 - A persisted status flag must be cleared on every exit path, on process restart and on retry; test the stored list, not only the label.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `android/persistence` · harmful: 0
+- features: phone-download
+- evidence: DownloadService.kt:awaitAllowed (android/persistence)
+- last seen: 2026-12-18T14:53:48Z
+
+### L-073 - A field where people type links by hand must accept them without a scheme; a Share-style parser that needs https:// is too strict.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `android/input` · harmful: 0
+- features: phone-download
+- evidence: PD-02 (android/input)
+- last seen: 2026-12-18T14:53:48Z
+
+### L-074 - NewPipe search throws NothingFoundException for an empty page; map it to no results, not to a failed search.
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `newpipe` · harmful: 0
+- features: phone-download
+- evidence: Extract.kt:searchVideos (newpipe)
+- last seen: 2026-12-18T14:53:48Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

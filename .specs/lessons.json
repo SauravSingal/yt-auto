@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 70,
+  "next_id": 75,
   "lessons": [
     {
       "id": "L-001",
@@ -1248,6 +1248,96 @@
       ],
       "created": "2026-12-18T10:52:47Z",
       "last_seen": "2026-12-18T10:52:47Z"
+    },
+    {
+      "id": "L-070",
+      "key": "weak_test::a gate in a service loop needs a walk or an end to end proof a unit test of its one line rule does not show the wait the label or the notification",
+      "text": "A gate in a service loop needs a walk or an end-to-end proof; a unit test of its one-line rule does not show the wait, the label or the notification.",
+      "signal": "weak_test",
+      "scope": "android/service",
+      "status": "candidate",
+      "features": [
+        "phone-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C14 (android/service)"
+      ],
+      "created": "2026-12-18T14:53:48Z",
+      "last_seen": "2026-12-18T14:53:48Z"
+    },
+    {
+      "id": "L-071",
+      "key": "ac_gap::every error state of a screen needs a walk step that recovers from it retry after a failure back on the error not only one that shows it",
+      "text": "Every error state of a screen needs a walk step that recovers from it (retry after a failure, Back on the error), not only one that shows it.",
+      "signal": "ac_gap",
+      "scope": "android/ui",
+      "status": "candidate",
+      "features": [
+        "phone-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "DownloadsActivity.kt:search (android/ui)"
+      ],
+      "created": "2026-12-18T14:53:48Z",
+      "last_seen": "2026-12-18T14:53:48Z"
+    },
+    {
+      "id": "L-072",
+      "key": "ac_gap::a persisted status flag must be cleared on every exit path on process restart and on retry test the stored list not only the label",
+      "text": "A persisted status flag must be cleared on every exit path, on process restart and on retry; test the stored list, not only the label.",
+      "signal": "ac_gap",
+      "scope": "android/persistence",
+      "status": "candidate",
+      "features": [
+        "phone-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "DownloadService.kt:awaitAllowed (android/persistence)"
+      ],
+      "created": "2026-12-18T14:53:48Z",
+      "last_seen": "2026-12-18T14:53:48Z"
+    },
+    {
+      "id": "L-073",
+      "key": "spec_precision_gap::a field where people type links by hand must accept them without a scheme a share style parser that needs https is too strict",
+      "text": "A field where people type links by hand must accept them without a scheme; a Share-style parser that needs https:// is too strict.",
+      "signal": "spec_precision_gap",
+      "scope": "android/input",
+      "status": "candidate",
+      "features": [
+        "phone-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PD-02 (android/input)"
+      ],
+      "created": "2026-12-18T14:53:48Z",
+      "last_seen": "2026-12-18T14:53:48Z"
+    },
+    {
+      "id": "L-074",
+      "key": "gate_fail::newpipe search throws nothingfoundexception for an empty page map it to no results not to a failed search",
+      "text": "NewPipe search throws NothingFoundException for an empty page; map it to no results, not to a failed search.",
+      "signal": "gate_fail",
+      "scope": "newpipe",
+      "status": "candidate",
+      "features": [
+        "phone-download"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "Extract.kt:searchVideos (newpipe)"
+      ],
+      "created": "2026-12-18T14:53:48Z",
+      "last_seen": "2026-12-18T14:53:48Z"
     }
   ]
 }
