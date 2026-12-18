@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 68,
+  "next_id": 70,
   "lessons": [
     {
       "id": "L-001",
@@ -1212,6 +1212,42 @@
       ],
       "created": "2026-12-16T19:06:29Z",
       "last_seen": "2026-12-16T19:06:29Z"
+    },
+    {
+      "id": "L-068",
+      "key": "ac_gap::when a rule widens from an edge case to every case over the limit always re probe the inputs the old guard hid such as a repeated item",
+      "text": "When a rule widens from an edge case to every case (over the limit -> always), re-probe the inputs the old guard hid, such as a repeated item.",
+      "signal": "ac_gap",
+      "scope": "car",
+      "status": "candidate",
+      "features": [
+        "playlist-button"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "Playlist.kt:44 PLB-06 (car)"
+      ],
+      "created": "2026-12-18T10:52:47Z",
+      "last_seen": "2026-12-18T10:52:47Z"
+    },
+    {
+      "id": "L-069",
+      "key": "weak_test::a test for a url driven rule derives the flag from the url with the app s own helper instead of passing the flag in",
+      "text": "A test for a URL-driven rule derives the flag from the URL with the app's own helper instead of passing the flag in.",
+      "signal": "weak_test",
+      "scope": "car",
+      "status": "candidate",
+      "features": [
+        "playlist-button"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PlaylistButtonTest.kt:21 C2 (car)"
+      ],
+      "created": "2026-12-18T10:52:47Z",
+      "last_seen": "2026-12-18T10:52:47Z"
     }
   ]
 }

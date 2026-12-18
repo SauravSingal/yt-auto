@@ -414,6 +414,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: PLV-05 / Playlist.kt parsePlaylistPanel (webview)
 - last seen: 2026-12-16T19:06:29Z
 
+### L-068 - When a rule widens from an edge case to every case (over the limit -> always), re-probe the inputs the old guard hid, such as a repeated item.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `car` · harmful: 0
+- features: playlist-button
+- evidence: Playlist.kt:44 PLB-06 (car)
+- last seen: 2026-12-18T10:52:47Z
+
+### L-069 - A test for a URL-driven rule derives the flag from the URL with the app's own helper instead of passing the flag in.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `car` · harmful: 0
+- features: playlist-button
+- evidence: PlaylistButtonTest.kt:21 C2 (car)
+- last seen: 2026-12-18T10:52:47Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
