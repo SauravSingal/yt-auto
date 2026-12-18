@@ -51,6 +51,8 @@ internal fun startDownloads(ctx: Context) {
  */
 class DownloadService : Service() {
     private class Cancelled : Exception()
+    /** "Baixar só no Wi-Fi" is on and the network is not Wi-Fi any more: online() waits for Wi-Fi (PD-16). */
+    private class WifiLost : IOException("not on Wi-Fi")
 
     private var worker: Thread? = null
     private var lastStart = 0
@@ -94,6 +96,7 @@ class DownloadService : Service() {
     private fun runOne(d: Download) {
         val id = d.id
         try {
+            awaitAllowed(id) // queued, it waits here while "Baixar só no Wi-Fi" holds it back (PD-14)
             set(id) { it.copy(state = State.RUNNING, progress = 0) }
             nm.cancel(id, NOTICE) // a notice from an earlier try ("Sem espaço para baixar") is old news now
             var info = online(id) { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
@@ -115,6 +118,7 @@ class DownloadService : Service() {
                         val url = if (i == 0) video.content else audio.content
                         online(id) {
                             fetch(url, part) { have, total ->
+                                if (!allowed()) throw WifiLost() // checked every 64 KB: no byte goes over mobile data
                                 lens[i] = total
                                 val done = (if (i == 0) have else v.length() + have)
                                 val pct = (done * 100 / maxOf(1, lens[0] + lens[1])).toInt().coerceIn(0, 99)
@@ -219,15 +223,41 @@ class DownloadService : Service() {
      */
     private fun <T> online(id: String, block: () -> T): T {
         while (true) {
+            awaitAllowed(id)
             try {
                 return block()
             } catch (e: Exception) {
+                if (e is WifiLost) continue // awaitAllowed waits for Wi-Fi; the .part files keep what came
                 if (!waitable(e)) throw e
                 nm.notify(NOTE, note(getString(R.string.dl_waiting), null, -1))
                 if (hasInternet()) Thread.sleep(20_000) else waitForInternet()
                 if (loadDownloads(this).none { it.id == id }) throw Cancelled()
             }
         }
+    }
+
+    /** Whether "Baixar só no Wi-Fi" lets a download use the network now (PD-13, PD-14). */
+    private fun allowed() = downloadAllowed(flag(this, "wifiOnly"), onWifi())
+
+    private fun onWifi() = cm.getNetworkCapabilities(cm.activeNetwork)?.let {
+        (it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || it.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) &&
+            it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    } == true
+
+    /**
+     * Blocks while "Baixar só no Wi-Fi" holds download [id] back: the row and the notification say "Aguardando Wi-Fi"
+     * until Wi-Fi with internet comes or the switch turns off (PD-14, PD-15, PD-17). Deleted meanwhile, it stops.
+     * ponytail: polls every 2 s (network, switch and list in one check); callbacks if the battery ever shows it.
+     */
+    private fun awaitAllowed(id: String) {
+        if (allowed()) return
+        set(id) { it.copy(waitingWifi = true) }
+        nm.notify(NOTE, note(getString(R.string.dl_waiting_wifi), null, -1))
+        while (!allowed()) {
+            Thread.sleep(2_000)
+            if (loadDownloads(this).none { it.id == id }) throw Cancelled()
+        }
+        set(id) { it.copy(waitingWifi = false) }
     }
 
     private fun hasInternet() =

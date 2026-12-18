@@ -131,7 +131,7 @@ T5 → T6 → T7
 
 ---
 
-### T5: Download service waits for Wi-Fi
+### T5: Download service waits for Wi-Fi ✅
 
 **What**: Before each queued item and each chunk, `DownloadService` checks `downloadAllowed`; when not allowed it shows "Aguardando Wi-Fi", marks the item waiting, and blocks until a Wi-Fi network with internet is the default or the switch turns off, then resumes from the `.part` files.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/DownloadService.kt`
@@ -250,4 +250,4 @@ Proof: run unit | PD-19 a download waiting for Wi-Fi reads Aguardando Wi-Fi PASS
 
 **Settled mid-build:** T1 keeps the empty-list hint as it is: it is the car's Downloads hint (`DOWNLOADS_EMPTY`), and the phone screen now shows the search field instead. AC 3 uses the Share message already in the app, "Esse vídeo já está nos Baixados".
 **Dispatched:** none
-**Walked:** not yet
+**Walked:** 2026-12-18, orchestrator, AVD `youtube_auto_test` (Wi-Fi "AndroidWifi" + cellular), debug build after T5 (`./gradlew installDebug`). Settings > Downloads > "Baixar só no Wi-Fi" turned on by a tap (`walk/c11-settings-wifi-only.png`). `svc wifi disable` (default network: cellular), Share > "Baixar no YT Auto" on `youtu.be/jNQXAC9IVRw`: the list held it QUEUED with waitingWifi, the notification read "Aguardando Wi-Fi" (`walk/c14-notification-waiting.png`); `svc wifi enable`: RUNNING within 6 s, DONE at 12 s, no tap (C15). `LXb3EKWsInQ` (Costa Rica 4K) at 5%: `svc wifi disable`; `video.part` stayed at 6,176,736 bytes for 18 s, row RUNNING waitingWifi; `svc wifi enable`: from 6,176,736 it grew to 44,220,080 in 16 s (resume from the saved bytes, C16). Wi-Fi off again: 44,916,400 held still; Downloads row read "45 MB · Aguardando Wi-Fi" (`walk/c19-row-waiting.png`); the switch turned off in Settings: the part grew to 94,223,120 and the audio part started on cellular within 8 s (C17).
