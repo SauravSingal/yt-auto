@@ -113,7 +113,7 @@ T5 → T6 → T7
 
 ---
 
-### T4: Search and submit rules
+### T4: Search and submit rules ✅
 
 **What**: `SearchResult`, `searchResults(items)` (from NewPipe's `StreamInfoItem`s, live and upcoming dropped), `submitAction(text, downloads)` (Queue / Already / Search), and `resultState(id, downloads)` ("Baixar" or the download's state).
 **Where**: `app/src/main/java/dev/begati/youtubeauto/PhoneSearch.kt`
