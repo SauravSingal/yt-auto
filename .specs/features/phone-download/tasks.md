@@ -149,7 +149,7 @@ T5 → T6 → T7
 
 ---
 
-### T6: Search field and results on Downloads
+### T6: Search field and results on Downloads ✅
 
 **What**: Inline `SearchView` on top of Downloads; submit runs `submitAction`; a search runs on a worker thread and swaps the list for result rows (thumbnail, title, "Canal · 4:12", "Baixar" or state); header shows "Buscando…", the error or "Nenhum vídeo encontrado"; clearing the field or Back with results brings the list back.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/DownloadsActivity.kt`
@@ -167,7 +167,7 @@ T5 → T6 → T7
 
 ---
 
-### T7: Search through NewPipe
+### T7: Search through NewPipe ✅
 
 **What**: `searchVideos(query)`: `ServiceList.YouTube.getSearchExtractor(query, listOf(VIDEOS), "")`, first page, mapped by `searchResults`.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/Extract.kt`
@@ -248,6 +248,6 @@ Proof: run unit | PD-19 a download waiting for Wi-Fi reads Aguardando Wi-Fi PASS
 
 ## Handoff
 
-**Settled mid-build:** T1 keeps the empty-list hint as it is: it is the car's Downloads hint (`DOWNLOADS_EMPTY`), and the phone screen now shows the search field instead. AC 3 uses the Share message already in the app, "Esse vídeo já está nos Baixados".
+**Settled mid-build:** T1 keeps the empty-list hint as it is: it is the car's Downloads hint (`DOWNLOADS_EMPTY`), and the phone screen now shows the search field instead. AC 3 uses the Share message already in the app, "Esse vídeo já está nos Baixados". T7 was committed before T6: the screen calls `searchVideos`, so T6 does not build without it. The walk found NewPipe throwing `NothingFoundException` for a page with no videos; T7 maps it to an empty page (PD-09).
 **Dispatched:** none
-**Walked:** 2026-12-18, orchestrator, AVD `youtube_auto_test` (Wi-Fi "AndroidWifi" + cellular), debug build after T5 (`./gradlew installDebug`). Settings > Downloads > "Baixar só no Wi-Fi" turned on by a tap (`walk/c11-settings-wifi-only.png`). `svc wifi disable` (default network: cellular), Share > "Baixar no YT Auto" on `youtu.be/jNQXAC9IVRw`: the list held it QUEUED with waitingWifi, the notification read "Aguardando Wi-Fi" (`walk/c14-notification-waiting.png`); `svc wifi enable`: RUNNING within 6 s, DONE at 12 s, no tap (C15). `LXb3EKWsInQ` (Costa Rica 4K) at 5%: `svc wifi disable`; `video.part` stayed at 6,176,736 bytes for 18 s, row RUNNING waitingWifi; `svc wifi enable`: from 6,176,736 it grew to 44,220,080 in 16 s (resume from the saved bytes, C16). Wi-Fi off again: 44,916,400 held still; Downloads row read "45 MB · Aguardando Wi-Fi" (`walk/c19-row-waiting.png`); the switch turned off in Settings: the part grew to 94,223,120 and the audio part started on cellular within 8 s (C17).
+**Walked:** 2026-12-18, orchestrator, AVD `youtube_auto_test` (Wi-Fi "AndroidWifi" + cellular), debug build after T5 (`./gradlew installDebug`). Settings > Downloads > "Baixar só no Wi-Fi" turned on by a tap (`walk/c11-settings-wifi-only.png`). `svc wifi disable` (default network: cellular), Share > "Baixar no YT Auto" on `youtu.be/jNQXAC9IVRw`: the list held it QUEUED with waitingWifi, the notification read "Aguardando Wi-Fi" (`walk/c14-notification-waiting.png`); `svc wifi enable`: RUNNING within 6 s, DONE at 12 s, no tap (C15). `LXb3EKWsInQ` (Costa Rica 4K) at 5%: `svc wifi disable`; `video.part` stayed at 6,176,736 bytes for 18 s, row RUNNING waitingWifi; `svc wifi enable`: from 6,176,736 it grew to 44,220,080 in 16 s (resume from the saved bytes, C16). Wi-Fi off again: 44,916,400 held still; Downloads row read "45 MB · Aguardando Wi-Fi" (`walk/c19-row-waiting.png`); the switch turned off in Settings: the part grew to 94,223,120 and the audio part started on cellular within 8 s (C17). Downloads after T6/T7 (phone > ⋮ > Baixados; swipe the "Instalado pelo computador" heads-up away first): the field "Buscar ou colar link" above "Espaço usado" (`walk/c1-field.png`, C1); "despacito" + search key: "Buscando…" with the spinner (`walk/c4-searching.png`), then videos with thumbnail, title, "Luis Fonsi · 4:42" and "Baixar", no live (`walk/c4-results.png`); "Baixar" on the second turned into "Baixando 0%" in place (`walk/c6-queued.png`, C6); Back cleared the search and showed the list with that video "Pronto" on top (`walk/c10-back.png`); `https://youtu.be/jNQXAC9IVRw` (already there): toast "Esse vídeo já está nos Baixados" (`walk/c3-already.png`); "qzxqvwjk7dkkxqpz": "Nenhum vídeo encontrado" (`walk/c9-empty.png`, C9); airplane mode + "despacito": "Não foi possível buscar. Tente de novo.", the text kept (`walk/c8-failed.png`, C8); the clear (x) button: the list back (`walk/c10-cleared.png`, C10); `https://youtu.be/9bZkp7q19f0`: no search, the row on top "Baixando 0%", the field cleared (`walk/c2-link.png`, C2).
