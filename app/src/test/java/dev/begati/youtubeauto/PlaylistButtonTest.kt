@@ -32,4 +32,21 @@ class PlaylistButtonTest {
         assertFalse(stripStale(video, watch = true, inList = false))
         assertFalse(stripStale(home, watch = false, inList = false))
     }
+
+    private val videos = (1..10).map { PlaylistVideo("vid%08d".format(it), "Title $it", "Channel $it") }
+
+    @Test
+    fun `PLB-06 the list starts at the playing video even when it fits`() {
+        assertEquals(videos.subList(4, 10), playlistWindow(videos, playing = videos[4].id, limit = 50))
+        assertEquals(videos.subList(4, 7), playlistWindow(videos, playing = videos[4].id, limit = 3))
+        assertEquals(videos.subList(9, 10), playlistWindow(videos, playing = videos[9].id, limit = 50))
+        assertEquals(videos, playlistWindow(videos, playing = videos[0].id, limit = 50))
+    }
+
+    @Test
+    fun `PLB-07 an unknown playing video starts the list at the top`() {
+        assertEquals(videos, playlistWindow(videos, playing = null, limit = 50))
+        assertEquals(videos, playlistWindow(videos, playing = "zzzzzzzzzzz", limit = 50))
+        assertEquals(videos.subList(0, 3), playlistWindow(videos, playing = "zzzzzzzzzzz", limit = 3))
+    }
 }

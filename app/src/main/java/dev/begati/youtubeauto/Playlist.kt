@@ -41,9 +41,8 @@ internal fun parsePlaylistPanel(json: String?, pageVideo: String? = null): Playl
 /** The list screen's title: the playlist's ("Mix - ..."), or [fallback] when the page gives none (PLV-04). */
 internal fun playlistTitle(p: PlaylistPanel, fallback: String) = p.title?.takeIf { it.isNotBlank() } ?: fallback
 
-/** The rows the car can hold: the whole list, or from the playing video on when it is longer than [limit] (PLV-10). */
+/** The rows the car can hold: from the playing video on, in the list's order, at most [limit] (PLB-06, PLB-07). */
 internal fun playlistWindow(videos: List<PlaylistVideo>, playing: String?, limit: Int): List<PlaylistVideo> {
-    if (videos.size <= limit) return videos
     val from = videos.indexOfFirst { it.id == playing }.coerceAtLeast(0)
     return videos.drop(from).take(limit)
 }

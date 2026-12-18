@@ -86,8 +86,8 @@ vídeo. O Android Auto não deixa o app rolar uma lista até um item.
 | PLB-03 | P1 botão (AC 3) | Commit 1 | Implementing |
 | PLB-04 | P1 botão (AC 4) | Commit 1 | Implementing |
 | PLB-05 | P1 botão (AC 5) | Commit 1 | Implementing |
-| PLB-06 | P1 lista (AC 6) | Commit 2 | Pending |
-| PLB-07 | P1 lista (AC 7) | Commit 2 | Pending |
+| PLB-06 | P1 lista (AC 6) | Commit 2 | Implementing |
+| PLB-07 | P1 lista (AC 7) | Commit 2 | Implementing |
 
 **Coverage:** 7 total, 7 mapped to checks, 0 unmapped
 

@@ -119,8 +119,7 @@ class PlaylistTest {
     @Test
     fun `PLV-10 over the limit the list starts at the playing video`() {
         val videos = (1..10).map { PlaylistVideo("vid%08d".format(it), "T$it", "C") }
-        // Within the limit: the whole list, in order.
-        assertEquals(videos, playlistWindow(videos, playing = videos[6].id, limit = 10))
+        // Within the limit the list also starts at the playing video now: PLB-06 (spec playlist-button) replaces it.
         // Over it: from the playing video on.
         assertEquals(videos.subList(6, 10), playlistWindow(videos, playing = videos[6].id, limit = 6))
         assertEquals(videos.subList(2, 8), playlistWindow(videos, playing = videos[2].id, limit = 6))

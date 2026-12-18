@@ -19,7 +19,7 @@ playlist de novo pelo "Ir para" ou pelo navegador de mídia, e um mix não apare
 | Feature | Reason |
 | ------- | ------ |
 | Miniaturas nas linhas | User: "Título e canal (Recomendado)"; cada miniatura teria que ser baixada antes de aparecer |
-| Botão próprio na barra lateral | User: "o 23 pode botar nas configuracoes hein"; a barra no vídeo já tem anterior, próximo e configurações |
+| Botão próprio na barra lateral | User: "o 23 pode botar nas configuracoes hein"; feito depois pela spec playlist-button (issue #26) |
 | Editar a playlist (reordenar, remover, salvar) | Não pedido; exige conta e ações do YouTube |
 | Vídeo flutuante enquanto navega (#24) | Fechada como não planejada: distrai ao dirigir |
 | Mostrar o painel do próprio YouTube | Feito para celular, cobre o vídeo na tela do carro |
@@ -69,7 +69,7 @@ playlist de novo pelo "Ir para" ou pelo navegador de mídia, e um mix não apare
 ## Edge Cases
 
 - IF the page gives no videos for the list (not loaded yet, or YouTube changed the page) THEN the app SHALL show a single row "Não foi possível carregar a playlist" with the hint "Tente de novo em alguns segundos" instead of an empty list.
-- WHEN the list has more videos than the car's list limit THEN the app SHALL start the list at the video playing now.
+- WHEN the list has more videos than the car's list limit THEN the app SHALL start the list at the video playing now. Replaced by PLB-06 (spec playlist-button, 2026-12-18): the list starts at the video playing now also when it fits the limit.
 - WHEN the settings opened on a list and the video moved on before the driver taps the row THEN the app SHALL read the list and the video playing at that tap, not at the settings' opening.
 
 ---
