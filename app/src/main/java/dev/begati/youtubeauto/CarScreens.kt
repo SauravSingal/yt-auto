@@ -105,7 +105,7 @@ internal class PlaylistScreen(
         val fallback = carContext.getString(R.string.playlist_videos)
         if (panel == null) list.addItem(Row.Builder().setTitle(carContext.getString(R.string.playlist_error))
             .addText(carContext.getString(R.string.playlist_error_hint)).build())
-        else for (v in playlistWindow(panel.videos, panel.playing, limit)) {
+        else for (v in playlistWindow(panel.videos, panel.playingAt, limit)) {
             val row = Row.Builder().setTitle(v.title.ifEmpty { v.id })
             if (v.channel.isNotEmpty()) row.addText(v.channel)
             if (v.id == panel.playing) row.addText(carContext.getString(R.string.playlist_playing))

@@ -477,12 +477,12 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         "previous" -> Action.Builder().setIcon(icon(R.drawable.ic_skip_previous))
             .setOnClickListener { js(previousJs(hasPrevious)) }.build()
         "next" -> Action.Builder().setIcon(icon(R.drawable.ic_skip_next)).setOnClickListener { js(JS_NEXT) }.build()
-        // Go to (Início, Inscrições, Histórico, Playlists) while browsing, one tap from the page.
         // The list's videos, as the settings row "Vídeos da playlist" opens them (spec playlist-button).
         "playlist" -> Action.Builder().setIcon(icon(R.drawable.ic_video_library)).setOnClickListener {
             stopEnd() // a list over the video: the countdown would run unseen
             openPlaylist()
         }.build()
+        // Go to (Início, Inscrições, Histórico, Playlists) while browsing, one tap from the page.
         "goto" -> Action.Builder().setIcon(icon(R.drawable.ic_video_library))
             .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, ::goTo)) }.build()
         else -> Action.Builder()

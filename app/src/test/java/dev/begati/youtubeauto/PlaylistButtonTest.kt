@@ -19,8 +19,11 @@ class PlaylistButtonTest {
 
     @Test
     fun `PLB-02 no playlist button outside a list`() {
-        assertEquals(listOf("previous", "next", "settings"), mapStrip(onWatch = true, hasNext = true, inList = false))
-        assertEquals(listOf("goto", "settings"), mapStrip(onWatch = false, hasNext = true, inList = false))
+        // The strip's inList comes from the page's URL (playlistRowShown), as YoutubeScreen builds it.
+        assertEquals(listOf("previous", "next", "settings"), mapStrip(onWatch = true, hasNext = true, inList = playlistRowShown(video)))
+        assertEquals(listOf("goto", "settings"), mapStrip(onWatch = false, hasNext = true, inList = playlistRowShown(home)))
+        assertEquals(listOf("goto", "settings"), mapStrip(onWatch = false, hasNext = true, inList = playlistRowShown("https://m.youtube.com/playlist?list=PLx1x1x1x1x1")))
+        assertEquals(listOf("previous", "next", "playlist", "settings"), mapStrip(onWatch = true, hasNext = true, inList = playlistRowShown(mix)))
     }
 
     @Test
@@ -37,16 +40,26 @@ class PlaylistButtonTest {
 
     @Test
     fun `PLB-06 the list starts at the playing video even when it fits`() {
-        assertEquals(videos.subList(4, 10), playlistWindow(videos, playing = videos[4].id, limit = 50))
-        assertEquals(videos.subList(4, 7), playlistWindow(videos, playing = videos[4].id, limit = 3))
-        assertEquals(videos.subList(9, 10), playlistWindow(videos, playing = videos[9].id, limit = 50))
-        assertEquals(videos, playlistWindow(videos, playing = videos[0].id, limit = 50))
+        assertEquals(videos.subList(4, 10), playlistWindow(videos, playingAt = 4, limit = 50))
+        assertEquals(videos.subList(4, 7), playlistWindow(videos, playingAt = 4, limit = 3))
+        assertEquals(videos.subList(9, 10), playlistWindow(videos, playingAt = 9, limit = 50))
+        assertEquals(videos, playlistWindow(videos, playingAt = 0, limit = 50))
+        // A video the list holds twice: the copy the panel marks, not the first one.
+        fun row(id: String, sel: Boolean = false) =
+            """{"playlistPanelVideoRenderer":{"videoId":"$id","title":{"simpleText":"T $id"},"selected":$sel}}"""
+        val (a, b, c) = listOf("aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc")
+        val p = parsePlaylistPanel("""{"playlistId":"PL1234567890","contents":[${row(a)},${row(b)},${row(c)},${row(a, true)},${row(b)}]}""")!!
+        assertEquals(a, p.playing)
+        assertEquals(listOf(a, b), playlistWindow(p.videos, p.playingAt, limit = 50).map { it.id })
     }
 
     @Test
     fun `PLB-07 an unknown playing video starts the list at the top`() {
-        assertEquals(videos, playlistWindow(videos, playing = null, limit = 50))
-        assertEquals(videos, playlistWindow(videos, playing = "zzzzzzzzzzz", limit = 50))
-        assertEquals(videos.subList(0, 3), playlistWindow(videos, playing = "zzzzzzzzzzz", limit = 3))
+        assertEquals(videos, playlistWindow(videos, playingAt = null, limit = 50))
+        assertEquals(videos.subList(0, 3), playlistWindow(videos, playingAt = null, limit = 3))
+        // The panel marks none and the car's video is not in it: no position, so the top.
+        val p = parsePlaylistPanel("""{"playlistId":"PL1234567890","contents":[{"playlistPanelVideoRenderer":{"videoId":"aaaaaaaaaaa"}},{"playlistPanelVideoRenderer":{"videoId":"bbbbbbbbbbb"}}]}""", pageVideo = "zzzzzzzzzzz")!!
+        assertEquals(null, p.playingAt)
+        assertEquals(listOf("aaaaaaaaaaa", "bbbbbbbbbbb"), playlistWindow(p.videos, p.playingAt, limit = 50).map { it.id })
     }
 }
