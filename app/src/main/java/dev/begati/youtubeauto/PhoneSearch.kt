@@ -49,3 +49,13 @@ internal fun submitAction(text: String, list: List<Download>, now: Long): Submit
 /** The text in a result's button place: null for "Baixar", else the state of the video in Downloads (PD-06, PD-07). */
 internal fun resultState(id: String, list: List<Download>, str: (Int, Any?) -> String): String? =
     list.find { it.id == id }?.takeIf { it.state != State.FAILED }?.let { statusLabel(it, str) }
+
+/** Videos a card shows with ✓: queued, downloading or done; a failed one offers the button again (PDB-03, PDB-07). */
+internal fun downloadedIds(list: List<Download>) = list.filter { it.state != State.FAILED }.map { it.id }.toSet()
+
+/** A tap on a card's download button, whose link is [url] (PDB-02, PDB-04, PDB-07). */
+internal fun cardTap(url: String, list: List<Download>, now: Long): Submit {
+    val id = videoIdFromUrl(url) ?: return Submit.Nothing
+    val (after, enqueued) = enqueue(list, id, now)
+    return if (enqueued) Submit.Queue(after) else Submit.Already
+}

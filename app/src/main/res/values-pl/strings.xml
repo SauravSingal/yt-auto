@@ -133,6 +133,7 @@
     <string name="dl_started">Pobieranie w YT Auto</string>
     <string name="dl_not_video">Link nie prowadzi do filmu YouTube</string>
     <string name="dl_already">Ten film jest już w Pobranych</string>
+    <string name="dl_added">Dodano do Pobranych</string>
     <string name="dl_total">Zajęte miejsce: %1$d MB</string>
     <string name="dl_size">%1$d MB · %2$s</string>
     <string name="dl_delete">Usuń</string>

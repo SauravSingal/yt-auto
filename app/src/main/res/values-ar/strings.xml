@@ -133,6 +133,7 @@
     <string name="dl_started">جارٍ التنزيل في YT Auto</string>
     <string name="dl_not_video">الرابط ليس لفيديو على YouTube</string>
     <string name="dl_already">هذا الفيديو موجود بالفعل في التنزيلات</string>
+    <string name="dl_added">تمت الإضافة إلى التنزيلات</string>
     <string name="dl_total">المساحة المستخدمة: %1$d ميغابايت</string>
     <string name="dl_size">%1$d ميغابايت · %2$s</string>
     <string name="dl_delete">حذف</string>

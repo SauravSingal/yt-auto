@@ -133,6 +133,7 @@
     <string name="dl_started">Descargando en YT Auto</string>
     <string name="dl_not_video">El enlace no es de un video de YouTube</string>
     <string name="dl_already">Este video ya está en Descargas</string>
+    <string name="dl_added">Añadido a Descargas</string>
     <string name="dl_total">Espacio usado: %1$d MB</string>
     <string name="dl_size">%1$d MB · %2$s</string>
     <string name="dl_delete">Borrar</string>

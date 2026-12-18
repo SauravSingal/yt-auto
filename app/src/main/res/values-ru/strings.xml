@@ -133,6 +133,7 @@
     <string name="dl_started">Скачивается в YT Auto</string>
     <string name="dl_not_video">Ссылка не на видео YouTube</string>
     <string name="dl_already">Это видео уже в Загрузках</string>
+    <string name="dl_added">Добавлено в Загрузки</string>
     <string name="dl_total">Занято: %1$d МБ</string>
     <string name="dl_size">%1$d МБ · %2$s</string>
     <string name="dl_delete">Удалить</string>
