@@ -23,9 +23,9 @@ O YT Auto é grátis. Se ele te ajuda, você pode [me pagar um café no Ko-fi](h
 |---|---|
 | ![Página inicial do YouTube no Android Auto](docs/car-home.pt-BR.png) | ![Vídeo tocando no Android Auto](docs/car-video.pt-BR.png) |
 
-| App no celular (YouTube + controle remoto) | Configurações no celular |
-|---|---|
-| ![YT Auto no celular](docs/phone-home.pt-BR.jpg) | ![Configurações no celular](docs/phone-settings.pt-BR.jpg) |
+| App no celular (YouTube + controle remoto) | Baixados no celular | Configurações no celular |
+|---|---|---|
+| ![YT Auto no celular, com um botão de baixar em cada vídeo](docs/phone-home.pt-BR.jpg) | ![Tela Baixados no celular, com o espaço usado e o livre](docs/phone-downloads.pt-BR.jpg) | ![Configurações no celular](docs/phone-settings.pt-BR.jpg) |
 
 | Próxima curva do Google Maps por cima do vídeo |
 |---|
@@ -40,8 +40,10 @@ O YT Auto é grátis. Se ele te ajuda, você pode [me pagar um café no Ko-fi](h
 - Controle pelo celular: toque num vídeo no celular e ele toca no carro; tocar/pausar, próximo, barra de
   progresso, voltar/avançar 10 s e configurações pela barra do celular.
 - Compartilhar para o carro: no app do YouTube (ou em qualquer app), Compartilhar > YT Auto toca o link no carro.
-- Baixar para ver sem internet: Compartilhar > Baixar no YT Auto guarda o vídeo (até 720p) no celular; assista no
-  carro sem internet por Ir para > Baixados, pela lista de mídia ou pela tela "Sem conexão".
+- Baixar para ver sem internet: o botão de baixar ao lado de cada vídeo no celular, uma busca ou link colado na tela
+  Baixados do celular, ou Compartilhar > Baixar no YT Auto guarda o vídeo (até 720p) no celular; assista no carro sem
+  internet por Ir para > Baixados, pela lista de mídia ou pela tela "Sem conexão". "Baixar só no Wi-Fi", nas
+  configurações do celular, não gasta dados móveis.
 - Voz: "Ok Google, tocar <algo> no YT Auto" toca o primeiro resultado da busca.
 - Card "tocando agora" do Android Auto (com voltar/avançar 10 s) e botões do volante (tocar/pausar, próximo,
   anterior).

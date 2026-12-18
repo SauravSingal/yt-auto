@@ -23,9 +23,9 @@ YT Auto is free. If it's useful to you, you can [buy me a coffee on Ko-fi](https
 |---|---|
 | ![YouTube home page on Android Auto](docs/car-home.png) | ![Video playing on Android Auto](docs/car-video.png) |
 
-| Phone app (YouTube + remote control) | Phone settings |
-|---|---|
-| ![YT Auto on the phone](docs/phone-home.jpg) | ![Settings on the phone](docs/phone-settings.jpg) |
+| Phone app (YouTube + remote control) | Downloads on the phone | Phone settings |
+|---|---|---|
+| ![YT Auto on the phone, with a download button on each video](docs/phone-home.jpg) | ![Downloads screen on the phone, with the space used and free](docs/phone-downloads.jpg) | ![Settings on the phone](docs/phone-settings.jpg) |
 
 | Next Google Maps turn over the video |
 |---|
@@ -40,8 +40,10 @@ YT Auto is free. If it's useful to you, you can [buy me a coffee on Ko-fi](https
 - Phone remote: tap a video on the phone and it plays in the car; play/pause, next, seek, 10 s back/forward and
   settings from the phone bar.
 - Share to the car: in the YouTube app (or any app), Share > YT Auto plays the link in the car.
-- Offline downloads: Share > Download in YT Auto saves the video (up to 720p) on the phone; watch it in the car
-  without internet from Go to > Downloads, the media list or the offline screen.
+- Offline downloads: the download button beside each video on the phone, a search or pasted link on the phone's
+  Downloads screen, or Share > Download in YT Auto saves the video (up to 720p) on the phone; watch it in the car
+  without internet from Go to > Downloads, the media list or the offline screen. "Download on Wi-Fi only" in the
+  phone settings keeps downloads off mobile data.
 - Voice: "Hey Google, play <something> on YT Auto" plays the first search result.
 - Android Auto now-playing card (with 10 s back/forward) and steering wheel buttons (play/pause, next, previous).
 - History, Subscriptions, Watch later, Liked videos and your playlists in Android Auto's media browser.

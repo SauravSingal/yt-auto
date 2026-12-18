@@ -23,9 +23,9 @@ YT Auto es gratis. Si te resulta útil, puedes [invitarme un café en Ko-fi](htt
 |---|---|
 | ![Página principal de YouTube en Android Auto](docs/car-home.es.png) | ![Video reproduciéndose en Android Auto](docs/car-video.es.png) |
 
-| App en el teléfono (YouTube + control remoto) | Ajustes en el teléfono |
-|---|---|
-| ![YT Auto en el teléfono](docs/phone-home.es.jpg) | ![Ajustes en el teléfono](docs/phone-settings.es.jpg) |
+| App en el teléfono (YouTube + control remoto) | Descargas en el teléfono | Ajustes en el teléfono |
+|---|---|---|
+| ![YT Auto en el teléfono, con un botón de descarga en cada video](docs/phone-home.es.jpg) | ![Pantalla Descargas en el teléfono, con el espacio usado y el libre](docs/phone-downloads.es.jpg) | ![Ajustes en el teléfono](docs/phone-settings.es.jpg) |
 
 | Próximo giro de Google Maps sobre el video |
 |---|
@@ -40,8 +40,10 @@ YT Auto es gratis. Si te resulta útil, puedes [invitarme un café en Ko-fi](htt
 - Control desde el teléfono: toca un video en el teléfono y se reproduce en el coche; reproducir/pausar, siguiente,
   barra de progreso, retroceder/avanzar 10 s y ajustes desde la barra del teléfono.
 - Compartir al coche: en la app de YouTube (o en cualquier app), Compartir > YT Auto reproduce el enlace en el coche.
-- Descargas sin conexión: Compartir > Descargar en YT Auto guarda el video (hasta 720p) en el teléfono; míralo en el
-  coche sin internet desde Ir a > Descargas, la lista de medios o la pantalla sin conexión.
+- Descargas sin conexión: el botón de descarga junto a cada video en el teléfono, una búsqueda o enlace pegado en la
+  pantalla Descargas del teléfono, o Compartir > Descargar en YT Auto guarda el video (hasta 720p) en el teléfono;
+  míralo en el coche sin internet desde Ir a > Descargas, la lista de medios o la pantalla sin conexión. "Descargar
+  solo con Wi-Fi", en los ajustes del teléfono, no gasta datos móviles.
 - Voz: "Ok Google, reproduce <algo> en YT Auto" reproduce el primer resultado de la búsqueda.
 - Tarjeta "reproduciendo ahora" de Android Auto (con retroceder/avanzar 10 s) y botones del volante
   (reproducir/pausar, siguiente, anterior).
