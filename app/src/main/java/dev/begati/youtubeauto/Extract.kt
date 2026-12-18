@@ -82,3 +82,15 @@ internal object HttpDownloader : Downloader() {
         }
     }
 }
+
+/** First page of YouTube's video search for [query] (spec phone-download, PD-04). Network: off the main thread. */
+internal fun searchVideos(query: String): List<SearchResult> {
+    org.schabi.newpipe.extractor.NewPipe.init(HttpDownloader)
+    val search = org.schabi.newpipe.extractor.ServiceList.YouTube.getSearchExtractor(
+        query, listOf(org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQueryHandlerFactory.VIDEOS), "",
+    )
+    search.fetchPage()
+    // NewPipe throws for a page with no videos: that is "Nenhum vídeo encontrado" (PD-09), not a failed search.
+    val page = try { search.initialPage } catch (e: org.schabi.newpipe.extractor.search.SearchExtractor.NothingFoundException) { return emptyList() }
+    return searchResults(page.items.filterIsInstance<org.schabi.newpipe.extractor.stream.StreamInfoItem>())
+}
