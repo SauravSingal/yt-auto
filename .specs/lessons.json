@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 75,
+  "next_id": 78,
   "lessons": [
     {
       "id": "L-001",
@@ -1338,6 +1338,60 @@
       ],
       "created": "2026-12-18T14:53:48Z",
       "last_seen": "2026-12-18T14:53:48Z"
+    },
+    {
+      "id": "L-075",
+      "key": "ac_gap::a page script that changes a node s style when it adds an element must mark the node so a re added element recycled card removed and recreated does not stack the change",
+      "text": "A page script that changes a node's style when it adds an element must mark the node so a re-added element (recycled card, removed and recreated) does not stack the change.",
+      "signal": "ac_gap",
+      "scope": "webview/js",
+      "status": "candidate",
+      "features": [
+        "phone-download-button"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PageScripts.kt:phoneDownloadJs (webview/js)"
+      ],
+      "created": "2026-12-18T15:37:38Z",
+      "last_seen": "2026-12-18T15:37:38Z"
+    },
+    {
+      "id": "L-076",
+      "key": "gate_fail::an action that names the item it queued must carry the id deriving it from the list s last row breaks when a retry updates a row in place",
+      "text": "An action that names the item it queued must carry the id; deriving it from the list's last row breaks when a retry updates a row in place.",
+      "signal": "gate_fail",
+      "scope": "android/rules",
+      "status": "candidate",
+      "features": [
+        "phone-download-button"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PhoneSearch.kt:Submit.Queue (android/rules)"
+      ],
+      "created": "2026-12-18T15:37:38Z",
+      "last_seen": "2026-12-18T15:37:38Z"
+    },
+    {
+      "id": "L-077",
+      "key": "gate_fail::m youtube com enforces trusted types injected scripts build nodes with createelement createelementns never innerhtml",
+      "text": "m.youtube.com enforces Trusted Types: injected scripts build nodes with createElement/createElementNS, never innerHTML.",
+      "signal": "gate_fail",
+      "scope": "webview/js",
+      "status": "candidate",
+      "features": [
+        "phone-download-button"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PageScripts.kt:phoneDownloadJs (webview/js)"
+      ],
+      "created": "2026-12-18T15:37:38Z",
+      "last_seen": "2026-12-18T15:37:38Z"
     }
   ]
 }

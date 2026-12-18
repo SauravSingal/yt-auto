@@ -456,6 +456,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: Extract.kt:searchVideos (newpipe)
 - last seen: 2026-12-18T14:53:48Z
 
+### L-075 - A page script that changes a node's style when it adds an element must mark the node so a re-added element (recycled card, removed and recreated) does not stack the change.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `webview/js` · harmful: 0
+- features: phone-download-button
+- evidence: PageScripts.kt:phoneDownloadJs (webview/js)
+- last seen: 2026-12-18T15:37:38Z
+
+### L-076 - An action that names the item it queued must carry the id; deriving it from the list's last row breaks when a retry updates a row in place.
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `android/rules` · harmful: 0
+- features: phone-download-button
+- evidence: PhoneSearch.kt:Submit.Queue (android/rules)
+- last seen: 2026-12-18T15:37:38Z
+
+### L-077 - m.youtube.com enforces Trusted Types: injected scripts build nodes with createElement/createElementNS, never innerHTML.
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `webview/js` · harmful: 0
+- features: phone-download-button
+- evidence: PageScripts.kt:phoneDownloadJs (webview/js)
+- last seen: 2026-12-18T15:37:38Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
