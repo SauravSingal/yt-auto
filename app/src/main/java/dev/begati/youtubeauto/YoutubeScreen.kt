@@ -468,6 +468,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
 
     // Whether the side strip last built was a video's (with previous/next): a page change that flips it rebuilds.
     private var stripWatch = false
+    // Whether it was a video's inside a list (with the playlist button, spec playlist-button).
+    private var stripList = false
 
     // One action of the side strip (see mapStrip).
     private fun mapAction(key: String): Action = when (key) {
@@ -476,6 +478,11 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             .setOnClickListener { js(previousJs(hasPrevious)) }.build()
         "next" -> Action.Builder().setIcon(icon(R.drawable.ic_skip_next)).setOnClickListener { js(JS_NEXT) }.build()
         // Go to (Início, Inscrições, Histórico, Playlists) while browsing, one tap from the page.
+        // The list's videos, as the settings row "Vídeos da playlist" opens them (spec playlist-button).
+        "playlist" -> Action.Builder().setIcon(icon(R.drawable.ic_video_library)).setOnClickListener {
+            stopEnd() // a list over the video: the countdown would run unseen
+            openPlaylist()
+        }.build()
         "goto" -> Action.Builder().setIcon(icon(R.drawable.ic_video_library))
             .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, ::goTo)) }.build()
         else -> Action.Builder()
@@ -556,6 +563,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         if (collapsed && playing && onWatch) {
             toggleShown = true
             stripWatch = onWatch
+            stripList = playlistRowShown(pageUrl)
             // The top strip must keep one action, so the pause stays there alone. A pause in the bottom (map) strip
             // would leave an empty circle at the top: the host draws the button's background even for a blank icon.
             return NavigationTemplate.Builder()
@@ -594,7 +602,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         .setMapActionStrip(
             ActionStrip.Builder().apply {
                 stripWatch = onWatch
-                for (key in mapStrip(onWatch, hasNext)) add(mapAction(key))
+                stripList = playlistRowShown(pageUrl)
+                for (key in mapStrip(onWatch, hasNext, stripList)) add(mapAction(key))
             }.build()
         )
         .build()
@@ -695,7 +704,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                             neighborsOf = videoIdFromUrl(url)
                             setNeighbors(false, false)
                         }
-                        if (playToggleShown(url, playing) != toggleShown || (videoIdFromUrl(url) != null) != stripWatch) invalidate()
+                        if (playToggleShown(url, playing) != toggleShown || stripStale(url, stripWatch, stripList)) invalidate()
                         // Off a video the whole set comes back; on another one the wait to collapse starts over.
                         if (videoIdFromUrl(url) == null) expand()
                         armCollapse()

@@ -4,11 +4,17 @@ package dev.begati.youtubeauto
 internal fun playToggleShown(url: String, playing: Boolean) = playing || videoIdFromUrl(url) != null
 
 /**
- * The car's side strip (spec prev-next): on a video, previous, next (only when YouTube has one), aspect and settings;
- * elsewhere settings only, as the aspect changes nothing off a video (spec critique-fixes). The host allows four.
+ * The car's side strip (spec prev-next): on a video, previous, next (only when YouTube has one), the playlist's videos
+ * (only inside a list, spec playlist-button) and settings; elsewhere Go to and settings (spec critique-fixes).
+ * The host allows four.
  */
-internal fun mapStrip(onWatch: Boolean, hasNext: Boolean) =
-    if (!onWatch) listOf("goto", "settings") else listOfNotNull("previous", "next".takeIf { hasNext }, "settings")
+internal fun mapStrip(onWatch: Boolean, hasNext: Boolean, inList: Boolean) =
+    if (!onWatch) listOf("goto", "settings")
+    else listOfNotNull("previous", "next".takeIf { hasNext }, "playlist".takeIf { inList }, "settings")
+
+// Whether the side strip built for a video page ([watch]) inside a list ([inList]) no longer fits [url] (PLB-04).
+internal fun stripStale(url: String, watch: Boolean, inList: Boolean) =
+    (videoIdFromUrl(url) != null) != watch || playlistRowShown(url) != inList
 
 // The car's strips stay up while a video is stopped (spec video-title); the flag needs Car API 4.
 internal fun stripsPinned(onWatch: Boolean, playing: Boolean, carApi: Int) = onWatch && !playing && carApi >= 4
