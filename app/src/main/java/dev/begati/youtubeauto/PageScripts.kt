@@ -287,10 +287,11 @@ internal fun phoneDownloadJs(download: String, done: String) =
         "b=document.createElement('button');b.className='yta-dl';" +
         "b.style.cssText='flex:none;width:48px;height:48px;padding:12px;margin:0;border:0;background:none;display:flex;align-items:center;justify-content:center';" +
         "b.addEventListener('click',e=>{e.preventDefault();stop(e);if(remote.download(b.dataset.url))set(b,true)},true);m.before(b);" +
-        // Home's ⋮ floats in the corner (absolute): the button floats beside it, centred on it, and the title makes room.
+        // Home's ⋮ floats in the corner (absolute): the button floats beside it, centred on it, and the title makes room once
+        // (marked: a button removed and made again on a recycled card must not widen it again).
         "const s=getComputedStyle(m);if(s.position==='absolute'){const t=m.previousElementSibling&&m.previousElementSibling.previousElementSibling;" +
         "Object.assign(b.style,{position:'absolute',top:(parseFloat(s.top)||0)+(m.offsetHeight-48)/2+'px',right:(parseFloat(s.right)||0)+m.offsetWidth+'px'});" +
-        "if(t)t.style.paddingRight=(parseFloat(getComputedStyle(t).paddingRight)||0)+48+'px'}}" +
+        "if(t&&!t.dataset.ytaPad){t.dataset.ytaPad=1;t.style.paddingRight=(parseFloat(getComputedStyle(t).paddingRight)||0)+48+'px'}}}" +
         "if(!id||!timed){b.remove();return}" +
         "b.dataset.url=a.getAttribute('href');b.style.color=getComputedStyle(m.querySelector('button')||m).color;set(b,ids.has(id))})};" +
         "scan();setInterval(scan,1000)})()"
