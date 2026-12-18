@@ -27,7 +27,8 @@ internal fun mux(video: File, audio: File, out: File) {
             val ex = inputs[i]
             val size = ex.readSampleData(buf, 0)
             if (size < 0) break
-            info.set(0, size, ex.sampleTime, ex.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC)
+            val key = if (ex.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
+            info.set(0, size, ex.sampleTime, key)
             muxer.writeSampleData(tracks[i], buf, info)
             ex.advance()
         }
