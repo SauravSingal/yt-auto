@@ -81,13 +81,13 @@ vídeo. O Android Auto não deixa o app rolar uma lista até um item.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| PLB-01 | P1 botão (AC 1) | Commit 1 | Implementing |
-| PLB-02 | P1 botão (AC 2) | Commit 1 | Implementing |
-| PLB-03 | P1 botão (AC 3) | Commit 1 | Implementing |
-| PLB-04 | P1 botão (AC 4) | Commit 1 | Implementing |
-| PLB-05 | P1 botão (AC 5) | Commit 1 | Implementing |
-| PLB-06 | P1 lista (AC 6) | Commit 2 | Implementing |
-| PLB-07 | P1 lista (AC 7) | Commit 2 | Implementing |
+| PLB-01 | P1 botão (AC 1) | Execute | Verified |
+| PLB-02 | P1 botão (AC 2) | Execute | Verified |
+| PLB-03 | P1 botão (AC 3) | Execute | Verified |
+| PLB-04 | P1 botão (AC 4) | Execute | Verified |
+| PLB-05 | P1 botão (AC 5) | Execute | Verified |
+| PLB-06 | P1 lista (AC 6) | Execute | Verified |
+| PLB-07 | P1 lista (AC 7) | Execute | Verified |
 
 **Coverage:** 7 total, 7 mapped to checks, 0 unmapped
 
@@ -139,5 +139,5 @@ Proof: run unit | PLB-07 an unknown playing video starts the list at the top PAS
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** Verifier at HEAD df27819 (diff ade38e4..df27819); no screens sub-agent (no capture)
+**Dispatched:** Verifier at HEAD df27819 (diff ade38e4..df27819), returned FAIL with 3 findings, all closed in 1bc392f; no screens sub-agent (no capture)
 **Walked:** 2026-12-18, orchestrator, AVD `youtube_auto_test` + DHU 800x480, debug build at a22b406 (`scripts/car-emulator.sh --install`), signed in. The car WebView was driven over CDP (debug build; Share drops `list=`). Despacito outside a list, then `watch?v=kJQP7kiw5Fk&list=RDkJQP7kiw5Fk` (same video, now in a mix): the side strip became previous, next, playlist, settings (`walk/c1-strip-in-mix.png`; PLB-01, and PLB-04 entering a list). Next moved to `watch?v=xGiBiHocSZM&list=RDkJQP7kiw5Fk&index=2`; the playlist button opened "Mix de Luis Fonsi - Despacito ft. Daddy Yankee" with "Redfoo - New Thang", "Tocando agora", at the top, the mix's next videos below (`walk/c3-c6-list-at-playing.png`; PLB-03, PLB-06 on a 25-video mix inside the limit). Back, then `watch?v=kJQP7kiw5Fk` without a list: previous, next, settings, no playlist button (`walk/c2-c4-strip-out-of-list.png`; PLB-02, PLB-04 leaving a list).
