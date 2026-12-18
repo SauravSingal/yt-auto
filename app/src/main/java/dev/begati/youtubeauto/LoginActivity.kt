@@ -316,10 +316,13 @@ class LoginActivity : Activity() {
         val tint = obtainStyledAttributes(intArrayOf(android.R.attr.colorControlNormal)).run {
             getColorStateList(0).also { recycle() }
         }
+        // Downloads in sight, at the gear's start side (spec phone-download-button); its title is the long-press label.
+        menu.add(0, DOWNLOADS, 0, R.string.dl_title)
+            .setIcon(getDrawable(R.drawable.ic_download)!!.mutate().apply { setTintList(tint) })
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         menu.add(R.string.settings)
             .setIcon(getDrawable(R.drawable.ic_settings)!!.mutate().apply { setTintList(tint) })
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-        menu.add(0, DOWNLOADS, 0, R.string.dl_title) // offline downloads: in the overflow menu
         return true
     }
 

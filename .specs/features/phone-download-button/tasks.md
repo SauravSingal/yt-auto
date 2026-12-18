@@ -71,7 +71,7 @@ T1 → T2 → T3
 
 ---
 
-### T2: Downloads icon in the action bar
+### T2: Downloads icon in the action bar ✅
 
 **What**: In `onCreateOptionsMenu`, a "Baixados" item with `ic_download`, tinted like the gear, `SHOW_AS_ACTION_ALWAYS`, added before the gear so it sits at its start side; the overflow item goes away.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/LoginActivity.kt`
