@@ -42,4 +42,29 @@ class PhoneDownloadTest {
     fun `PD-12 the car settings leave out Wi-Fi only`() {
         assertFalse(CAR_SETTINGS.any { it.first == "wifiOnly" })
     }
+
+    @Test
+    fun `PD-13 with the switch off any network downloads`() {
+        assertTrue(downloadAllowed(wifiOnly = false, onWifi = true))
+        assertTrue(downloadAllowed(wifiOnly = false, onWifi = false))
+    }
+
+    @Test
+    fun `PD-14 with the switch on only Wi-Fi downloads`() {
+        assertTrue(downloadAllowed(wifiOnly = true, onWifi = true))
+        assertFalse(downloadAllowed(wifiOnly = true, onWifi = false))
+    }
+
+    @Test
+    fun `PD-19 a download waiting for Wi-Fi reads Aguardando Wi-Fi`() {
+        val str = { id: Int, arg: Any? -> pt(id, arg) }
+        val id = "aaaaaaaaaaa"
+        assertEquals("Aguardando Wi-Fi", statusLabel(Download(id, state = State.QUEUED, waitingWifi = true), str))
+        assertEquals("Aguardando Wi-Fi", statusLabel(Download(id, state = State.RUNNING, progress = 40, waitingWifi = true), str))
+        assertEquals("Na fila", statusLabel(Download(id, state = State.QUEUED), str))
+        assertEquals("Baixando 40%", statusLabel(Download(id, state = State.RUNNING, progress = 40), str))
+        // The flag survives the stored list, so the phone screen reads it from what the service wrote.
+        assertTrue(fromJson(toJson(listOf(Download(id, waitingWifi = true)))).single().waitingWifi)
+        assertFalse(fromJson(toJson(listOf(Download(id)))).single().waitingWifi)
+    }
 }

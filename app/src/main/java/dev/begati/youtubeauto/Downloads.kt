@@ -19,6 +19,7 @@ data class Download(
     val error: String? = null, // the reason after "Falhou:", already in the phone's language
     val addedAt: Long = 0, // lists: newest first; queue: oldest first
     val progress: Int = 0, // 0-100 while RUNNING
+    val waitingWifi: Boolean = false, // held back by "Baixar só no Wi-Fi" (spec phone-download, PD-19)
 )
 
 /**
@@ -70,7 +71,9 @@ internal fun retry(list: List<Download>, id: String, now: Long) = list.map {
 }
 
 /** The phone's state label; [str] is getString(id, arg), a parameter so the JVM tests read the real strings. */
-internal fun statusLabel(d: Download, str: (Int, Any?) -> String) = when (d.state) {
+internal fun statusLabel(d: Download, str: (Int, Any?) -> String) = if (d.waitingWifi && d.state != State.DONE && d.state != State.FAILED)
+    str(R.string.dl_waiting_wifi, null)
+else when (d.state) {
     State.QUEUED -> str(R.string.dl_queued, null)
     State.RUNNING -> str(R.string.dl_running, d.progress)
     State.DONE -> str(R.string.dl_done, null)
@@ -84,6 +87,12 @@ internal fun noticeTitle(reason: Int?, str: (Int, Any?) -> String) = when (reaso
     else -> str(R.string.dl_notice_failed, str(reason, null))
 }
 
+/**
+ * Whether a download may use the network now: always, unless "Baixar só no Wi-Fi" is on and the default network is not
+ * Wi-Fi or Ethernet (PD-13, PD-14).
+ */
+internal fun downloadAllowed(wifiOnly: Boolean, onWifi: Boolean) = !wifiOnly || onWifi
+
 /** Megabytes as the phone's storage settings count them (1 MB = 1,000,000 bytes), rounded. */
 internal fun mb(bytes: Long) = (bytes + 500_000) / 1_000_000
 
@@ -96,7 +105,7 @@ internal fun totalMb(list: List<Download>) = mb(list.filter { it.state == State.
 internal fun toJson(list: List<Download>) = JSONArray(list.map {
     JSONObject().put("id", it.id).put("title", it.title).put("author", it.author).put("durationSec", it.durationSec)
         .put("bytes", it.bytes).put("state", it.state.name).put("error", it.error ?: JSONObject.NULL)
-        .put("addedAt", it.addedAt).put("progress", it.progress)
+        .put("addedAt", it.addedAt).put("progress", it.progress).put("waitingWifi", it.waitingWifi)
 }).toString()
 
 internal fun fromJson(json: String): List<Download> {
@@ -106,7 +115,7 @@ internal fun fromJson(json: String): List<Download> {
         Download(
             o.getString("id"), o.optString("title"), o.optString("author"), o.optInt("durationSec"), o.optLong("bytes"),
             State.valueOf(o.getString("state")), if (o.isNull("error")) null else o.getString("error"),
-            o.optLong("addedAt"), o.optInt("progress"),
+            o.optLong("addedAt"), o.optInt("progress"), o.optBoolean("waitingWifi"),
         )
     }
 }

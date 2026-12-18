@@ -95,7 +95,7 @@ T5 → T6 → T7
 
 ---
 
-### T3: Network rule and waiting label
+### T3: Network rule and waiting label ✅
 
 **What**: `downloadAllowed(wifiOnly, onWifi)` and `statusLabel` showing "Aguardando Wi-Fi" for a queued or running download that waits for Wi-Fi.
 **Where**: `app/src/main/java/dev/begati/youtubeauto/Downloads.kt`
