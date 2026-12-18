@@ -39,7 +39,8 @@ internal sealed interface Submit {
 }
 
 internal fun submitAction(text: String, list: List<Download>, now: Long): Submit {
-    val id = sharedVideoId(text)
+    // Typed by hand, a link may lack its scheme or have it in capitals ("youtu.be/…", "HTTPS://…").
+    val id = sharedVideoId(text) ?: sharedVideoId("https://" + text.trim().replace(Regex("^(?i)https?://"), ""))
     if (id == null) return text.trim().let { if (it.isEmpty()) Submit.Nothing else Submit.Search(it) }
     val (after, enqueued) = enqueue(list, id, now)
     return if (enqueued) Submit.Queue(after) else Submit.Already

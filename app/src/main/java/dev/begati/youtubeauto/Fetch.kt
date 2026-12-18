@@ -43,12 +43,14 @@ internal fun waitable(e: Throwable) = when {
 
 /**
  * Appends [url] to [file] until it is complete. [onProgress] gets (bytes written, total) and may throw to stop.
+ * [beforeChunk] runs before each range request and may throw to stop before a byte is asked for.
  * A dropped network throws IOException; calling again resumes from file.length().
  */
-internal fun fetch(url: String, file: File, onProgress: (Long, Long) -> Unit) {
+internal fun fetch(url: String, file: File, beforeChunk: () -> Unit = {}, onProgress: (Long, Long) -> Unit) {
     var total = Long.MAX_VALUE // known after the first answer's Content-Range
     while (true) {
         val range = nextRange(file.length(), total) ?: return
+        beforeChunk()
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 15_000

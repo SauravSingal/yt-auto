@@ -61,6 +61,13 @@ class DownloadService : Service() {
 
     override fun onBind(intent: Intent?) = null
 
+    // Android 15 caps dataSync services at 6 h a day (a long Wi-Fi wait can reach it): stop when told, or the system
+    // crashes the app. The worker keeps going in the background; the next start (or app open) picks the queue up.
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Default importance, no sound: a low one sits minimized at the bottom of the shade, an icon with no bar. The
         // first channel ("downloads") was low, and a channel's importance never changes, hence the new id.
@@ -78,7 +85,7 @@ class DownloadService : Service() {
     private fun work() {
         NewPipe.init(HttpDownloader)
         // Killed mid-download last time: that one goes back to the queue and resumes from its .part files.
-        updateDownloads(this) { list -> list.map { if (it.state == State.RUNNING) it.copy(state = State.QUEUED) else it } }
+        updateDownloads(this) { list -> markWaiting(list.map { if (it.state == State.RUNNING) it.copy(state = State.QUEUED) else it }, false) }
         while (true) {
             val d = synchronized(this) {
                 next(loadDownloads(this)) ?: run {
@@ -101,7 +108,7 @@ class DownloadService : Service() {
             nm.cancel(id, NOTICE) // a notice from an earlier try ("Sem espaço para baixar") is old news now
             var info = online(id) { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
             set(id) { it.copy(title = info.name, author = info.uploaderName.orEmpty(), durationSec = info.duration.toInt()) }
-            runCatching { URL("https://i.ytimg.com/vi/$id/mqdefault.jpg").openStream().use { i -> downloadFile(this, id, "jpg").outputStream().use { i.copyTo(it) } } }
+            if (allowed()) runCatching { URL("https://i.ytimg.com/vi/$id/mqdefault.jpg").openStream().use { i -> downloadFile(this, id, "jpg").outputStream().use { i.copyTo(it) } } }
             var (video, audio) = streamsOf(info)
             val v = downloadFile(this, id, "video.part")
             val a = downloadFile(this, id, "audio.part")
@@ -117,8 +124,8 @@ class DownloadService : Service() {
                     try {
                         val url = if (i == 0) video.content else audio.content
                         online(id) {
-                            fetch(url, part) { have, total ->
-                                if (!allowed()) throw WifiLost() // checked every 64 KB: no byte goes over mobile data
+                            fetch(url, part, beforeChunk = { if (!allowed()) throw WifiLost() }) { have, total ->
+                                if (!allowed()) throw WifiLost() // and every 64 KB inside a chunk (PD-16)
                                 lens[i] = total
                                 val done = (if (i == 0) have else v.length() + have)
                                 val pct = (done * 100 / maxOf(1, lens[0] + lens[1])).toInt().coerceIn(0, 99)
@@ -250,14 +257,17 @@ class DownloadService : Service() {
      * ponytail: polls every 2 s (network, switch and list in one check); callbacks if the battery ever shows it.
      */
     private fun awaitAllowed(id: String) {
-        if (allowed()) return
-        set(id) { it.copy(waitingWifi = true) }
+        if (allowed()) {
+            if (loadDownloads(this).any { it.waitingWifi }) updateDownloads(this) { markWaiting(it, false) }
+            return
+        }
         nm.notify(NOTE, note(getString(R.string.dl_waiting_wifi), null, -1))
         while (!allowed()) {
+            updateDownloads(this) { markWaiting(it, true) } // again each pass: a video queued meanwhile waits too
             Thread.sleep(2_000)
             if (loadDownloads(this).none { it.id == id }) throw Cancelled()
         }
-        set(id) { it.copy(waitingWifi = false) }
+        updateDownloads(this) { markWaiting(it, false) }
     }
 
     private fun hasInternet() =

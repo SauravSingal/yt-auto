@@ -3,6 +3,7 @@ package dev.begati.youtubeauto
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.schabi.newpipe.extractor.Image
@@ -70,6 +71,24 @@ class PhoneDownloadTest {
         // The flag survives the stored list, so the phone screen reads it from what the service wrote.
         assertTrue(fromJson(toJson(listOf(Download(id, waitingWifi = true)))).single().waitingWifi)
         assertFalse(fromJson(toJson(listOf(Download(id)))).single().waitingWifi)
+        // While the gate is shut every unfinished row waits, not only the head of the queue; when it opens, none does.
+        val list = listOf(Download("q1", state = State.QUEUED), Download("q2", state = State.QUEUED),
+            Download("r1", state = State.RUNNING), Download("d1", state = State.DONE), Download("f1", state = State.FAILED))
+        assertEquals(listOf(true, true, true, false, false), markWaiting(list, true).map { it.waitingWifi })
+        assertEquals(List(5) { false }, markWaiting(markWaiting(list, true), false).map { it.waitingWifi })
+        // A failed one tried again does not carry an old "Aguardando Wi-Fi".
+        assertFalse(retry(listOf(Download(id, state = State.FAILED, waitingWifi = true)), id, 2).single().waitingWifi)
+    }
+
+    @Test
+    fun `PD-16 no chunk is requested while the gate is shut`() {
+        val part = java.io.File.createTempFile("pd16", ".part").apply { deleteOnExit() }
+        class Shut : java.io.IOException()
+        var progressed = false
+        // An unroutable URL: a request would fail with a network error, not Shut.
+        assertThrows(Shut::class.java) { fetch("http://192.0.2.1/x", part, beforeChunk = { throw Shut() }) { _, _ -> progressed = true } }
+        assertEquals(0, part.length())
+        assertFalse(progressed)
     }
 
     private val str = { id: Int, arg: Any? -> pt(id, arg) }
@@ -85,6 +104,10 @@ class PhoneDownloadTest {
         assertEquals(5, r.list.last().addedAt)
         assertTrue(submitAction("https://m.youtube.com/watch?v=$a&list=RD$a", emptyList(), 1) is Submit.Queue)
         assertTrue(submitAction("https://www.youtube.com/shorts/$a", emptyList(), 1) is Submit.Queue)
+        // Typed by hand: no scheme, or a scheme in capitals, is still a link.
+        for (link in listOf("youtu.be/$a", "www.youtube.com/watch?v=$a", "m.youtube.com/watch?v=$a", "HTTPS://youtu.be/$a", " youtu.be/$a "))
+            assertEquals(link, a, (submitAction(link, emptyList(), 1) as Submit.Queue).list.single().id)
+        assertEquals(Submit.Search("youtube despacito"), submitAction("youtube despacito", emptyList(), 1))
     }
 
     @Test

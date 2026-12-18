@@ -105,7 +105,7 @@ class DownloadsActivity : Activity() {
     // Back with results on screen clears the search first; a second Back leaves (design: Search field).
     @Deprecated("Activity's back, still called while the app does not opt into predictive back")
     override fun onBackPressed() {
-        if (results != null || searching) field.setQuery("", false) else super.onBackPressed()
+        if (results != null || searching || failed) field.setQuery("", false) else super.onBackPressed()
     }
 
     private fun submit(text: String) {
@@ -127,6 +127,7 @@ class DownloadsActivity : Activity() {
     private fun search(query: String) {
         val gen = ++searchGen
         searching = true
+        failed = false
         results = null
         refresh()
         Thread {

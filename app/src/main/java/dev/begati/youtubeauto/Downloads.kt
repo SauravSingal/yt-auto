@@ -67,7 +67,7 @@ internal fun downloadThumb(ctx: Context, id: String) =
 
 /** "Tentar de novo": a failed video goes back to the end of the queue. */
 internal fun retry(list: List<Download>, id: String, now: Long) = list.map {
-    if (it.id == id && it.state == State.FAILED) it.copy(state = State.QUEUED, error = null, progress = 0, addedAt = now) else it
+    if (it.id == id && it.state == State.FAILED) it.copy(state = State.QUEUED, error = null, progress = 0, addedAt = now, waitingWifi = false) else it
 }
 
 /** The phone's state label; [str] is getString(id, arg), a parameter so the JVM tests read the real strings. */
@@ -91,6 +91,10 @@ internal fun noticeTitle(reason: Int?, str: (Int, Any?) -> String) = when (reaso
  * Whether a download may use the network now: always, unless "Baixar só no Wi-Fi" is on and the default network is not
  * Wi-Fi or Ethernet (PD-13, PD-14).
  */
+/** [list] with every unfinished download marked as held back by "Baixar só no Wi-Fi" or not (PD-19); finished ones unmarked. */
+internal fun markWaiting(list: List<Download>, waiting: Boolean) =
+    list.map { it.copy(waitingWifi = waiting && (it.state == State.QUEUED || it.state == State.RUNNING)) }
+
 internal fun downloadAllowed(wifiOnly: Boolean, onWifi: Boolean) = !wifiOnly || onWifi
 
 /** Megabytes as the phone's storage settings count them (1 MB = 1,000,000 bytes), rounded. */
