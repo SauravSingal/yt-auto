@@ -146,7 +146,7 @@
     <string name="dl_not_video">Link is not a YouTube video</string>
     <string name="dl_already">This video is already in Downloads</string>
     <string name="dl_added">Added to Downloads</string>
-    <string name="dl_total">Space used: %1$d MB</string>
+    <string name="dl_total">%1$s used · %2$s free</string>
     <string name="dl_size">%1$d MB · %2$s</string>
     <string name="dl_delete">Delete</string>
     <string name="dl_retry">Try again</string>

@@ -134,7 +134,7 @@
     <string name="dl_not_video">Tautan bukan video YouTube</string>
     <string name="dl_already">Video ini sudah ada di Unduhan</string>
     <string name="dl_added">Ditambahkan ke Unduhan</string>
-    <string name="dl_total">Ruang terpakai: %1$d MB</string>
+    <string name="dl_total">%1$s terpakai · %2$s kosong</string>
     <string name="dl_size">%1$d MB · %2$s</string>
     <string name="dl_delete">Hapus</string>
     <string name="dl_retry">Coba lagi</string>

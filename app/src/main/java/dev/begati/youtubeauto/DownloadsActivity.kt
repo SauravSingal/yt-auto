@@ -3,6 +3,7 @@ package dev.begati.youtubeauto
 import android.app.Activity
 import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.text.format.Formatter
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -29,6 +30,7 @@ class DownloadsActivity : Activity() {
     private val thumbs = HashMap<String, android.graphics.Bitmap?>()
     private lateinit var total: TextView
     private lateinit var busy: ProgressBar
+    private lateinit var space: ProgressBar
     private lateinit var field: SearchView
     private lateinit var rows: ArrayAdapter<Any>
     // The search on screen: null shows the downloads; an empty list is a page with no videos.
@@ -53,6 +55,7 @@ class DownloadsActivity : Activity() {
             setPadding(dp(16), dp(12), dp(16), dp(12))
             textSize = 16f
         }
+        space = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000 }
         busy = ProgressBar(this, null, android.R.attr.progressBarStyleSmall).apply { visibility = View.GONE }
         field = SearchView(this).apply {
             isIconifiedByDefault = false
@@ -83,6 +86,8 @@ class DownloadsActivity : Activity() {
                 addView(busy, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(16) })
                 addView(total)
             })
+            // Downloads against what they could still take: the free space on the disk they go to.
+            addView(space, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(16), 0, dp(16), dp(8)) })
             addView(ListView(this@DownloadsActivity).apply { adapter = rows }, LinearLayout.LayoutParams(-1, -1))
         })
     }
@@ -165,11 +170,17 @@ class DownloadsActivity : Activity() {
         total.text = when {
             searching -> getString(R.string.dl_searching)
             failed -> getString(R.string.dl_search_failed)
-            found == null -> getString(R.string.dl_total, totalMb(list))
+            found == null -> {
+                val used = totalMb(list) * 1_000_000
+                val free = downloadsDir(this).usableSpace
+                space.progress = (used * 1000 / maxOf(1, used + free)).toInt()
+                getString(R.string.dl_total, Formatter.formatShortFileSize(this, used), Formatter.formatShortFileSize(this, free))
+            }
             found.isEmpty() -> getString(R.string.dl_search_empty)
             else -> ""
         }
         total.visibility = if (total.text.isEmpty()) View.GONE else View.VISIBLE
+        space.visibility = if (!searching && !failed && found == null) View.VISIBLE else View.GONE
         rows.clear()
         rows.addAll(if (searching || failed) emptyList<Any>() else found ?: list)
     }

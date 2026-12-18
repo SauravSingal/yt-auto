@@ -134,7 +134,7 @@
     <string name="dl_not_video">Bağlantı bir YouTube videosu değil</string>
     <string name="dl_already">Bu video zaten İndirilenler\'de</string>
     <string name="dl_added">İndirilenler\'e eklendi</string>
-    <string name="dl_total">Kullanılan alan: %1$d MB</string>
+    <string name="dl_total">Kullanılan: %1$s · boş: %2$s</string>
     <string name="dl_size">%1$d MB · %2$s</string>
     <string name="dl_delete">Sil</string>
     <string name="dl_retry">Tekrar dene</string>
