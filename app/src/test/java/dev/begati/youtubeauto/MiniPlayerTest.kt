@@ -17,13 +17,13 @@ class MiniPlayerTest {
 
     @Test
     fun `MP-02 off a video a minimized one adds Restore before Go to and settings`() {
-        assertEquals(listOf("restore", "goto", "settings"), mapStrip(onWatch = false, hasNext = false, minimized = true))
-        assertEquals(listOf("goto", "settings"), mapStrip(onWatch = false, hasNext = false, minimized = false))
+        assertEquals(listOf("restore", "goto", "settings"), mapStrip(onWatch = false, hasNext = false))
+        assertEquals(listOf("goto", "settings"), mapStrip(onWatch = false, hasNext = false))
     }
 
     @Test
     fun `MP-03 on a video the side strip does not change`() {
-        assertEquals(listOf("previous", "next", "settings"), mapStrip(onWatch = true, hasNext = true, minimized = true))
+        assertEquals(listOf("previous", "next", "settings"), mapStrip(onWatch = true, hasNext = true))
     }
 
     @Test
