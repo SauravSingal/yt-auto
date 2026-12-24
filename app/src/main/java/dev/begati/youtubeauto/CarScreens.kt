@@ -33,6 +33,8 @@ class SettingsScreen(
         list.addItem(Row.Builder().setTitle("Liked videos").setImage(icon(R.drawable.ic_video_library)).setBrowsable(true)
             .setOnClickListener { onGo("https://m.youtube.com/playlist?list=LL") }.build())
         // Go to, first: the row used most; Início, Inscrições, Histórico, Playlists (the home icon opens the start page itself).
+        list.addItem(Row.Builder().setTitle("History").setImage(icon(R.drawable.ic_video_library)).setBrowsable(true)
+            .setOnClickListener { onGo("https://www.youtube.com/feed/history") }.build())
         list.addItem(Row.Builder().setTitle(carContext.getString(R.string.go_to)).setImage(icon(R.drawable.ic_video_library)).setBrowsable(true)
             .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, onGo)) }.build())
         // "Baixar este vídeo": queues the open video as Share > Baixar no YT Auto does, with the same message (DL-25, DL-26).
