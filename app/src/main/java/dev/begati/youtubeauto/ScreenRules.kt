@@ -54,11 +54,11 @@ internal fun insideStable(area: List<Int>?, stable: List<Int>?): Boolean {
 // carry an old answer.
 internal fun stripsHidden(area: List<Int>?, stable: List<Int>?) = area != null && stable != null && area[1] < stable[1]
 
-// Whether a tap acts on the page (spec tap-hidden-strips, issue #31). With the strips [hidden], a tap on a video is spent
+// Whether a tap acts on the page (spec tap-hidden-strips, issue #31). With the strips [hidden] or [collapsed], a tap on a video is spent
 // on bringing them back, but only once per [STRIPS_MS] ([sinceSpentMs] since the last one spent): a car that resends no
 // area when they return would otherwise read as hidden for good and swallow every tap. Off a video it always acts.
-internal fun tapActs(hidden: Boolean, onWatch: Boolean, sinceSpentMs: Long) =
-    !hidden || !onWatch || sinceSpentMs < STRIPS_MS
+internal fun tapActs(hidden: Boolean, collapsed: Boolean, onWatch: Boolean, sinceSpentMs: Long) =
+    !hidden && !collapsed || !onWatch || sinceSpentMs < STRIPS_MS
 
 // The area the page is laid out from: on the redesign, while the strips show, the last area without them ([idle]), so
 // they float over the page instead of moving it (DHU 1280x720 split: [96,88,784,712] keeps [96,8,860,712]). Only an

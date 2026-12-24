@@ -102,29 +102,40 @@ class AaRedesignTest {
     @Test
     fun `TAP-01 a tap on a list page with the strips hidden reaches the page`() {
         val hidden = stripsHidden(area = idle480, stable = stable480)
-        assertTrue(tapActs(hidden, onWatch = false, sinceSpentMs = 60_000))
-        assertTrue(tapActs(hidden, onWatch = false, sinceSpentMs = 0))
+        assertTrue(tapActs(hidden, collapsed = false, onWatch = false, sinceSpentMs = 60_000))
+        assertTrue(tapActs(hidden, collapsed = false, onWatch = false, sinceSpentMs = 0))
     }
 
     @Test
     fun `TAP-03 a first tap on a video with the strips hidden only brings them back`() {
         val hidden = stripsHidden(area = idle480, stable = stable480)
-        assertFalse(tapActs(hidden, onWatch = true, sinceSpentMs = 60_000))
-        assertFalse(tapActs(hidden, onWatch = true, sinceSpentMs = 10_000))
+        assertFalse(tapActs(hidden, collapsed = false, onWatch = true, sinceSpentMs = 60_000))
+        assertFalse(tapActs(hidden, collapsed = false, onWatch = true, sinceSpentMs = 10_000))
     }
 
     @Test
     fun `TAP-04 the next tap on a video acts even if the car resends no area`() {
         val hidden = stripsHidden(area = idle480, stable = stable480)
-        assertTrue(tapActs(hidden, onWatch = true, sinceSpentMs = 0))
-        assertTrue(tapActs(hidden, onWatch = true, sinceSpentMs = 9_999))
+        assertTrue(tapActs(hidden, collapsed = false, onWatch = true, sinceSpentMs = 0))
+        assertTrue(tapActs(hidden, collapsed = false, onWatch = true, sinceSpentMs = 9_999))
     }
 
     @Test
     fun `TAP-05 a tap with the strips shown acts on any page`() {
         val hidden = stripsHidden(area = stable480, stable = stable480)
-        assertTrue(tapActs(hidden, onWatch = true, sinceSpentMs = 60_000))
-        assertTrue(tapActs(hidden, onWatch = false, sinceSpentMs = 60_000))
+        assertTrue(tapActs(hidden, collapsed = false, onWatch = true, sinceSpentMs = 60_000))
+        assertTrue(tapActs(hidden, collapsed = false, onWatch = false, sinceSpentMs = 60_000))
+    }
+
+    @Test
+    fun `TAP-06 collapsed buttons spend at most one tap in 10 s`() {
+        // A car with no bottom bar that never resends its area: the buttons collapse and the areas also say hidden.
+        for (hidden in listOf(true, false)) {
+            assertFalse(tapActs(hidden, collapsed = true, onWatch = true, sinceSpentMs = 10_000))
+            assertTrue(tapActs(hidden, collapsed = true, onWatch = true, sinceSpentMs = 9_999))
+        }
+        // The tap after the one that expanded them.
+        assertTrue(tapActs(hidden = true, collapsed = false, onWatch = true, sinceSpentMs = 500))
     }
 
     @Test

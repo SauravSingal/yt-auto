@@ -50,6 +50,7 @@ Quando um vídeo acaba e o app volta sozinho ao Início, o Android Auto 18.3 esc
 3. WHEN the user taps a video while the areas say the strips are hidden, with no tap spent on bringing them back in the last 10 s, THEN the system SHALL only ask the host for a new template.
 4. WHEN the user taps a video less than 10 s after a tap that was spent on bringing the strips back THEN the system SHALL act on the video, even if the areas still say the strips are hidden.
 5. WHEN the user taps any page while the areas say the strips are shown THEN the system SHALL act on the page and SHALL NOT ask for a new template.
+6. WHEN the user taps a video whose buttons are collapsed (aa-redesign, criterion 16) THEN the system SHALL bring the whole set back, and SHALL also act on the video if a tap was spent in the last 10 s (added by the verification).
 
 **Independent Test**: no DHU com o redesign, autoplay desligado: um vídeo curto acaba, o app volta ao Início, os botões somem e um único toque num vídeo o abre.
 
@@ -64,8 +65,9 @@ Quando um vídeo acaba e o app volta sozinho ao Início, o Android Auto 18.3 esc
 | TAP-03 | P1 (AC 3) | Execute | Implemented |
 | TAP-04 | P1 (AC 4) | Execute | Implemented |
 | TAP-05 | P1 (AC 5) | Execute | Implemented |
+| TAP-06 | P1 (AC 6) | Execute | Implemented |
 
-**Coverage:** 5 total, 5 mapped, 0 unmapped
+**Coverage:** 6 total, 6 mapped, 0 unmapped
 
 ## Sources
 
@@ -98,6 +100,9 @@ Proof: run unit | TAP-04 the next tap on a video acts even if the car resends no
 **C5** - With the strips shown every tap acts (TAP-05, AC 5)
 Proof: run unit | TAP-05 a tap with the strips shown acts on any page PASSED
 
+**C6** - Collapsed buttons and hidden strips together spend at most one tap in 10 s (TAP-06, AC 6)
+Proof: run unit | TAP-06 collapsed buttons spend at most one tap in 10 s PASSED
+
 ## Handoff
 
-**Walked:** P1 - DHU 800x480 with the redesign (AVD yt_android15, AA 18.3.665004), autoplay off, app full screen (a tap in the split with the media card goes to the host, which only expands the app: `onClick` is not called). A 19 s video ended, the app went home, the strips hid (`walk/c2-home-strips-hidden.png`); one tap on a card opened its /watch page with the strips up (`walk/c2-one-tap-opens.png`). A throwaway build that drops every area shrinking after the first (a car that never resends it) did the same on Home; on a playing video its first tap only brought the strips back and the second reached the player.
+**Walked:** P1 - DHU 800x480 with the redesign (AVD yt_android15, AA 18.3.665004), autoplay off, app full screen (a tap in the split with the media card goes to the host, which only expands the app: `onClick` is not called). A 19 s video ended, the app went home, the strips hid (`walk/c2-home-strips-hidden.png`); one tap on a card opened its /watch page with the strips up (`walk/c2-one-tap-opens.png`). A throwaway build that drops every area shrinking after the first (a car that never resends it) did the same on Home; on a playing video its first tap only brought the strips back and the second reached the player. After the verification's fix, a build with logs on the same DHU: a tap on Home with the strips hidden got its own template 14 ms later and the strips' area 32 ms later, 0.4 s before the page changed (AC 2); a tap with the strips shown was followed by no template (AC 5). The collapsed case (AC 6) was not walked: the DHU's host moves the area, so the buttons never collapse there.

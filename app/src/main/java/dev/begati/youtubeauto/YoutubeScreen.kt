@@ -1016,15 +1016,13 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         if (endCounting) return goHome.run() // the countdown's tap: go now
         // "Sem conexão" shows "Ver baixados": a tap opens the list, whose videos play with no network.
         if (offlineScreen?.visibility == View.VISIBLE) return screenManager.push(DownloadsScreen(carContext, ::goTo))
-        // Collapsed controls: the tap only brings the whole set back, as YouTube's own first tap does.
-        if (expand()) return
         // Android Auto 18.3 (redesign or not) never brings hidden strips back on a tap: a new template does. On a video
-        // the first tap stops there; elsewhere it also acts (tapActs).
-        if (stripsHidden(area, stable)) {
-            invalidate()
-            val now = SystemClock.uptimeMillis()
-            if (!tapActs(hidden = true, onWatch, now - tapSpentAt)) { tapSpentAt = now; return }
-        }
+        // the first tap stops there, as YouTube's own does; elsewhere it also acts (tapActs). Collapsed controls: the same.
+        val expanded = expand() // asks for the template itself
+        val hidden = stripsHidden(area, stable)
+        if (hidden && !expanded) invalidate()
+        val now = SystemClock.uptimeMillis()
+        if (!tapActs(hidden, expanded, onWatch, now - tapSpentAt)) { tapSpentAt = now; return }
         if (!onWatch) return tap(x, y)
         geometry { g ->
             val ms = barTapMs(x, y, g.bar, g.durationMs)
