@@ -116,7 +116,7 @@ Actualizaciones: instala el APK nuevo con KingInstaller de la misma forma. Se ma
 ### En la pantalla del coche
 
 Toca la página como en el teléfono. Un toque también muestra los botones del coche durante unos segundos: atrás, inicio (tu
-página principal), reproducir/pausar y búsqueda arriba, **Ir a** (Inicio, Suscripciones, Historial, Listas) y ajustes al
+página principal), reproducir/pausar y búsqueda arriba, **Ir a** (Descargas, Inicio, Suscripciones, Historial, Ver más tarde, Listas) y ajustes al
 lado. En un video, el lateral tiene **anterior**, **siguiente** y ajustes: siguiente solo aparece cuando YouTube tiene un video siguiente, y anterior va al
 video anterior o, si no lo hay, vuelve al inicio del video. Para moverte dentro del video, usa estos gestos:
 
