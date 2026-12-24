@@ -295,7 +295,48 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         js(JS_APPLY_PLAYBACK)
     }
 
-    private fun js(code: String) { webView?.evaluateJavascript(code, null) }
+    // Minimized play: [mini] keeps playing hidden while [webView] browses; playback commands go to it.
+    private var mini: WebView? = null
+    private var newWeb: ((String) -> WebView)? = null
+    private val player get() = mini ?: webView
+
+    private fun js(code: String) { player?.evaluateJavascript(code, null) }
+
+    private fun minimize() {
+        val video = webView ?: return
+        val home = choice(carContext, HOME_PAGE)
+        val browse = newWeb?.invoke(home) ?: return
+        stopEnd()
+        exitFullscreen?.onCustomViewHidden()
+        mini = video
+        video.visibility = View.GONE
+        pageUrl = home
+        webView = browse
+        client = browse.webViewClient as OfflineRetry
+        root?.addView(browse, 0)
+        fitToArea()
+        invalidate()
+    }
+
+    private fun restore() {
+        val video = mini ?: return
+        mini = null
+        discard(webView)
+        webView = video
+        client = video.webViewClient as OfflineRetry
+        video.visibility = View.VISIBLE
+        pageUrl = video.url ?: pageUrl
+        fitToArea()
+        invalidate()
+        armCollapse()
+    }
+
+    private fun discard(wv: WebView?) {
+        wv ?: return
+        (wv.webViewClient as OfflineRetry).release()
+        root?.removeView(wv)
+        wv.destroy()
+    }
 
     private fun setPlaying(p: Boolean) {
         // On screen: the surface is drawn, no audio cover over it, and no list (settings, search) pushed on top.
@@ -383,7 +424,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // Off a video page with nothing playing (Início, search): no video is left in the car, so the phone bar and the
     // media card stop showing the last one and its progress.
     private fun dropVideoIfGone() {
-        if (metaKey.isEmpty() || playToggleShown(pageUrl, playing)) return
+        if (metaKey.isEmpty() || mini != null || playToggleShown(pageUrl, playing)) return
         meta = null
         metaKey = ""
         durationMs = 0L
@@ -485,11 +526,12 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         // Go to (Início, Inscrições, Histórico, Playlists) while browsing, one tap from the page.
         "goto" -> Action.Builder().setIcon(icon(R.drawable.ic_video_library))
             .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, ::goTo)) }.build()
+        "restore" -> Action.Builder().setIcon(icon(R.drawable.ic_fullscreen)).setOnClickListener { restore() }.build()
         else -> Action.Builder()
             .setIcon(icon(R.drawable.ic_settings))
             .setOnClickListener {
                 stopEnd() // a list over the video: the countdown would run unseen
-                val wv = webView ?: return@setOnClickListener openSettings(emptyList())
+                val wv = player ?: return@setOnClickListener openSettings(emptyList())
                 wv.evaluateJavascript(JS_AUDIO_TRACKS) { r ->
                     val a = runCatching { org.json.JSONArray(r) }.getOrNull()
                     openSettings(if (a == null) emptyList() else List(a.length(), a::getString))
@@ -573,40 +615,43 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                 .build()
         }
         return NavigationTemplate.Builder()
-        .setActionStrip(
-            ActionStrip.Builder()
-                .add(Action.Builder().setIcon(icon(R.drawable.ic_arrow_back)).setOnClickListener {
-                    stopEnd() // leaving the video: no countdown landing over the page gone back to
-                    exitFullscreen?.onCustomViewHidden() ?: webView?.goBack()
-                }.build())
-                // The configured start page, the same place the end-of-video countdown goes (spec critique-fixes).
-                .add(Action.Builder().setIcon(icon(R.drawable.ic_home)).setOnClickListener {
-                    stopEnd()
-                    pageUrl = choice(carContext, HOME_PAGE)
-                    webView?.loadUrl(pageUrl)
-                }.build())
-                .apply {
-                    toggleShown = playToggleShown(pageUrl, playing)
-                    if (toggleShown)
-                        add(Action.Builder().setIcon(icon(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow)).setOnClickListener { js(JS_TOGGLE) }.build())
-                }
-                .add(Action.Builder().setIcon(icon(R.drawable.ic_search)).setOnClickListener {
-                    stopEnd()
-                    screenManager.push(SearchScreen(carContext) { query ->
-                        pageUrl = searchUrl(query)
+            .setActionStrip(
+                ActionStrip.Builder()
+                    .add(Action.Builder().setIcon(icon(R.drawable.ic_arrow_back)).setOnClickListener {
+                        stopEnd() // leaving the video: no countdown landing over the page gone back to
+                        exitFullscreen?.onCustomViewHidden() ?: webView?.goBack()
+                    }.build())
+                    // The configured start page, the same place the end-of-video countdown goes (spec critique-fixes).
+                    .add(if (onWatch && !isOfflineUrl(pageUrl))
+                        Action.Builder().setIcon(icon(R.drawable.ic_picture_in_picture_alt)).setOnClickListener { minimize() }.build()
+                    else Action.Builder().setIcon(icon(R.drawable.ic_home)).setOnClickListener {
+                        stopEnd()
+                        pageUrl = choice(carContext, HOME_PAGE)
                         webView?.loadUrl(pageUrl)
-                    })
-                }.build())
-                .build()
-        )
-        .setMapActionStrip(
-            ActionStrip.Builder().apply {
-                stripWatch = onWatch
-                stripList = playlistRowShown(pageUrl)
-                for (key in mapStrip(onWatch, hasNext, stripList)) add(mapAction(key))
-            }.build()
-        )
-        .build()
+                    }.build())
+                    .apply {
+                        toggleShown = mini != null || playToggleShown(pageUrl, playing)
+                        if (toggleShown)
+                            add(Action.Builder().setIcon(icon(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow)).setOnClickListener { js(JS_TOGGLE) }.build())
+                    }
+                    .add(Action.Builder().setIcon(icon(R.drawable.ic_search)).setOnClickListener {
+                        stopEnd()
+                        screenManager.push(SearchScreen(carContext) { query ->
+                            pageUrl = searchUrl(query)
+                            webView?.loadUrl(pageUrl)
+                        })
+                    }.build())
+                    .build()
+            )
+            .setMapActionStrip(
+                ActionStrip.Builder().apply {
+                    stripWatch = onWatch
+                    stripList = playlistRowShown(pageUrl)
+                    if (mini != null) add(mapAction("restore"))
+                    for (key in mapStrip(onWatch, hasNext, stripList)) add(mapAction(key))
+                }.build()
+            )
+            .build()
     }
 
     override fun onSurfaceAvailable(container: SurfaceContainer) {
@@ -628,7 +673,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         presentation = Presentation(carContext, vd.display, android.R.style.Theme_DeviceDefault_NoActionBar).apply {
             val frame = FrameLayout(context)
             val offline = offlineView(context, car = true)
-            val wv = WebView(context).apply {
+            fun create(url: String) = WebView(context).apply {
+                val me = this
+                fun heard() = me === player // the other WebView's reports are ignored
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 settings.mediaPlaybackRequiresUserGesture = false
@@ -636,7 +683,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                 settings.textZoom = choice(carContext, TEXT_ZOOM).toInt()
                 addJavascriptInterface(object {
                     @JavascriptInterface
-                    fun playing(p: Boolean) = carContext.mainExecutor.execute { setPlaying(p) }
+                    fun playing(p: Boolean) = carContext.mainExecutor.execute { if (heard()) setPlaying(p) }
 
                     @JavascriptInterface
                     fun quality() = choice(carContext, QUALITY)
@@ -651,7 +698,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                     fun saveSpeed(r: String) = setChoice(carContext, SPEED, r)
 
                     @JavascriptInterface
-                    fun time(id: String, t: Int, dur: Int, rate: Float) = carContext.mainExecutor.execute { setTime(id, t, dur, rate) }
+                    fun time(id: String, t: Int, dur: Int, rate: Float) = carContext.mainExecutor.execute { if (heard()) setTime(id, t, dur, rate) }
 
                     @JavascriptInterface
                     fun flag(key: String) = flag(carContext, key)
@@ -660,14 +707,14 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                     fun aspect() = choice(carContext, ASPECT)
 
                     @JavascriptInterface
-                    fun neighbors(prev: Boolean, next: Boolean) = carContext.mainExecutor.execute { setNeighbors(prev, next) }
+                    fun neighbors(prev: Boolean, next: Boolean) = carContext.mainExecutor.execute { if (heard()) setNeighbors(prev, next) }
 
                     @JavascriptInterface
-                    fun ended(e: Boolean, autonav: Int, video: String) = carContext.mainExecutor.execute { setEnded(e, autonav, video) }
+                    fun ended(e: Boolean, autonav: Int, video: String) = carContext.mainExecutor.execute { if (heard() && mini == null) setEnded(e, autonav, video) }
 
                     @JavascriptInterface
                     fun meta(title: String, artist: String, art: String) =
-                        carContext.mainExecutor.execute { setMeta(title, artist, art) }
+                        carContext.mainExecutor.execute { if (heard()) setMeta(title, artist, art) }
                 }, "yta")
                 webViewClient = object : OfflineRetry(carContext, offline) {
                     override fun onLoaded(view: WebView) {
@@ -697,10 +744,12 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                     }
 
                     override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
-                        url ?: return
+                        if (url == null || view !== webView) return // the hidden video moving on by itself
                         pageUrl = url
+                        // A video picked while browsing (or sent from the phone) replaces the minimized one.
+                        if (mini != null && videoIdFromUrl(url) != null) { discard(mini); mini = null }
                         // Another video: the last one's previous/next no longer apply until the page reports this one's.
-                        if (videoIdFromUrl(url) != neighborsOf) {
+                        if (mini == null && videoIdFromUrl(url) != neighborsOf) {
                             neighborsOf = videoIdFromUrl(url)
                             setNeighbors(false, false)
                         }
@@ -711,7 +760,6 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                         dropVideoIfGone()
                     }
                 }
-                client = webViewClient as OfflineRetry // the object above
                 webChromeClient = object : WebChromeClient() {
                     private var custom: View? = null
 
@@ -735,8 +783,11 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                     WebViewCompat.addDocumentStartJavaScript(this, start, setOf("https://m.youtube.com"))
                 }
                 applyAutoplay()
-                loadUrl(withResume(pageUrl, resumeAt))
+                loadUrl(url)
             }
+            newWeb = ::create
+            val wv = create(withResume(pageUrl, resumeAt))
+            client = wv.webViewClient as OfflineRetry
             webView = wv
             root = frame
             frame.addView(wv)
@@ -767,6 +818,9 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     }
 
     private fun teardown() {
+        discard(mini)
+        mini = null
+        newWeb = null
         client?.release()
         client = null
         webView?.destroy()
@@ -844,7 +898,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val onRedesign = stripsKept(stripsShownOnRedesign(area, stable, widest, h), bottomBar(h, widest), pin,
             SystemClock.uptimeMillis() - stripsAt < STRIPS_MS)
         val silent = !bottomBar(h, widest) && !areaMoved
-        js(stripsJs(if (silent) stripsOnSilent(collapsed, pin) else stripsOn(redesign(w, h, widest), !onRedesign, stripsUp(byArea, pin, areaEverUp, pageBounds(w, h) == noCardBounds(w, h)))))
+        webView?.evaluateJavascript(stripsJs(if (silent) stripsOnSilent(collapsed, pin) else stripsOn(redesign(w, h, widest), !onRedesign, stripsUp(byArea, pin, areaEverUp, pageBounds(w, h) == noCardBounds(w, h)))), null)
         val (l, t, r, b) = pageBounds(w, h)
         for (i in 0 until frame.childCount) {
             frame.getChildAt(i).layoutParams = FrameLayout.LayoutParams(r - l, b - t).apply {
@@ -924,7 +978,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             // positionMs lags up to 500 ms: start from the page's own time as soon as it answers.
             if (dragSeeking == true) geometry { g -> if (dragSeeking == true && g.durationMs > 0) { dragStartMs = g.positionMs; showDrag() } }
         }
-        if (dragChips) return js(jsScrollChips((distanceX / (webView?.resources?.displayMetrics?.density ?: 1f)).toInt()))
+        if (dragChips) return run { webView?.evaluateJavascript(jsScrollChips((distanceX / (webView?.resources?.displayMetrics?.density ?: 1f)).toInt()), null) }
         if (dragSeeking != true) {
             dragSumX += kotlin.math.abs(distanceX)
             dragSumY += kotlin.math.abs(distanceY)
