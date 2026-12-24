@@ -10,8 +10,8 @@ android {
         applicationId = "dev.begati.youtubeauto"
         minSdk = 29
         targetSdk = 35
-        versionCode = 19
-        versionName = "1.13"
+        versionCode = 20
+        versionName = "1.14"
     }
     buildTypes {
         release {
