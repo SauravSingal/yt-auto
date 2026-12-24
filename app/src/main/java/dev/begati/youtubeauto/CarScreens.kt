@@ -30,6 +30,8 @@ class SettingsScreen(
     override fun onGetTemplate(): ListTemplate {
         val list = ItemList.Builder()
         fun icon(id: Int) = CarIcon.Builder(IconCompat.createWithResource(carContext, id)).setTint(CarColor.DEFAULT).build()
+        list.addItem(Row.Builder().setTitle("Liked videos").setImage(icon(R.drawable.ic_video_library)).setBrowsable(true)
+            .setOnClickListener { onGo("https://m.youtube.com/playlist?list=LL") }.build())
         // Go to, first: the row used most; Início, Inscrições, Histórico, Playlists (the home icon opens the start page itself).
         list.addItem(Row.Builder().setTitle(carContext.getString(R.string.go_to)).setImage(icon(R.drawable.ic_video_library)).setBrowsable(true)
             .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, onGo)) }.build())

@@ -302,15 +302,21 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
 
     private fun js(code: String) { player?.evaluateJavascript(code, null) }
 
-    private fun minimize() {
+    // Leaving a playing video for a page that isn't a video (lists, search) minimizes it instead of ending it.
+    private fun browseTo(url: String) {
+        if (mini == null && onWatch && !isOfflineUrl(pageUrl) && videoIdFromUrl(url) == null) return minimize(url)
+        pageUrl = url
+        webView?.loadUrl(url)
+    }
+
+    private fun minimize(url: String = choice(carContext, HOME_PAGE)) {
         val video = webView ?: return
-        val home = choice(carContext, HOME_PAGE)
-        val browse = newWeb?.invoke(home) ?: return
+        val browse = newWeb?.invoke(url) ?: return
         stopEnd()
         exitFullscreen?.onCustomViewHidden()
         mini = video
         video.visibility = View.GONE
-        pageUrl = home
+        pageUrl = url
         webView = browse
         client = browse.webViewClient as OfflineRetry
         root?.addView(browse, 0)
@@ -329,6 +335,12 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         fitToArea()
         invalidate()
         armCollapse()
+    }
+
+    private fun closeMini() {
+        discard(mini)
+        mini = null
+        setPlaying(false) // also clears the media card and rebuilds the buttons
     }
 
     private fun discard(wv: WebView?) {
@@ -502,8 +514,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
 
     // A page picked in Go to: open it and come back to the car screen over settings and the menu.
     private fun goTo(url: String) {
-        pageUrl = url
-        webView?.loadUrl(url)
+        browseTo(url)
         screenManager.popToRoot()
     }
 
@@ -526,6 +537,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         // Go to (Início, Inscrições, Histórico, Playlists) while browsing, one tap from the page.
         "goto" -> Action.Builder().setIcon(icon(R.drawable.ic_video_library))
             .setOnClickListener { screenManager.push(HomeMenuScreen(carContext, ::goTo)) }.build()
+        "close" -> Action.Builder().setIcon(icon(R.drawable.ic_close)).setOnClickListener { closeMini() }.build()
         "restore" -> Action.Builder().setIcon(icon(R.drawable.ic_fullscreen)).setOnClickListener { restore() }.build()
         else -> Action.Builder()
             .setIcon(icon(R.drawable.ic_settings))
@@ -637,8 +649,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                     .add(Action.Builder().setIcon(icon(R.drawable.ic_search)).setOnClickListener {
                         stopEnd()
                         screenManager.push(SearchScreen(carContext) { query ->
-                            pageUrl = searchUrl(query)
-                            webView?.loadUrl(pageUrl)
+                            browseTo(searchUrl(query))
                         })
                     }.build())
                     .build()
@@ -647,7 +658,7 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                 ActionStrip.Builder().apply {
                     stripWatch = onWatch
                     stripList = playlistRowShown(pageUrl)
-                    if (mini != null) add(mapAction("restore"))
+                    if (mini != null) { add(mapAction("close")); add(mapAction("restore")) }
                     for (key in mapStrip(onWatch, hasNext, stripList)) add(mapAction(key))
                 }.build()
             )
