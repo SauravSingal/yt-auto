@@ -124,7 +124,7 @@ class DownloadsTest {
 
     @Test
     fun `DL-12 the go to menu starts with Baixados`() {
-        assertEquals(listOf("Baixados", "Início", "Inscrições", "Histórico", "Playlists"), GO_TO_MENU.map { pt(it.second) })
+        assertEquals(listOf("Baixados", "Início", "Inscrições", "Histórico", "Assistir mais tarde", "Playlists"), GO_TO_MENU.map { pt(it.second) })
         // The pages after it stay as they were, and Baixados opens the car's list, not a page.
         assertEquals(HOME_MENU, GO_TO_MENU.drop(1))
         assertEquals(DOWNLOADS_MENU, GO_TO_MENU.first().first)

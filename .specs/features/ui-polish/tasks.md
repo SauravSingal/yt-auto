@@ -340,7 +340,7 @@ Proof: walk - DHU: screenshots of Início and a video page without header and ta
 Proof: walk - DHU: screenshots of the strip on Início and during playback
 
 **C11** - The home menu lists Início, Inscrições, Histórico and Playlists with their URLs and icons (NAV-03, AC 3)
-Proof: run unit | NAV-03 home menu lists the four pages with icons PASSED
+Proof: run unit | NAV-03 home menu lists its pages with icons PASSED
 
 **C12** - Picking an entry loads its page and closes the list (NAV-04, AC 4, edge 4)
 Proof: walk - DHU with a video playing: open the menu (video still plays), pick Inscrições; DevTools `location.pathname` `/feed/subscriptions`
