@@ -474,6 +474,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: PageScripts.kt:phoneDownloadJs (webview/js)
 - last seen: 2026-12-18T15:37:38Z
 
+### L-078 - A limit on swallowed taps must cover every early return in onClick, not only the one the issue names.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `car/touch` · harmful: 0
+- features: tap-hidden-strips
+- evidence: YoutubeScreen.kt:onClick (car/touch)
+- last seen: 2026-12-24T14:57:52Z
+
+### L-079 - Prove a template request with a tap whose effect cannot also come from a page change, or with a timed log.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `car/walk` · harmful: 0
+- features: tap-hidden-strips
+- evidence: C2 (car/walk)
+- last seen: 2026-12-24T14:57:52Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 78,
+  "next_id": 80,
   "lessons": [
     {
       "id": "L-001",
@@ -1392,6 +1392,42 @@
       ],
       "created": "2026-12-18T15:37:38Z",
       "last_seen": "2026-12-18T15:37:38Z"
+    },
+    {
+      "id": "L-078",
+      "key": "ac_gap::a limit on swallowed taps must cover every early return in onclick not only the one the issue names",
+      "text": "A limit on swallowed taps must cover every early return in onClick, not only the one the issue names.",
+      "signal": "ac_gap",
+      "scope": "car/touch",
+      "status": "candidate",
+      "features": [
+        "tap-hidden-strips"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "YoutubeScreen.kt:onClick (car/touch)"
+      ],
+      "created": "2026-12-24T14:57:52Z",
+      "last_seen": "2026-12-24T14:57:52Z"
+    },
+    {
+      "id": "L-079",
+      "key": "weak_test::prove a template request with a tap whose effect cannot also come from a page change or with a timed log",
+      "text": "Prove a template request with a tap whose effect cannot also come from a page change, or with a timed log.",
+      "signal": "weak_test",
+      "scope": "car/walk",
+      "status": "candidate",
+      "features": [
+        "tap-hidden-strips"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C2 (car/walk)"
+      ],
+      "created": "2026-12-24T14:57:52Z",
+      "last_seen": "2026-12-24T14:57:52Z"
     }
   ]
 }
