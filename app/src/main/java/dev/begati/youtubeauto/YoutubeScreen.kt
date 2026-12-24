@@ -63,6 +63,8 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     // Whether the visible area ever moved on this surface (see collapses).
     private var areaMoved = false
     private val stripsTimeout = Runnable { fitToArea() }
+    // Uptime of the last tap on a video spent on bringing hidden strips back (see tapActs).
+    private var tapSpentAt = -STRIPS_MS
     // On Android Auto's redesign: the last area without the strips (spec aa-redesign, see pageArea).
     private var idle: List<Int>? = null
     // Uptime of the last template refresh asked to confirm a media card (see onVisibleAreaChanged).
@@ -1016,9 +1018,13 @@ class YoutubeScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         if (offlineScreen?.visibility == View.VISIBLE) return screenManager.push(DownloadsScreen(carContext, ::goTo))
         // Collapsed controls: the tap only brings the whole set back, as YouTube's own first tap does.
         if (expand()) return
-        // Android Auto 18.3 (redesign or not) never brings hidden strips back on a tap: a new template does, and the tap
-        // stops there. An older host shows them itself; the tap still only shows them.
-        if (stripsHidden(area, stable)) return invalidate()
+        // Android Auto 18.3 (redesign or not) never brings hidden strips back on a tap: a new template does. On a video
+        // the first tap stops there; elsewhere it also acts (tapActs).
+        if (stripsHidden(area, stable)) {
+            invalidate()
+            val now = SystemClock.uptimeMillis()
+            if (!tapActs(hidden = true, onWatch, now - tapSpentAt)) { tapSpentAt = now; return }
+        }
         if (!onWatch) return tap(x, y)
         geometry { g ->
             val ms = barTapMs(x, y, g.bar, g.durationMs)

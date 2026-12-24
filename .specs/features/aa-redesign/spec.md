@@ -88,9 +88,9 @@ HD, pois a barra vai pra vertical, tem que testar".
 
 4. WHILE a video plays on the redesign the system SHALL leave the app's buttons unpinned, so the host hides them.
 5. WHEN the user taps the page on the redesign while the app's buttons are hidden THEN the system SHALL ask the host for a new template.
-6. WHEN the user taps the page on the redesign while the app's buttons are hidden THEN the system SHALL NOT act on the page (no video opened, no seek, no tap passed to YouTube).
+6. WHEN the user taps the page on the redesign while the app's buttons are hidden THEN the system SHALL NOT act on the page (no video opened, no seek, no tap passed to YouTube). Since 2026-12-24 only on a video, and once per 10 s (spec tap-hidden-strips, issue #31).
 7. WHEN the user taps the page on the redesign while the app's buttons are shown THEN the system SHALL act on the page as it does today.
-8. WHEN the user taps the page on the old look while the strips are hidden THEN the system SHALL only ask for a new template, which brings them back (Android Auto 18.3 stopped doing it on a tap; user: "to tocando na tela no dhu e eu nao to vendo os botoes"); with the strips shown the tap SHALL act on the page.
+8. WHEN the user taps the page on the old look while the strips are hidden THEN the system SHALL only ask for a new template, which brings them back (Android Auto 18.3 stopped doing it on a tap; user: "to tocando na tela no dhu e eu nao to vendo os botoes"); with the strips shown the tap SHALL act on the page. Off a video the tap also acts (spec tap-hidden-strips).
 9. WHILE a video is stopped on the redesign the system SHALL keep the app's buttons pinned, as on the old host.
 15. WHILE the redesign's bar is at the bottom the system SHALL show the title and progress bar only within 10 s of a new template, a tap or an area that brings the strips back, or while the strips are pinned, and never while the areas say the strips are hidden (issue #21, Fiat Fastback: the host hides the strips but resends no area; user chose the timer, 2026-12-16).
 
@@ -123,7 +123,7 @@ HD, pois a barra vai pra vertical, tem que testar".
 11. WHILE the redesign's bar is vertical on the left the system SHALL start the page at the visible area's left edge (on the DHU 1280x720: x=96 split, x=180 full screen).
 12. WHEN the redesign's media card sits at the right of the app on an HD screen THEN the system SHALL end the page at the card (on the DHU 1280x720: page [96,0,860,720]).
 13. WHILE the host keeps the app's buttons on screen in the wide layout (DHU 1280x720 full screen) the system SHALL act on every tap as it does today and SHALL show the video's title and progress bar.
-14. WHEN the user taps the page on an HD screen of the redesign while the app's buttons are hidden THEN the system SHALL bring them back without acting on the page, as in criteria 5 and 6.
+14. WHEN the user taps the page on an HD screen of the redesign while the app's buttons are hidden THEN the system SHALL bring them back without acting on the page, as in criteria 5 and 6 (off a video the tap also acts, spec tap-hidden-strips).
 
 16. WHILE a video plays untouched for 8 s on a host whose visible area never moved on this surface, and whose bar is not at the bottom, the system SHALL hand the host a single pause button and hide the title and progress bar; a tap, a pause or leaving the video SHALL bring the whole set back (issue #21, Caoa Changan UNI-T 1785x1050: the host keeps the strips beside its vertical bar for good; based on the patch by dgois100, tested by them in the car).
 

@@ -100,6 +100,34 @@ class AaRedesignTest {
     }
 
     @Test
+    fun `TAP-01 a tap on a list page with the strips hidden reaches the page`() {
+        val hidden = stripsHidden(area = idle480, stable = stable480)
+        assertTrue(tapActs(hidden, onWatch = false, sinceSpentMs = 60_000))
+        assertTrue(tapActs(hidden, onWatch = false, sinceSpentMs = 0))
+    }
+
+    @Test
+    fun `TAP-03 a first tap on a video with the strips hidden only brings them back`() {
+        val hidden = stripsHidden(area = idle480, stable = stable480)
+        assertFalse(tapActs(hidden, onWatch = true, sinceSpentMs = 60_000))
+        assertFalse(tapActs(hidden, onWatch = true, sinceSpentMs = 10_000))
+    }
+
+    @Test
+    fun `TAP-04 the next tap on a video acts even if the car resends no area`() {
+        val hidden = stripsHidden(area = idle480, stable = stable480)
+        assertTrue(tapActs(hidden, onWatch = true, sinceSpentMs = 0))
+        assertTrue(tapActs(hidden, onWatch = true, sinceSpentMs = 9_999))
+    }
+
+    @Test
+    fun `TAP-05 a tap with the strips shown acts on any page`() {
+        val hidden = stripsHidden(area = stable480, stable = stable480)
+        assertTrue(tapActs(hidden, onWatch = true, sinceSpentMs = 60_000))
+        assertTrue(tapActs(hidden, onWatch = false, sinceSpentMs = 60_000))
+    }
+
+    @Test
     fun `REDESIGN-12 the HD media card ends the page and the strips do not move it`() {
         val stable = listOf(96, 88, 784, 712)
         val idle = listOf(96, 8, 860, 712)
